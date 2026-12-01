@@ -1,8 +1,8 @@
-# The project contract's two targets, in the factory plugin's project-contract.md.
+# The project contract's three targets, in the factory plugin's project-contract.md.
 #
 # Claude Code asks the owner before each edit to this file, so an agent can't weaken a check to
 # make it pass (CS-3).
-.PHONY: setup check
+.PHONY: setup check test
 
 # --ignore-scripts stops lefthook's install script from adding its git hooks to a factory run's
 # copy of the repo. People add them with npx lefthook install.
@@ -17,3 +17,8 @@ check:
 	node_modules/.bin/tsc -b
 	node_modules/.bin/vitest run --passWithNoTests
 	node_modules/.bin/vite build packages/client
+
+# With no FILE, Vitest runs as in make check, so make test runs the same tests. With a FILE, it
+# leaves out --passWithNoTests, so a path that matches no test file fails instead of passing.
+test:
+	node_modules/.bin/vitest run $(or $(FILE),--passWithNoTests)
