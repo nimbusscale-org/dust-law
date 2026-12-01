@@ -9,7 +9,7 @@ test.each(shapeCatalog.shapes)(
   (shape) => {
     const tile: Tile = { edgeTypes: shape.edgeTypes, segments: shape.segments };
     let rotated = tile;
-    for (let turn = 0; turn < 4; turn++) {
+    for (let step = 0; step < 4; step++) {
       rotated = rotateTile(rotated, 90);
     }
 

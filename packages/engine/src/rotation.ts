@@ -8,8 +8,7 @@ import {
 
 export type Rotation = 0 | 90 | 180 | 270;
 
-// A quarter turn is a 90° clockwise rotation.
-function edgeAfterQuarterTurn(edge: Edge): Edge {
+function edgeRotated90(edge: Edge): Edge {
   switch (edge) {
     case "north":
       return "east";
@@ -22,9 +21,7 @@ function edgeAfterQuarterTurn(edge: Edge): Edge {
   }
 }
 
-function borderPositionAfterQuarterTurn(
-  position: BorderPosition,
-): BorderPosition {
+function borderPositionRotated90(position: BorderPosition): BorderPosition {
   switch (position) {
     case "NW":
       return "EN";
@@ -45,26 +42,26 @@ function borderPositionAfterQuarterTurn(
   }
 }
 
-const QUARTER_TURNS: Record<Rotation, number> = {
+const STEPS_OF_90: Record<Rotation, number> = {
   0: 0,
   90: 1,
   180: 2,
   270: 3,
 };
 
-function rotateSegmentQuarterTurn(segment: Segment): Segment {
+function rotateSegment90(segment: Segment): Segment {
   switch (segment.kind) {
     case "bastion":
     case "road":
       return {
         ...segment,
-        edges: segment.edges.map((edge) => edgeAfterQuarterTurn(edge)),
+        edges: segment.edges.map((edge) => edgeRotated90(edge)),
       };
     case "wasteland":
       return {
         ...segment,
         borderPositions: segment.borderPositions.map((position) =>
-          borderPositionAfterQuarterTurn(position),
+          borderPositionRotated90(position),
         ),
       };
     case "outpost":
@@ -73,23 +70,23 @@ function rotateSegmentQuarterTurn(segment: Segment): Segment {
 }
 
 // The hostile keeps its segment index, so it moves with its segment (FR-27).
-function rotateQuarterTurn(tile: Tile): Tile {
+function rotateTile90(tile: Tile): Tile {
   const edgeTypes = { ...tile.edgeTypes };
   for (const edge of edgeSchema.options) {
-    edgeTypes[edgeAfterQuarterTurn(edge)] = tile.edgeTypes[edge];
+    edgeTypes[edgeRotated90(edge)] = tile.edgeTypes[edge];
   }
   return {
     ...tile,
     edgeTypes,
-    segments: tile.segments.map(rotateSegmentQuarterTurn),
+    segments: tile.segments.map(rotateSegment90),
   };
 }
 
-// Turns the tile clockwise.
+// Rotates the tile clockwise.
 export function rotateTile(tile: Tile, rotation: Rotation): Tile {
   let rotated = tile;
-  for (let turn = 0; turn < QUARTER_TURNS[rotation]; turn++) {
-    rotated = rotateQuarterTurn(rotated);
+  for (let step = 0; step < STEPS_OF_90[rotation]; step++) {
+    rotated = rotateTile90(rotated);
   }
   return rotated;
 }

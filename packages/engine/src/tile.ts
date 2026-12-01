@@ -82,6 +82,6 @@ export interface Hostile {
 export interface Tile {
   edgeTypes: EdgeTypes;
   segments: Segment[];
-  // A tile carries at most one hostile (FR-22), in one of its segments (FR-26).
+  // Meets FR-22 and FR-26.
   hostile?: Hostile;
 }

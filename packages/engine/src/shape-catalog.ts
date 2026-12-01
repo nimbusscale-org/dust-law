@@ -3,10 +3,10 @@ import { z } from "zod";
 import shapeCatalogData from "./shape-catalog.json" with { type: "json" };
 import { edgeTypesSchema, segmentSchema } from "./tile.js";
 
+// A shape's edge types and segments are in its reference orientation.
 const shapeSchema = z.strictObject({
   id: z.string(),
   weight: z.number(),
-  // The edge types and segments are in the shape's reference orientation.
   edgeTypes: edgeTypesSchema,
   segments: z.array(segmentSchema),
 });
