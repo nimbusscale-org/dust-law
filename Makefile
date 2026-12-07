@@ -1,4 +1,4 @@
-# The project contract's three targets, in the factory plugin's project-contract.md.
+# The project contract's three targets, in project-contract.md in the factory's standards plugin.
 #
 # Claude Code asks the owner before each edit to this file, so an agent can't weaken a check to
 # make it pass (CS-3).

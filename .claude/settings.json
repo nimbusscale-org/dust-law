@@ -7,7 +7,7 @@
       }
     }
   },
-  "enabledPlugins": { "software-factory@software-factory": true },
+  "enabledPlugins": { "software-factory-standards@software-factory": true },
   "permissions": {
     "ask": [
       "Edit(/tsconfig*.json)",
