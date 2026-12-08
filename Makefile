@@ -12,6 +12,7 @@ setup:
 # --config makes ESLint use this repo's config for every file. Otherwise an eslint.config.* in a
 # package would replace it there, rules and all.
 check:
+	test "$$GITHUB_EVENT_NAME" != merge_group
 	node_modules/.bin/prettier --check .
 	node_modules/.bin/eslint --config eslint.config.mjs --max-warnings 0 .
 	node_modules/.bin/tsc -b
