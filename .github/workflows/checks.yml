@@ -1,0 +1,23 @@
+# Runs the project's checks on each PR and in the merge queue. The factory's init
+# script adds this file when the repo has none. Change it to fit the project's setup,
+# such as a tool that make setup needs. Keep the make-check job's key, give the job
+# no name of its own and no matrix, and keep both events. GitHub names the job's check
+# by its key when the job has no name and no matrix, and the default branch can
+# require the make-check check. The merge queue starts its checks with the
+# merge_group event, and it removes a PR whose required check never reports.
+name: Checks
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  make-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make setup
+      - run: make check
