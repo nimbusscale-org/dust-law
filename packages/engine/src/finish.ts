@@ -21,8 +21,7 @@ function segmentEdges(tile: Tile, segment: LaidSegment): readonly Edge[] {
   }
 }
 
-// Meets FR-56 and FR-57. Only a bastion, a road or an outpost can be finished, so a wasteland is
-// never finished.
+// Meets FR-56 and FR-57. A wasteland is never finished (F-SEC-9).
 export function isFeatureFinished(board: Board, feature: Feature): boolean {
   if (feature.type === "wasteland") {
     return false;
@@ -87,8 +86,9 @@ function isSameSegment(a: LaidSegment, b: LaidSegment): boolean {
   );
 }
 
-// Each feature and outpost this checks is on the laid tile, or faced the laid tile's space while
-// that space was empty, so none of them was finished before the tile was laid.
+// Each feature this checks is on the laid tile or has an edge on the laid tile's space. Each outpost
+// it checks is on the laid tile or in one of the space's eight surrounding spaces. So each one
+// touched an empty space before the tile was laid, and none of them was finished then.
 export function findFinished(board: Board, space: Space): Finished {
   const laidTile = tileAt(board, space);
   if (laidTile === undefined) {
