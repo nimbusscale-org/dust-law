@@ -64,8 +64,8 @@ wall. The straight parts lie on the tile's edges, and have no wall.
 | all four | The whole square | None |
 
 Each wall has three towers, at 18%, 50% and 82% of its length. Leave out a tower less than 12 from a
-gate. A tower is a square of 9, `#5c5650`, centered on the wall, with a lighter top of 6.6 by 6, 1.2 in and 1 down,
-`#e4decf`, and a shadow of the same size at 0.4, moved by 1.5, 2.5.
+gate. A tower is a square of 9, `#5c5650`, centered on the wall. On it is a lighter top of 6.6 by 6,
+`#e4decf`, 1.2 in and 1 down. Its shadow is the size of the tower, at 0.4, moved by 1.5, 2.5.
 
 ## Roads
 
