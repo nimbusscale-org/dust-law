@@ -16,6 +16,11 @@ laid. Building the code that draws tiles and the code that draws the board retir
 shape catalog's sequence, then a board, then one tile with each kind of hostile. The drawing code
 matches the picture's look, not its exact scatter of rocks and rooftops.
 
+`tile-look-enforcers.png`, also in this folder, shows the same tiles with enforcers on them, in eight
+player colors. Drawing enforcers isn't part of this blueprint. The white outline with a dark edge is
+what makes them stand out on every kind of ground. The helmeted figure is only a stand-in for their
+shape.
+
 The tiles are quiet on purpose: pale sand, plain rooftops and soft shadows. The strongest colors on
 the board are then the yellow of the hostiles and the player colors of the enforcers.
 
@@ -166,4 +171,4 @@ Each rooftop has one of these color pairs, picked at random:
 - Put the colors in one place in the client's drawing code. A comment there says why the tiles are
   quiet: the hostiles and the enforcers have to be the strongest colors on the board.
 - Put each outline and size in the code that draws it.
-- Archive this doc with its date, and `tile-look.png` with it.
+- Archive this doc with its date. Both pictures stay in the folder with it.
