@@ -90,7 +90,8 @@ The functional spec: what the app should do, in the user's terms. Requirements a
 
 **FR-2.** The app shall run several games at the same time, each separate from the others.
 
-**FR-3.** The app shall be built and tested for desktop web browsers only, with no mobile app.
+**FR-63-1.** The app shall be built and tested only for desktop web browsers and the iPad's web
+browser, with no mobile app.
 
 *Accepted gap:* phone browsers aren't blocked, but the game isn't designed or tested for them. It only
 has to work for the small group that plays and tests it.
