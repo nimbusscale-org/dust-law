@@ -34,9 +34,10 @@ A change is done when `make check` passes.
 
 ## The check's config files
 
-Claude Code asks the owner before each edit to the check's config files, such as
-`eslint.config.mjs`, the tsconfigs and the `Makefile`, and to `.claude/settings.json` and the hook
-scripts. If a change to one seems needed, say why and ask first. Never change one, or add a comment
+Claude Code asks the owner before a session merges a PR that changes one of the check's config files,
+such as `eslint.config.mjs`, the tsconfigs and the `Makefile`. `software-factory.toml` lists them
+all. It also asks before each edit to `.claude/settings.json` and the hook scripts. When a change to
+one of these files is needed, say why in the PR's description. Never change one, or add a comment
 that turns off a check, just to make the check pass (CS-3).
 
 After each edit to a TypeScript file under `packages/`, a hook formats and lints it, so errors come

@@ -1,7 +1,7 @@
 # The project contract's three targets, in project-contract.md in the factory's standards plugin.
 #
-# Claude Code asks the owner before each edit to this file, so an agent can't weaken a check to
-# make it pass (CS-3).
+# Claude Code asks the owner before a session merges a PR that changes this file, so an agent can't
+# weaken a check to make it pass (CS-3).
 .PHONY: setup check test
 
 # --ignore-scripts stops lefthook's install script from adding its git hooks to a factory run's
