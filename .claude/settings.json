@@ -4,7 +4,8 @@
       "source": {
         "source": "github",
         "repo": "nimbusscale-org/software-factory"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
@@ -12,7 +13,9 @@
     "software-factory-operations@software-factory": true
   },
   "permissions": {
-    "allow": ["Bash(gh pr merge:*)"],
+    "allow": [
+      "Bash(gh pr merge:*)"
+    ],
     "ask": [
       "Edit(/tsconfig*.json)",
       "Edit(/packages/*/tsconfig*.json)",
