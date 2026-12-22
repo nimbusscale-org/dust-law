@@ -1,13 +1,13 @@
 ---
-status: active
-retired:
+status: retired
+retired: 2026-12-22
 issues: [42, 54, 57]
 ---
 
 # Shape catalog data
 
 A blueprint, written to build from before the code exists. Once the code is built, it's retired,
-and the status above says so.
+and the status above says so. A retired blueprint isn't kept up to date.
 
 This is the content of the data file that TD-5 calls for: every shape, its segments, its weight,
 and the hostile chance. It also holds what the tile type records, how a shape rotates, and which
