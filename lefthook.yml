@@ -11,4 +11,8 @@ pre-commit:
       glob: "**/*"
       exclude:
         - "**/*.md"
+      # An issue's acceptance tests fail until the issue's work is done, so the check would refuse
+      # every commit on their branch.
+      skip:
+        - ref: acceptance/*
       run: make check

@@ -1,0 +1,25 @@
+# This repo's settings for the software factory.
+
+[protected_files]
+# The files that hold this repo's checks or their settings. A factory run that changes one has to
+# give a reason, which its PR lists. An entry is a path from the repo's root with no wildcards, so
+# a new package's tsconfig files each need an entry.
+paths = [
+    ".github/workflows/checks.yml",
+    ".prettierignore",
+    ".prettierrc.json",
+    "Makefile",
+    "eslint.config.mjs",
+    "lefthook.yml",
+    "packages/client/tsconfig.app.json",
+    "packages/client/tsconfig.json",
+    "packages/client/tsconfig.node.json",
+    "packages/engine/tsconfig.json",
+    "packages/server/tsconfig.json",
+    "software-factory.toml",
+    "tsconfig.base.json",
+    "tsconfig.json",
+    "vitest.config.mjs",
+    ".claude/settings.json",
+    ".claude/hooks/",
+]
