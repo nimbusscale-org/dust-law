@@ -7,8 +7,12 @@
       }
     }
   },
-  "enabledPlugins": { "software-factory-standards@software-factory": true },
+  "enabledPlugins": {
+    "software-factory-standards@software-factory": true,
+    "software-factory-operations@software-factory": true
+  },
   "permissions": {
+    "allow": ["Bash(gh pr merge:*)"],
     "ask": [
       "Edit(/tsconfig*.json)",
       "Edit(/packages/*/tsconfig*.json)",
