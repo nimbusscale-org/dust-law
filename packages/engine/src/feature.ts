@@ -60,7 +60,10 @@ function spaceAcross(space: Space, edge: Edge): Space {
   const adjacent = adjacentSpaces(space).find(
     (candidate) => candidate.edge === edge,
   );
-  return adjacent?.space ?? space;
+  if (adjacent === undefined) {
+    throw new Error(`No space is across the ${edge} edge.`);
+  }
+  return adjacent.space;
 }
 
 function edgeSegmentsOf(
@@ -78,10 +81,13 @@ function segmentCount(tile: Tile, type: FeatureType): number {
       return tile.roadSegments.length;
     case "wasteland":
       return tile.wastelandSegments.length;
+    // A type outside FeatureType names no segment, so featureOf returns undefined for it.
+    default:
+      return 0;
   }
 }
 
-// Meets FR-28.
+// Meets FR-28 and FR-30.
 function joinsAcrossEdges(
   board: Board,
   space: Space,
@@ -157,7 +163,6 @@ function laidSegmentKey({ space, type, index }: LaidSegment): string {
   return `${spaceKey(space)}/${type}/${String(index)}`;
 }
 
-// Meets FR-31.
 function carriesHostile(board: Board, segment: LaidSegment): boolean {
   const hostile = tileAt(board, segment.space)?.hostileSegment;
   return hostile?.type === segment.type && hostile.index === segment.index;
@@ -195,11 +200,12 @@ export function featureOf(
   return {
     type: segment.type,
     segments,
+    // Meets FR-31.
     hostileCount: segments.filter((laid) => carriesHostile(board, laid)).length,
   };
 }
 
-// Meets FR-62 and FR-63.
+// Meets FR-62.
 export function countTiles(feature: Feature): number {
   return new Set(feature.segments.map(({ space }) => spaceKey(space))).size;
 }
