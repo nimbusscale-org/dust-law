@@ -15,10 +15,10 @@ check:
 	node_modules/.bin/prettier --check .
 	node_modules/.bin/eslint --config eslint.config.mjs --max-warnings 0 .
 	node_modules/.bin/tsc -b
-	node_modules/.bin/vitest run --passWithNoTests
+	node_modules/.bin/vitest run
 	node_modules/.bin/vite build packages/client
 
-# With no FILE, Vitest runs as in make check, so make test runs the same tests. With a FILE, it
-# leaves out --passWithNoTests, so a path that matches no test file fails instead of passing.
+# With a FILE, Vitest runs only that file's tests, and fails when the path matches no test file.
+# With no FILE, make test runs the same tests as make check.
 test:
-	node_modules/.bin/vitest run $(or $(FILE),--passWithNoTests)
+	node_modules/.bin/vitest run $(FILE)

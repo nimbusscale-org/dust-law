@@ -1,0 +1,717 @@
+{
+  "hostileChance": 0.15,
+  "shapes": [
+    {
+      "id": "open",
+      "weight": 8,
+      "tile": {
+        "edges": {
+          "north": "wasteland",
+          "east": "wasteland",
+          "south": "wasteland",
+          "west": "wasteland"
+        },
+        "bastionSegments": [],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["NW", "NE", "EN", "ES", "SE", "SW", "WS", "WN"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "outpost",
+      "weight": 7,
+      "tile": {
+        "edges": {
+          "north": "outpost",
+          "east": "outpost",
+          "south": "outpost",
+          "west": "outpost"
+        },
+        "bastionSegments": [],
+        "roadSegments": [],
+        "wastelandSegments": [],
+        "hasOutpost": true
+      }
+    },
+    {
+      "id": "road-straight",
+      "weight": 11,
+      "tile": {
+        "edges": {
+          "north": "road",
+          "east": "wasteland",
+          "south": "road",
+          "west": "wasteland"
+        },
+        "bastionSegments": [],
+        "roadSegments": [
+          {
+            "edges": ["north", "south"]
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["NE", "EN", "ES", "SE"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["SW", "WS", "WN", "NW"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "road-bend",
+      "weight": 9,
+      "tile": {
+        "edges": {
+          "north": "road",
+          "east": "road",
+          "south": "wasteland",
+          "west": "wasteland"
+        },
+        "bastionSegments": [],
+        "roadSegments": [
+          {
+            "edges": ["north", "east"]
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["NE", "EN"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["ES", "SE", "SW", "WS", "WN", "NW"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "road-junction",
+      "weight": 5,
+      "tile": {
+        "edges": {
+          "north": "road",
+          "east": "road",
+          "south": "road",
+          "west": "wasteland"
+        },
+        "bastionSegments": [],
+        "roadSegments": [
+          {
+            "edges": ["north"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["east"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["south"],
+            "endsAt": {
+              "type": "junction"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["NE", "EN"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["ES", "SE"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["SW", "WS", "WN", "NW"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "road-crossroads",
+      "weight": 2,
+      "tile": {
+        "edges": {
+          "north": "road",
+          "east": "road",
+          "south": "road",
+          "west": "road"
+        },
+        "bastionSegments": [],
+        "roadSegments": [
+          {
+            "edges": ["north"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["east"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["south"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["west"],
+            "endsAt": {
+              "type": "junction"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["NE", "EN"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["ES", "SE"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["SW", "WS"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["WN", "NW"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wall",
+      "weight": 7,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "wasteland",
+          "south": "wasteland",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["EN", "ES", "SE", "SW", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wall-road",
+      "weight": 5,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "road",
+          "south": "wasteland",
+          "west": "road"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["east", "west"]
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["EN", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["ES", "SE", "SW", "WS"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wall-bend",
+      "weight": 4,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "road",
+          "south": "road",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["east", "south"]
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["ES", "SE"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["EN", "SW", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wall-gate",
+      "weight": 5,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "wasteland",
+          "south": "road",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["south"],
+            "endsAt": {
+              "type": "gate",
+              "bastionSegmentId": "b0"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SW", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["SE", "ES", "EN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wall-junction",
+      "weight": 3,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "road",
+          "south": "road",
+          "west": "road"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["east"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["south"],
+            "endsAt": {
+              "type": "junction"
+            }
+          },
+          {
+            "edges": ["west"],
+            "endsAt": {
+              "type": "junction"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["EN", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["ES", "SE"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["SW", "WS"],
+            "borderedBastionSegmentIds": []
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "corner",
+      "weight": 7,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "wasteland",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "east"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SE", "SW", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "corner-bend",
+      "weight": 4,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "road",
+          "west": "road"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "east"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["south", "west"]
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SW", "WS"],
+            "borderedBastionSegmentIds": []
+          },
+          {
+            "borderPositions": ["SE", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "corner-gate",
+      "weight": 3,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "road",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "east"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["south"],
+            "endsAt": {
+              "type": "gate",
+              "bastionSegmentId": "b0"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SE"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["SW", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wide",
+      "weight": 4,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "wasteland",
+          "west": "bastion"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "east", "west"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SE", "SW"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "wide-gate",
+      "weight": 3,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "road",
+          "west": "bastion"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "east", "west"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["south"],
+            "endsAt": {
+              "type": "gate",
+              "bastionSegmentId": "b0"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SW"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["SE"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "full",
+      "weight": 1,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "bastion",
+          "west": "bastion"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "east", "south", "west"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "band",
+      "weight": 4,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "wasteland",
+          "south": "bastion",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "south"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["EN", "ES"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["WS", "WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "gatehouse",
+      "weight": 2,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "road",
+          "south": "bastion",
+          "west": "road"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north", "south"]
+          }
+        ],
+        "roadSegments": [
+          {
+            "edges": ["east"],
+            "endsAt": {
+              "type": "gate",
+              "bastionSegmentId": "b0"
+            }
+          },
+          {
+            "edges": ["west"],
+            "endsAt": {
+              "type": "gate",
+              "bastionSegmentId": "b0"
+            }
+          }
+        ],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["EN"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["ES"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["WS"],
+            "borderedBastionSegmentIds": ["b0"]
+          },
+          {
+            "borderPositions": ["WN"],
+            "borderedBastionSegmentIds": ["b0"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "twin-walls",
+      "weight": 3,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "wasteland",
+          "south": "bastion",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          },
+          {
+            "id": "b1",
+            "edges": ["south"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["EN", "ES", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0", "b1"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    },
+    {
+      "id": "twin-corner",
+      "weight": 3,
+      "tile": {
+        "edges": {
+          "north": "bastion",
+          "east": "bastion",
+          "south": "wasteland",
+          "west": "wasteland"
+        },
+        "bastionSegments": [
+          {
+            "id": "b0",
+            "edges": ["north"]
+          },
+          {
+            "id": "b1",
+            "edges": ["east"]
+          }
+        ],
+        "roadSegments": [],
+        "wastelandSegments": [
+          {
+            "borderPositions": ["SE", "SW", "WS", "WN"],
+            "borderedBastionSegmentIds": ["b0", "b1"]
+          }
+        ],
+        "hasOutpost": false
+      }
+    }
+  ]
+}
