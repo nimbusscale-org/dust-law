@@ -163,8 +163,8 @@ function carriesHostile(board: Board, segment: LaidSegment): boolean {
   return hostile?.type === segment.type && hostile.index === segment.index;
 }
 
-// Works the feature out from the laid tiles on each call, so a Board holds no record of joins that
-// could disagree with its tiles.
+// Works the feature out from the laid tiles on each call, so the feature it returns can't disagree
+// with them.
 export function featureOf(
   board: Board,
   segment: LaidSegment,
