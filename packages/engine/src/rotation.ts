@@ -40,7 +40,8 @@ function turnBorderPosition(position: BorderPosition): BorderPosition {
   }
 }
 
-// Each list keeps its order, so a hostile's index still points at the same segment (FR-27).
+// Each list keeps its order, so the returned tile's hostileSegment points at the same segment as
+// the given tile's (FR-27).
 function rotateQuarterTurn(tile: Tile): Tile {
   const edges: Record<Edge, EdgeType> = { ...tile.edges };
   for (const edge of EDGES) {
