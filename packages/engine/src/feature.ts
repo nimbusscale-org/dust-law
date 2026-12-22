@@ -81,9 +81,6 @@ function segmentCount(tile: Tile, type: FeatureType): number {
       return tile.roadSegments.length;
     case "wasteland":
       return tile.wastelandSegments.length;
-    // A type outside FeatureType names no segment, so featureOf returns undefined for it.
-    default:
-      return 0;
   }
 }
 

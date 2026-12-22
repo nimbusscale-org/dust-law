@@ -136,6 +136,11 @@ export default defineConfig(
         "error",
         { assertionStyle: "never" },
       ],
+      // With a `default`, tsc doesn't report a switch that misses a value added to its union.
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        { allowDefaultCaseForExhaustiveSwitch: false },
+      ],
       ...READABILITY_LIMITS,
       ...ESCAPE_HATCH_BANS,
     },
