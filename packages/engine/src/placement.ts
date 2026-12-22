@@ -16,7 +16,7 @@ export interface Placement {
 
 const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270];
 
-const OPPOSITE_EDGE: Readonly<Record<Edge, Edge>> = {
+export const OPPOSITE_EDGE: Readonly<Record<Edge, Edge>> = {
   north: "south",
   east: "west",
   south: "north",
