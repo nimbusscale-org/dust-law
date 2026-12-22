@@ -1,6 +1,7 @@
 ---
 status: active
 retired:
+issues: [42, 45]
 ---
 
 # Shape catalog data
