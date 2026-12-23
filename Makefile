@@ -1,3 +1,4 @@
+# Throwaway line that tests the merge prompt. This PR gets closed, not merged.
 # The project contract's three targets, in project-contract.md in the factory's standards plugin.
 #
 # Claude Code asks the owner before a session merges a PR that changes this file, so an agent can't
