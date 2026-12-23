@@ -28,8 +28,11 @@ const NEW_GESTURE: Gesture = { scale: 1, isByPointers: false };
 const PIXELS_PER_LINE = 16;
 const PIXELS_PER_PAGE = 800;
 const WHEEL_PIXELS_PER_ZOOM = 500;
-// Chrome, Edge and Firefox send a trackpad's pinch as a wheel event whose deltaY is -100 times the
-// natural log of its zoom. Safari on a Mac sends only the gesture events for it.
+// Chrome, Edge and Firefox send a trackpad's pinch as wheel events. In Chrome and Edge, a deltaY is
+// -100 times the natural log of its zoom. In Firefox on Windows and Linux, it's -100 times the change
+// in the pinch's scale since the event before. The two are close only while that scale is near 1, and
+// nothing in the event tells them apart, so a long pinch there zooms by more or less than the
+// fingers do. Safari on a Mac sends only the gesture events for a pinch.
 const PINCH_PIXELS_PER_ZOOM = 100;
 // A mouse wheel turned with Ctrl held sets ctrlKey too, but it usually turns by more than this at a time.
 const MOST_PINCH_PIXELS = 50;
