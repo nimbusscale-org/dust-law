@@ -44,3 +44,9 @@ export const ROOFTOP_COLORS: readonly [RooftopColors, ...RooftopColors[]] = [
   { roof: "#c6b49d", front: "#9c8a74" },
   { roof: "#aeb3b1", front: "#878d8c" },
 ];
+
+export const BOARD_COLORS = {
+  ground: "#b59a77",
+  highlight: "#ffffff",
+  highlightLine: "#33261d",
+} as const;
