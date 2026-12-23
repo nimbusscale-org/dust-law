@@ -160,8 +160,9 @@ body {
     min-height: 0;
   }
 
-  /* The height is fixed because a panel that grew with the last scoring would resize the board under
-     a finger. The least height leaves room for the players' list in a short window. */
+  /* The height is fixed because a panel that grew with the garrison decisions or the last scoring would
+     resize the board under a finger. The least height leaves room for the players' list in a short
+     window. */
   .demo-panel {
     box-sizing: border-box;
     flex-shrink: 0;

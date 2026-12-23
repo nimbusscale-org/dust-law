@@ -14,5 +14,5 @@ export const OUTLINE_WIDTH = 1.9;
 export const EDGE_WIDTH = 0.8;
 
 // How far the figure reaches from its middle, to the dark edge at its bottom corners. It follows
-// from the path and the two widths above, so it has to change with them.
+// from FIGURE_PATH, OUTLINE_WIDTH and EDGE_WIDTH, so it has to change with them.
 export const ENFORCER_REACH = 16.4;
