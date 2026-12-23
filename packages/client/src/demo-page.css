@@ -21,13 +21,23 @@ body {
   gap: 12px;
   width: 200px;
   padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
-  /* Otherwise quick taps or a pinch here zoom the page. */
-  touch-action: none;
+  /* Lets a finger scroll the panel. Otherwise quick taps or a pinch here zoom the page. */
+  touch-action: pan-y;
 
   /* Otherwise a long press on an iPad selects a button's text. Safari needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Keeps its size in the deploy step, so the buttons below it don't move under a finger. */
+.demo-tile-slot {
+  display: grid;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 1;
 }
 
 .demo-tile-picture {
@@ -36,14 +46,24 @@ body {
   aspect-ratio: 1;
 }
 
+.demo-deploy-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+}
+
+.demo-deploy-choice p {
+  margin: 0;
+}
+
 .demo-buttons {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 12px;
 }
 
-.demo-buttons button {
+.demo-panel button {
   min-width: 44px;
   min-height: 44px;
   padding: 6px;
@@ -52,6 +72,65 @@ body {
   font: inherit;
   color: inherit;
   background: #ffffff;
+}
+
+.demo-panel button:disabled {
+  opacity: 0.4;
+}
+
+.demo-player-name {
+  font-weight: 700;
+}
+
+.demo-players,
+.demo-last-scoring,
+.demo-awards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-players {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.demo-players > li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  padding: 4px 8px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.demo-players > li[aria-current] {
+  border-color: #33261d;
+}
+
+.demo-players .demo-player-name {
+  width: 100%;
+  font-size: 16px;
+}
+
+.demo-last-scoring {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.demo-last-scoring > li {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.demo-feature-type {
+  text-transform: capitalize;
 }
 
 /* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel
@@ -65,12 +144,34 @@ body {
     min-height: 0;
   }
 
+  /* The height is fixed because a panel that grew with the last scoring would resize the board under
+     a finger. */
   .demo-panel {
-    flex-direction: row;
+    box-sizing: border-box;
+    flex-flow: row wrap;
+    align-content: flex-start;
     width: auto;
+    height: 45dvh;
   }
 
-  .demo-tile-picture {
+  .demo-tile-slot {
     width: 120px;
+  }
+
+  .demo-buttons {
+    flex: 1;
+  }
+
+  .demo-players,
+  .demo-last-scoring {
+    width: 100%;
+  }
+
+  .demo-players {
+    flex-direction: row;
+  }
+
+  .demo-players > li {
+    flex: 1;
   }
 }

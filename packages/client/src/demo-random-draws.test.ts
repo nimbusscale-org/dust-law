@@ -226,7 +226,7 @@ describe("the Rotate button", () => {
 });
 
 describe("choosing a space", () => {
-  it("lays the picked tile there, and draws the next one", () => {
+  it("lays the picked tile there, and the next one is drawn after the deploy step", () => {
     const seed = findSeed((tile, generator) => {
       const [space] = placementSpaces(START_BOARD, tile, 90);
       return (
@@ -247,6 +247,7 @@ describe("choosing a space", () => {
     // FR-98, FR-128.
     expect(laidParts(space)).toEqual(expectedParts(firstTile, 90));
 
+    press("Skip");
     const board = layTile(START_BOARD, space, firstTile, 90);
     const nextTile = drawTile(board, generator);
     // FR-97: the next tile is picked, in its reference orientation.
@@ -314,6 +315,7 @@ describe.each([
       const space = firstSpace(board, tile, rotation);
       turnTo(rotation);
       choose(space);
+      press("Skip");
       board = layTile(board, space, tile, rotation);
       const nextTile = drawTile(board, generator);
       // TR-2.
