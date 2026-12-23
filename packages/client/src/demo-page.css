@@ -21,15 +21,27 @@ body {
   gap: 12px;
   width: 200px;
   padding: 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-
-  /* Lets a finger scroll the panel. Otherwise quick taps or a pinch here zoom the page. */
-  touch-action: pan-y;
 
   /* Otherwise a long press on an iPad selects a button's text. Safari needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Only this part scrolls, so the players' list above it always shows (FR-100). */
+.demo-panel-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.demo-panel,
+.demo-panel-scroll {
+  /* Lets a finger scroll. Otherwise quick taps or a pinch here zoom the page. */
+  touch-action: pan-y;
 }
 
 /* Keeps its size in the deploy step, so the buttons below it don't move under a finger. */
@@ -92,6 +104,7 @@ body {
 
 .demo-players {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: 6px;
 }
@@ -145,13 +158,18 @@ body {
   }
 
   /* The height is fixed because a panel that grew with the last scoring would resize the board under
-     a finger. */
+     a finger. The least height leaves room for the players' list in a short window. */
   .demo-panel {
     box-sizing: border-box;
-    flex-flow: row wrap;
-    align-content: flex-start;
+    flex-shrink: 0;
     width: auto;
     height: 45dvh;
+    min-height: 200px;
+  }
+
+  .demo-panel-scroll {
+    flex-flow: row wrap;
+    align-content: flex-start;
   }
 
   .demo-tile-slot {
@@ -162,7 +180,6 @@ body {
     flex: 1;
   }
 
-  .demo-players,
   .demo-last-scoring {
     width: 100%;
   }

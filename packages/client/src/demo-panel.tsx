@@ -63,30 +63,32 @@ export function DemoPanel({
   const isDeployStep = step.name === "deploy";
   return (
     <div className="demo-panel">
-      <div className="demo-tile-slot">
-        {step.name === "lay" ? (
-          <PickedTilePicture pickedTile={step.pickedTile} />
-        ) : (
-          <DeployChoice playerName={currentPlayerName} onSkip={onSkip} />
-        )}
-      </div>
-      <div className="demo-buttons">
-        <button type="button" disabled={isDeployStep} onClick={onRotate}>
-          Rotate
-        </button>
-        <button
-          type="button"
-          disabled={isDeployStep}
-          onClick={onDrawAnotherTile}
-        >
-          Draw another tile
-        </button>
-      </div>
       <DemoPlayerList
         players={gameState.players}
         currentPlayerName={currentPlayerName}
       />
-      <DemoLastScoring scoredFeatures={lastScoredFeatures} />
+      <div className="demo-panel-scroll">
+        <div className="demo-tile-slot">
+          {step.name === "lay" ? (
+            <PickedTilePicture pickedTile={step.pickedTile} />
+          ) : (
+            <DeployChoice playerName={currentPlayerName} onSkip={onSkip} />
+          )}
+        </div>
+        <div className="demo-buttons">
+          <button type="button" disabled={isDeployStep} onClick={onRotate}>
+            Rotate
+          </button>
+          <button
+            type="button"
+            disabled={isDeployStep}
+            onClick={onDrawAnotherTile}
+          >
+            Draw another tile
+          </button>
+        </div>
+        <DemoLastScoring scoredFeatures={lastScoredFeatures} />
+      </div>
     </div>
   );
 }
