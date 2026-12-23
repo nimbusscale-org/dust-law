@@ -1,6 +1,6 @@
 ---
-status: active
-retired:
+status: retired
+retired: 2026-12-23
 issues: [63, 65, 66, 67, 79]
 ---
 
