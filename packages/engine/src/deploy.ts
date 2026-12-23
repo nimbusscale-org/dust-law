@@ -1,0 +1,72 @@
+import { spaceKey, tileAt } from "./board.js";
+import type { Space } from "./board.js";
+import { featureOf, isSameSegment, segmentsOnTile } from "./feature.js";
+import type { LaidSegment } from "./feature.js";
+import type { EnforcerSegment, GameState } from "./game-state.js";
+
+export interface Deployment {
+  readonly playerId: string;
+  readonly laidSpace: Space;
+  readonly segment: EnforcerSegment;
+}
+
+function hasEnforcerOnTile(gameState: GameState, space: Space): boolean {
+  return gameState.deployedEnforcers.some(
+    ({ segment }) => spaceKey(segment.space) === spaceKey(space),
+  );
+}
+
+function hasEnforcerOnFeature(
+  { board, deployedEnforcers }: GameState,
+  laidSegment: LaidSegment,
+): boolean {
+  const featureSegments = featureOf(board, laidSegment)?.segments ?? [];
+  return deployedEnforcers.some((enforcer) =>
+    featureSegments.some((segment) => isSameSegment(segment, enforcer.segment)),
+  );
+}
+
+export function findDeployableSegments(
+  gameState: GameState,
+  playerId: string,
+  laidSpace: Space,
+): readonly EnforcerSegment[] {
+  const player = gameState.players.find(({ id }) => id === playerId);
+  // FR-54.
+  if (player === undefined || player.enforcerSupply === 0) {
+    return [];
+  }
+  const laidTile = tileAt(gameState.board, laidSpace);
+  // FR-52.
+  if (laidTile === undefined || hasEnforcerOnTile(gameState, laidSpace)) {
+    return [];
+  }
+  if (laidTile.hasOutpost) {
+    return [{ space: laidSpace, type: "outpost", index: 0 }];
+  }
+  // FR-53.
+  return segmentsOnTile(laidTile, laidSpace).filter(
+    (segment) => !hasEnforcerOnFeature(gameState, segment),
+  );
+}
+
+export function deployEnforcer(
+  gameState: GameState,
+  { playerId, laidSpace, segment }: Deployment,
+): GameState | undefined {
+  const canDeploy = findDeployableSegments(gameState, playerId, laidSpace).some(
+    (deployable) => isSameSegment(deployable, segment),
+  );
+  if (!canDeploy) {
+    return undefined;
+  }
+  return {
+    ...gameState,
+    players: gameState.players.map((player) =>
+      player.id === playerId
+        ? { ...player, enforcerSupply: player.enforcerSupply - 1 }
+        : player,
+    ),
+    deployedEnforcers: [...gameState.deployedEnforcers, { playerId, segment }],
+  };
+}
