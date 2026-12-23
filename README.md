@@ -18,6 +18,14 @@ polish.
 Run `make setup` to install the packages, then `npx lefthook install` once to add the pre-commit
 hook, which runs `make check`.
 
+## Demo
+
+The demo is a page for looking at the game while it's being built. You pick a tile, rotate it and lay
+it on the board. It has no server, and it isn't part of the game.
+
+Run `npm run build:demo -w packages/client` to build it into `packages/client/dist/demo`. Serve that
+folder with any web server, and open `demo.html`.
+
 ## Docs
 
 - [Functional spec](docs/functional-spec.md): what the game does, including every rule.

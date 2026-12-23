@@ -1,0 +1,97 @@
+body {
+  margin: 0;
+}
+
+.demo-page {
+  display: flex;
+  height: 100dvh;
+  font-family: system-ui, sans-serif;
+  color: #33261d;
+  background: #f1e6d4;
+}
+
+.demo-board {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-panel {
+  display: flex;
+  flex-direction: column;
+  width: 336px;
+
+  /* A finger can scroll the shapes, but quick taps or a pinch here don't zoom the page. */
+  touch-action: pan-y;
+
+  /* Otherwise a long press on an iPad selects a button's text. Safari needs the prefix. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.demo-panel button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 2px solid #b1916c;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: #ffffff;
+}
+
+.demo-panel button[aria-pressed="true"] {
+  border-color: #33261d;
+  background: #f4c430;
+}
+
+.demo-panel button:disabled {
+  opacity: 0.4;
+}
+
+.demo-tile-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.demo-picked-tile-controls {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 2px solid #b1916c;
+}
+
+.demo-picked-tile {
+  display: flex;
+  align-items: center;
+  height: 120px;
+  text-align: center;
+}
+
+.demo-hostile-buttons {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.demo-shape-buttons {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+
+  /* Otherwise the rows shrink to the buttons' min-height when the list is taller than the panel. */
+  grid-auto-rows: max-content;
+  gap: 8px;
+  align-content: start;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.demo-shape-buttons button {
+  min-width: 0;
+  font-size: 11px;
+}
