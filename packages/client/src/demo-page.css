@@ -20,12 +20,16 @@ body {
   flex-direction: column;
   width: 336px;
 
-  /* A finger can scroll the shapes, but quick taps or a pinch here don't zoom the page. */
-  touch-action: pan-y;
-
   /* Otherwise a long press on an iPad selects a button's text. Safari needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* A finger can scroll the shapes, but quick taps or a pinch here don't zoom the page. The list needs
+   the rule too, because Safari resets an inherited touch-action to auto on an element that scrolls. */
+.demo-panel,
+.demo-shape-buttons {
+  touch-action: pan-y;
 }
 
 .demo-panel button {
@@ -94,4 +98,21 @@ body {
 .demo-shape-buttons button {
   min-width: 0;
   font-size: 11px;
+}
+
+/* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel
+   side by side. */
+@media (max-width: 640px) {
+  .demo-page {
+    flex-direction: column;
+  }
+
+  .demo-board {
+    min-height: 0;
+  }
+
+  .demo-panel {
+    width: auto;
+    height: 60%;
+  }
 }

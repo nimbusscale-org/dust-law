@@ -24,7 +24,8 @@ The demo is a page for looking at the game while it's being built. You pick a ti
 it on the board. It has no server, and it isn't part of the game.
 
 Run `npm run build:demo -w packages/client` to build it into `packages/client/dist/demo`. Serve that
-folder with any web server, and open `demo.html`.
+folder with any web server, and open `demo.html`. `make check` deletes the folder, so build the demo
+again after it.
 
 ## Docs
 
