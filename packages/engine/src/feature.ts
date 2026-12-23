@@ -156,7 +156,7 @@ function joinedSegments(
   );
 }
 
-function laidSegmentKey({ space, type, index }: LaidSegment): string {
+export function laidSegmentKey({ space, type, index }: LaidSegment): string {
   return `${spaceKey(space)}/${type}/${String(index)}`;
 }
 
