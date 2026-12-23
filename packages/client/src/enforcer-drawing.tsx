@@ -9,6 +9,7 @@ import {
   VISOR_PATH,
 } from "./enforcer-figure.js";
 import { placeEnforcer } from "./enforcer-placement.js";
+import { segmentName } from "./segment-name.js";
 import { BOARD_COLORS, ENFORCER_COLORS } from "./tile-colors.js";
 import { formatNumber, formatPoint, TILE_SIZE } from "./tile-geometry.js";
 
@@ -16,11 +17,6 @@ export interface BoardEnforcer {
   readonly segment: EnforcerSegment;
   // A CSS color.
   readonly color: string;
-}
-
-function segmentName({ space, type, index }: EnforcerSegment): string {
-  const place = type === "outpost" ? type : `${type}-${String(index)}`;
-  return `${spaceKey(space)} ${place}`;
 }
 
 function laidTileOf(board: Board, { space }: EnforcerSegment): Tile {
