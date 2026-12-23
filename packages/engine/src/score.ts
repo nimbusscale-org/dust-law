@@ -1,5 +1,5 @@
 import { tileAt } from "./board.js";
-import type { Board, Space } from "./board.js";
+import type { Space } from "./board.js";
 import { countFeaturePoints, countOutpostPoints } from "./feature-points.js";
 import { featureOf, isSameSegment } from "./feature.js";
 import { findFinished } from "./finish.js";
@@ -9,9 +9,18 @@ import type {
   GameState,
   Player,
 } from "./game-state.js";
+import { garrisonsTouchedBy } from "./garrison.js";
+
+const POINTS_PER_GARRISON_BONUS = 2;
 
 export interface Award {
   readonly playerId: string;
+  readonly points: number;
+}
+
+export interface GarrisonBonus {
+  readonly playerId: string;
+  readonly garrisonSegment: EnforcerSegment;
   readonly points: number;
 }
 
@@ -20,8 +29,11 @@ export interface ScoredFeature {
   readonly segments: readonly EnforcerSegment[];
   // What the whole feature is worth, before any split.
   readonly points: number;
-  // Holds only the players who got at least 1 point.
+  // Holds only the players who got at least 1 point from the feature itself. Garrison bonuses are
+  // kept apart (FR-85).
   readonly awards: readonly Award[];
+  readonly garrisonBonuses: readonly GarrisonBonus[];
+  readonly cancelledHostileCount: number;
 }
 
 export interface FeatureScoring {
@@ -38,18 +50,21 @@ interface ScorableFeature {
   readonly segments: readonly EnforcerSegment[];
   readonly hostileCount: number;
   readonly points: number;
+  readonly touchedGarrisons: readonly DeployedEnforcer[];
 }
 
 function scorableFeatureOf(
-  board: Board,
+  gameState: GameState,
   { space, type, index }: EnforcerSegment,
 ): ScorableFeature | undefined {
+  const { board } = gameState;
   if (type === "outpost") {
     return tileAt(board, space)?.hasOutpost === true
       ? {
           segments: [{ space, type, index: 0 }],
           hostileCount: 0,
           points: countOutpostPoints(board, space),
+          touchedGarrisons: [],
         }
       : undefined;
   }
@@ -59,6 +74,7 @@ function scorableFeatureOf(
       segments: feature.segments,
       hostileCount: feature.hostileCount,
       points: countFeaturePoints(board, feature),
+      touchedGarrisons: garrisonsTouchedBy(gameState, feature),
     }
   );
 }
@@ -70,8 +86,42 @@ function countOwnedBy(
   return enforcers.filter(({ playerId }) => playerId === id).length;
 }
 
+// Meets FR-78.
+function countCancelledHostiles(
+  { hostileCount, touchedGarrisons }: ScorableFeature,
+  enforcersOnFeature: readonly DeployedEnforcer[],
+): number {
+  const cancellingGarrisons = touchedGarrisons.filter((garrison) =>
+    enforcersOnFeature.some(({ playerId }) => playerId === garrison.playerId),
+  );
+  return Math.min(hostileCount, cancellingGarrisons.length);
+}
+
+// Meets FR-76.
+function garrisonBonusesFor(
+  type: EnforcerSegment["type"],
+  { touchedGarrisons }: ScorableFeature,
+): readonly GarrisonBonus[] {
+  return type === "road"
+    ? touchedGarrisons.map(({ playerId, segment }) => ({
+        playerId,
+        garrisonSegment: segment,
+        points: POINTS_PER_GARRISON_BONUS,
+      }))
+    : [];
+}
+
+function sumPointsOf(
+  { id }: Player,
+  pointsGiven: readonly (Award | GarrisonBonus)[],
+): number {
+  return pointsGiven
+    .filter(({ playerId }) => playerId === id)
+    .reduce((sum, { points }) => sum + points, 0);
+}
+
 function awardsFor(
-  { hostileCount, points }: ScorableFeature,
+  { points, hostileCount }: Pick<ScorableFeature, "points" | "hostileCount">,
   players: readonly Player[],
   enforcersOnFeature: readonly DeployedEnforcer[],
 ): readonly Award[] {
@@ -98,42 +148,68 @@ function awardsFor(
     : topPlayerSides.map(({ playerId }) => ({ playerId, points: share }));
 }
 
+function applyScoring(
+  gameState: GameState,
+  enforcersOnFeature: readonly DeployedEnforcer[],
+  pointsGiven: readonly (Award | GarrisonBonus)[],
+): GameState {
+  // FR-69, FR-75.
+  const returnedEnforcers = enforcersOnFeature.filter(
+    ({ isGarrison }) => isGarrison !== true,
+  );
+  return {
+    ...gameState,
+    players: gameState.players.map((player) => ({
+      ...player,
+      pointsTotal: player.pointsTotal + sumPointsOf(player, pointsGiven),
+      enforcerSupply:
+        player.enforcerSupply + countOwnedBy(returnedEnforcers, player),
+    })),
+    deployedEnforcers: gameState.deployedEnforcers.filter(
+      (enforcer) => !returnedEnforcers.includes(enforcer),
+    ),
+  };
+}
+
 // Doesn't check that the feature is finished, so a caller that needs a finished one has to check
 // that itself.
 export function scoreFeature(
   gameState: GameState,
   segment: EnforcerSegment,
 ): FeatureScoring {
-  const { board, players, deployedEnforcers } = gameState;
-  const feature = scorableFeatureOf(board, segment);
+  const { players, deployedEnforcers } = gameState;
+  const feature = scorableFeatureOf(gameState, segment);
   if (feature === undefined) {
     throw new Error("The segment to score isn't on the board.");
   }
   const isOnFeature = (enforcer: DeployedEnforcer): boolean =>
     feature.segments.some((scored) => isSameSegment(scored, enforcer.segment));
   const enforcersOnFeature = deployedEnforcers.filter(isOnFeature);
-  const awards = awardsFor(feature, players, enforcersOnFeature);
-  return {
-    gameState: {
-      ...gameState,
-      players: players.map((player) => ({
-        ...player,
-        pointsTotal:
-          player.pointsTotal +
-          (awards.find(({ playerId }) => playerId === player.id)?.points ?? 0),
-        // FR-69.
-        enforcerSupply:
-          player.enforcerSupply + countOwnedBy(enforcersOnFeature, player),
-      })),
-      deployedEnforcers: deployedEnforcers.filter(
-        (enforcer) => !isOnFeature(enforcer),
-      ),
+  const cancelledHostileCount = countCancelledHostiles(
+    feature,
+    enforcersOnFeature,
+  );
+  const awards = awardsFor(
+    {
+      points: feature.points,
+      hostileCount: feature.hostileCount - cancelledHostileCount,
     },
+    players,
+    enforcersOnFeature,
+  );
+  const garrisonBonuses = garrisonBonusesFor(segment.type, feature);
+  return {
+    gameState: applyScoring(gameState, enforcersOnFeature, [
+      ...awards,
+      ...garrisonBonuses,
+    ]),
     scoredFeature: {
       type: segment.type,
       segments: feature.segments,
       points: feature.points,
       awards,
+      garrisonBonuses,
+      cancelledHostileCount,
     },
   };
 }

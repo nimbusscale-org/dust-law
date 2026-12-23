@@ -9,7 +9,7 @@ const POINTS_PER_ROAD_TILE = 1;
 const POINTS_PER_OUTPOST_TILE = 1;
 const POINTS_PER_BORDERED_BASTION = 3;
 
-function borderedBastionSegments(
+export function borderedBastionSegments(
   board: Board,
   { space, index }: LaidSegment,
 ): readonly LaidSegment[] {

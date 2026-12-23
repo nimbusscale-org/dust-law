@@ -12,6 +12,8 @@ export interface EnforcerSegment {
 export interface DeployedEnforcer {
   readonly playerId: string;
   readonly segment: EnforcerSegment;
+  // True on a garrison, and left out on any other enforcer.
+  readonly isGarrison?: boolean;
 }
 
 export interface Player {
@@ -22,6 +24,7 @@ export interface Player {
 
 export interface GameState {
   readonly board: Board;
+  // In turn order.
   readonly players: readonly Player[];
   readonly deployedEnforcers: readonly DeployedEnforcer[];
 }
