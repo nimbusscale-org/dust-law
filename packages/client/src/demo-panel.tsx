@@ -1,6 +1,7 @@
 import { rotateTile } from "@dust-law/engine/src/rotation.js";
 import type { ReactNode } from "react";
 import type { DemoGame } from "./demo-game.js";
+import { DemoGarrisonDecisions } from "./demo-garrison-decisions.js";
 import { DemoLastScoring } from "./demo-last-scoring.js";
 import { DemoPlayerList } from "./demo-player-list.js";
 import { DemoPlayerName } from "./demo-player-name.js";
@@ -38,7 +39,7 @@ function DeployChoice({
   readonly onSkip: () => void;
 }): ReactNode {
   return (
-    <div className="demo-deploy-choice">
+    <div className="demo-choice">
       <p>
         <DemoPlayerName name={playerName} />, tap a marker to deploy
       </p>
@@ -49,45 +50,91 @@ function DeployChoice({
   );
 }
 
+function GarrisonChoice({
+  playerName,
+  onLeaveNoGarrison,
+}: {
+  readonly playerName: string;
+  readonly onLeaveNoGarrison: () => void;
+}): ReactNode {
+  return (
+    <div className="demo-choice">
+      <p data-garrison-asked={playerName}>
+        <DemoPlayerName name={playerName} />, tap a judge to leave
+      </p>
+      <button type="button" onClick={onLeaveNoGarrison}>
+        No garrison
+      </button>
+    </div>
+  );
+}
+
+function StepContent({
+  game: { currentPlayerName, step },
+  onSkip,
+  onLeaveNoGarrison,
+}: {
+  readonly game: DemoGame;
+  readonly onSkip: () => void;
+  readonly onLeaveNoGarrison: () => void;
+}): ReactNode {
+  switch (step.name) {
+    case "lay":
+      return <PickedTilePicture pickedTile={step.pickedTile} />;
+    case "deploy":
+      return <DeployChoice playerName={currentPlayerName} onSkip={onSkip} />;
+    case "garrison":
+      return (
+        <GarrisonChoice
+          playerName={step.askedChoice.playerId}
+          onLeaveNoGarrison={onLeaveNoGarrison}
+        />
+      );
+  }
+}
+
 export function DemoPanel({
-  game: { gameState, currentPlayerName, step, lastScoredFeatures },
+  game,
   onRotate,
   onDrawAnotherTile,
   onSkip,
+  onLeaveNoGarrison,
 }: {
   readonly game: DemoGame;
   readonly onRotate: () => void;
   readonly onDrawAnotherTile: () => void;
   readonly onSkip: () => void;
+  readonly onLeaveNoGarrison: () => void;
 }): ReactNode {
-  const isDeployStep = step.name === "deploy";
+  const hasNoPickedTile = game.step.name !== "lay";
   return (
     <div className="demo-panel">
       <DemoPlayerList
-        players={gameState.players}
-        currentPlayerName={currentPlayerName}
+        players={game.gameState.players}
+        currentPlayerName={game.currentPlayerName}
       />
       <div className="demo-panel-scroll">
         <div className="demo-tile-slot">
-          {step.name === "lay" ? (
-            <PickedTilePicture pickedTile={step.pickedTile} />
-          ) : (
-            <DeployChoice playerName={currentPlayerName} onSkip={onSkip} />
-          )}
+          <StepContent
+            game={game}
+            onSkip={onSkip}
+            onLeaveNoGarrison={onLeaveNoGarrison}
+          />
         </div>
         <div className="demo-buttons">
-          <button type="button" disabled={isDeployStep} onClick={onRotate}>
+          <button type="button" disabled={hasNoPickedTile} onClick={onRotate}>
             Rotate
           </button>
           <button
             type="button"
-            disabled={isDeployStep}
+            disabled={hasNoPickedTile}
             onClick={onDrawAnotherTile}
           >
             Draw another tile
           </button>
         </div>
-        <DemoLastScoring scoredFeatures={lastScoredFeatures} />
+        <DemoGarrisonDecisions decisions={game.garrisonDecisions} />
+        <DemoLastScoring scoredFeatures={game.lastScoredFeatures} />
       </div>
     </div>
   );

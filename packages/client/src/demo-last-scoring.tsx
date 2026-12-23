@@ -1,4 +1,8 @@
-import type { Award, ScoredFeature } from "@dust-law/engine/src/score.js";
+import type {
+  Award,
+  GarrisonBonus,
+  ScoredFeature,
+} from "@dust-law/engine/src/score.js";
 import type { ReactNode } from "react";
 import { DemoPlayerName } from "./demo-player-name.js";
 import { segmentName } from "./segment-name.js";
@@ -22,6 +26,52 @@ function Awards({ awards }: { readonly awards: readonly Award[] }): ReactNode {
   );
 }
 
+function GarrisonBonuses({
+  garrisonBonuses,
+}: {
+  readonly garrisonBonuses: readonly GarrisonBonus[];
+}): ReactNode {
+  return (
+    <ul className="demo-awards">
+      {garrisonBonuses.map(({ playerId, garrisonSegment, points }) => (
+        <li key={segmentName(garrisonSegment)} data-garrison-bonus={playerId}>
+          <DemoPlayerName name={playerId} /> gets {formatPoints(points)} as a
+          garrison bonus
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ScoredFeatureItem({
+  scoredFeature: {
+    type,
+    points,
+    awards,
+    garrisonBonuses,
+    cancelledHostileCount,
+  },
+}: {
+  readonly scoredFeature: ScoredFeature;
+}): ReactNode {
+  return (
+    <li data-scored-feature={type}>
+      <div>
+        <span className="demo-feature-type">{type}</span>:{" "}
+        {formatPoints(points)}
+      </div>
+      {cancelledHostileCount > 0 && (
+        <div>
+          Hostiles cancelled:{" "}
+          <span data-cancelled-hostiles>{cancelledHostileCount}</span>
+        </div>
+      )}
+      <Awards awards={awards} />
+      <GarrisonBonuses garrisonBonuses={garrisonBonuses} />
+    </li>
+  );
+}
+
 // Meets FR-102.
 export function DemoLastScoring({
   scoredFeatures,
@@ -30,14 +80,11 @@ export function DemoLastScoring({
 }): ReactNode {
   return (
     <ul className="demo-last-scoring">
-      {scoredFeatures.map(({ type, segments, points, awards }) => (
-        <li key={segments.map(segmentName).join()} data-scored-feature={type}>
-          <div>
-            <span className="demo-feature-type">{type}</span>:{" "}
-            {formatPoints(points)}
-          </div>
-          <Awards awards={awards} />
-        </li>
+      {scoredFeatures.map((scoredFeature) => (
+        <ScoredFeatureItem
+          key={scoredFeature.segments.map(segmentName).join()}
+          scoredFeature={scoredFeature}
+        />
       ))}
     </ul>
   );

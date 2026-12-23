@@ -44,7 +44,7 @@ body {
   touch-action: pan-y;
 }
 
-/* Keeps its size in the deploy step, so the buttons below it don't move under a finger. */
+/* Keeps its size in every step, so the buttons below it don't move under a finger. */
 .demo-tile-slot {
   display: grid;
   flex-shrink: 0;
@@ -58,14 +58,14 @@ body {
   aspect-ratio: 1;
 }
 
-.demo-deploy-choice {
+.demo-choice {
   display: flex;
   flex-direction: column;
   gap: 12px;
   justify-content: center;
 }
 
-.demo-deploy-choice p {
+.demo-choice p {
   margin: 0;
 }
 
@@ -95,6 +95,7 @@ body {
 }
 
 .demo-players,
+.demo-garrison-decisions,
 .demo-last-scoring,
 .demo-awards {
   margin: 0;
@@ -129,12 +130,14 @@ body {
   font-size: 16px;
 }
 
+.demo-garrison-decisions,
 .demo-last-scoring {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+.demo-garrison-decisions > li,
 .demo-last-scoring > li {
   padding: 4px 8px;
   border-radius: 8px;
@@ -180,6 +183,7 @@ body {
     flex: 1;
   }
 
+  .demo-garrison-decisions,
   .demo-last-scoring {
     width: 100%;
   }

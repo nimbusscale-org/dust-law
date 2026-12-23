@@ -17,6 +17,7 @@ import "./board-view.css";
 import {
   DeployableSegments,
   Enforcers,
+  GarrisonChoices,
   type BoardEnforcer,
 } from "./enforcer-drawing.js";
 import { BOARD_COLORS } from "./tile-colors.js";
@@ -133,6 +134,9 @@ interface BoardViewProps {
   readonly enforcers?: readonly BoardEnforcer[];
   readonly deployableSegments?: readonly EnforcerSegment[];
   readonly onChooseSegment?: (segment: EnforcerSegment) => void;
+  // Each has an enforcer on it in `enforcers`.
+  readonly garrisonChoices?: readonly EnforcerSegment[];
+  readonly onChooseGarrison?: (segment: EnforcerSegment) => void;
 }
 
 const NONE = [] as const;
@@ -144,6 +148,8 @@ export function BoardView({
   enforcers = NONE,
   deployableSegments = NONE,
   onChooseSegment,
+  garrisonChoices = NONE,
+  onChooseGarrison,
 }: BoardViewProps): ReactNode {
   const { viewBox, frameRef, handlers, zoomAboutMiddle } = useMovableViewBox();
 
@@ -171,6 +177,11 @@ export function BoardView({
           board={board}
           segments={deployableSegments}
           onChooseSegment={onChooseSegment}
+        />
+        <GarrisonChoices
+          board={board}
+          segments={garrisonChoices}
+          onChooseGarrison={onChooseGarrison}
         />
       </svg>
       <ZoomButtons onZoom={zoomAboutMiddle} />
