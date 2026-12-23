@@ -107,6 +107,8 @@ const OUTLINES: readonly BastionOutline[] = [
   },
 ];
 
+// This turns the outline's points, not the finished drawing, so shadows fall down and to the right on
+// every tile, whichever way round it was laid.
 function turnOutlineClockwise(outline: BastionOutline): BastionOutline {
   return {
     edges: outline.edges.map((edge) => NEXT_EDGE_CLOCKWISE[edge]),
