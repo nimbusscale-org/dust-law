@@ -18,7 +18,8 @@ function pickByWeight<Item>(
       return item;
     }
   }
-  // Rounding in the subtractions can leave a little over after the last item.
+  // An empty list has no item to pick, so this gives undefined. With a list that has items, rounding
+  // in the subtractions can leave a little over after the last one, so this gives the last one.
   return items.at(-1);
 }
 
