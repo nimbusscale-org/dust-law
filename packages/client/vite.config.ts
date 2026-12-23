@@ -1,6 +1,15 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type UserConfig } from "vite";
 
-export default defineConfig({
+const DEMO_CONFIG: UserConfig = {
+  base: "./",
+  build: {
+    outDir: "dist/demo",
+    rolldownOptions: { input: "demo.html" },
+  },
+};
+
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
-});
+  ...(mode === "demo" ? DEMO_CONFIG : {}),
+}));

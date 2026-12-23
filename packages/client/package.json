@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build:demo": "vite build --mode demo"
+  },
   "dependencies": {
     "@dust-law/engine": "0.0.0",
     "react": "19.3.1",
