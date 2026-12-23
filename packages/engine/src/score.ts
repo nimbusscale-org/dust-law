@@ -144,14 +144,13 @@ export function scoreLaidTile(
   laidSpace: Space,
 ): LaidTileScoring {
   const { features, outposts } = findFinished(gameState.board, laidSpace);
-  const segmentsToScore: readonly EnforcerSegment[] = [
-    // One segment of each feature, since scoring any segment scores the whole feature.
+  const oneSegmentPerFeature: readonly EnforcerSegment[] = [
     ...features.flatMap(({ segments }) => segments.slice(0, 1)),
     ...outposts.map((space) => ({ space, type: "outpost" as const, index: 0 })),
   ];
   let scoredGameState = gameState;
   const scoredFeatures: ScoredFeature[] = [];
-  for (const segment of segmentsToScore) {
+  for (const segment of oneSegmentPerFeature) {
     const scoring = scoreFeature(scoredGameState, segment);
     scoredGameState = scoring.gameState;
     scoredFeatures.push(scoring.scoredFeature);
