@@ -57,12 +57,12 @@ function spaceCorner({ x, y }: Space): string {
   return `translate(${String(x * TILE_SIZE)} ${String(y * TILE_SIZE)})`;
 }
 
-// The two numbers are large primes, so spaces near each other get seeds far apart.
+// No two spaces share a seed while every y is from -32,768 to 32,767.
 function spaceSeed({ x, y }: Space): number {
-  return Math.imul(x, 73_856_093) ^ Math.imul(y, 19_349_663);
+  return x * 65_536 + y;
 }
 
-// Working out a tile's drawing is slow, so memo keeps a pan or a zoom from drawing every tile again.
+// Rendering a tile is slow, so memo keeps a pan or a zoom from rendering every tile again.
 const LaidTileDrawing = memo(function LaidTileDrawing({
   laidTile: { space, tile },
 }: {
@@ -75,7 +75,7 @@ const LaidTileDrawing = memo(function LaidTileDrawing({
   );
 });
 
-// Meets FR-97 and FR-98.
+// Doesn't check that the rules let a tile be laid in the space (FR-97). Meets FR-98.
 function HighlightedSpace({
   space,
   onChoose,

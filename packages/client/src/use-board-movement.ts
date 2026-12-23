@@ -23,14 +23,63 @@ const WHEEL_ZOOM_PER_PIXEL = 0.002;
 // A browser can give a wheel's turn in lines or pages in place of pixels.
 const PIXELS_PER_LINE = 25;
 const PIXELS_PER_PAGE = 500;
+// Chromium sends a trackpad pinch as wheel events with ctrlKey set, whose deltaY is -100 times the
+// natural logarithm of the zoom. This rate makes the board zoom by as much as the fingers do.
+const PINCH_ZOOM_PER_PIXEL = 0.01;
+// A mouse wheel turned with the Ctrl key held looks like a pinch, but with a far bigger deltaY.
+const MOST_PINCH_ZOOM_PER_EVENT = 0.25;
+const PRIMARY_BUTTON = 1;
 
 type MoveView = (viewMove: ViewMove) => void;
 
 interface Gesture {
+  // Such as "mouse" or "touch". Every pointer in a gesture is of one kind.
+  readonly pointerType: string;
   // Where each pointer that's down was when it last moved the view.
   readonly pointers: Map<number, Point>;
   // Stays true after the last pointer lifts, because the browser sends a drag's click after that.
   isDrag: boolean;
+}
+
+function startGesture(pointerType: string): Gesture {
+  return { pointerType, pointers: new Map(), isDrag: false };
+}
+
+// The gesture that a pointer going down belongs to, or undefined when it belongs to none.
+function gestureForPointer(
+  current: Gesture,
+  { pointerType, isPrimary }: PointerEvent,
+): Gesture | undefined {
+  const isHeld = current.pointers.size > 0;
+  if (pointerType !== current.pointerType) {
+    // A drag goes on when a pointer of another kind goes down, such as a palm beside a pen. Before
+    // it's a drag, a pointer isn't captured, so it may have lifted outside the svg unheard. Then the
+    // other pointer takes over.
+    return isHeld && current.isDrag ? undefined : startGesture(pointerType);
+  }
+  // A primary pointer is the first of its kind to go down, so any pointer of its kind still held here
+  // lifted without the svg hearing of it.
+  return isPrimary || !isHeld ? startGesture(pointerType) : current;
+}
+
+// Gives where the gesture's pointers were and are, or undefined when the pointer drags nothing.
+function dragPointer(
+  gesture: Gesture,
+  pointerId: number,
+  point: Point,
+): { before: Point[]; after: Point[] } | undefined {
+  const { pointers } = gesture;
+  const last = pointers.get(pointerId);
+  if (last === undefined) {
+    return undefined;
+  }
+  gesture.isDrag ||= distanceBetween(last, point) >= DRAG_THRESHOLD_PIXELS;
+  if (!gesture.isDrag) {
+    return undefined;
+  }
+  const before = [...pointers.values()];
+  pointers.set(pointerId, point);
+  return { before, after: [...pointers.values()] };
 }
 
 interface GestureHandlers {
@@ -47,62 +96,62 @@ interface BoardMovement {
   readonly gestureHandlers: GestureHandlers;
 }
 
-function wheelZoom({ deltaY, deltaMode }: WheelEvent): number {
+function wheelZoom({ deltaY, deltaMode, ctrlKey }: WheelEvent): number {
   let pixels = deltaY;
   if (deltaMode === WheelEvent.DOM_DELTA_LINE) {
     pixels *= PIXELS_PER_LINE;
   } else if (deltaMode === WheelEvent.DOM_DELTA_PAGE) {
     pixels *= PIXELS_PER_PAGE;
   }
+  if (ctrlKey) {
+    const pinch = -pixels * PINCH_ZOOM_PER_PIXEL;
+    return Math.exp(
+      Math.max(
+        -MOST_PINCH_ZOOM_PER_EVENT,
+        Math.min(pinch, MOST_PINCH_ZOOM_PER_EVENT),
+      ),
+    );
+  }
   return Math.exp(-pixels * WHEEL_ZOOM_PER_PIXEL);
 }
 
 function useGestureHandlers(moveView: MoveView): GestureHandlers {
-  const gestureRef = useRef<Gesture>({ pointers: new Map(), isDrag: false });
+  const gestureRef = useRef(startGesture("mouse"));
 
   const liftPointer = ({ pointerId }: PointerEvent) => {
     gestureRef.current.pointers.delete(pointerId);
   };
 
   return {
-    onPointerDown: ({ button, isPrimary, pointerId, clientX, clientY }) => {
-      if (button !== 0) {
+    onPointerDown: (event) => {
+      if (event.button !== 0) {
         return;
       }
-      // A primary pointer is the first of its kind to go down, so any other pointer still held here lifted without
-      // the svg hearing of it, such as a mouse button let go outside the svg.
-      if (isPrimary || gestureRef.current.pointers.size === 0) {
-        gestureRef.current = { pointers: new Map(), isDrag: false };
+      const gesture = gestureForPointer(gestureRef.current, event);
+      if (gesture === undefined) {
+        return;
       }
-      const gesture = gestureRef.current;
-      gesture.pointers.set(pointerId, [clientX, clientY]);
+      gestureRef.current = gesture;
+      gesture.pointers.set(event.pointerId, [event.clientX, event.clientY]);
       gesture.isDrag ||= gesture.pointers.size > 1;
     },
     onPointerMove: (event) => {
       const { currentTarget, pointerId, clientX, clientY } = event;
       const gesture = gestureRef.current;
-      const last = gesture.pointers.get(pointerId);
-      if (last === undefined) {
-        return;
-      }
-      if (event.buttons === 0) {
+      // The browser sends no pointerup when the primary button lifts while another one is held.
+      if ((event.buttons & PRIMARY_BUTTON) === 0) {
         liftPointer(event);
         return;
       }
-      const point: Point = [clientX, clientY];
-      gesture.isDrag ||= distanceBetween(last, point) >= DRAG_THRESHOLD_PIXELS;
-      if (!gesture.isDrag) {
+      const moved = dragPointer(gesture, pointerId, [clientX, clientY]);
+      if (moved === undefined) {
         return;
       }
       // Capturing a pointer when it goes down would send its click to the svg, and not to the
       // highlighted space under it.
       currentTarget.setPointerCapture(pointerId);
-      const before = [...gesture.pointers.values()];
-      gesture.pointers.set(pointerId, point);
-      const after = [...gesture.pointers.values()];
-      moveView(
-        moveOfPointers(before, after, currentTarget.getBoundingClientRect()),
-      );
+      const elementBox = currentTarget.getBoundingClientRect();
+      moveView(moveOfPointers(moved.before, moved.after, elementBox));
     },
     onPointerUp: liftPointer,
     onPointerCancel: liftPointer,

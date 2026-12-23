@@ -5,8 +5,9 @@ import {
   type Point,
 } from "./tile-geometry.js";
 
-// The part of the board in view: a square, `size` wide and high. An svg fits a square in any shape
-// of element, so the view needs no change when the element's size changes.
+// A square of the board that's always wholly in view, `size` wide and high. An svg fits the square in
+// any shape of element, and shows more of the board beside it when the element isn't square. So the
+// view needs no change when the element's size changes.
 export interface BoardViewBox {
   readonly middle: Point;
   readonly size: number;
@@ -20,7 +21,7 @@ export interface ViewMove {
   readonly zoom: number;
 }
 
-// Centered on space 0, 0, the start tile's space. Meets FR-94.
+// Centered on the start tile's space (TD-66-1). Meets FR-94.
 export const OPENING_VIEW_BOX: BoardViewBox = {
   middle: TILE_CENTER,
   size: 6 * TILE_SIZE,
@@ -83,7 +84,7 @@ export function moveOfPointers(
   return {
     from: fromElementMiddle(start.middle, elementBox),
     to: fromElementMiddle(end.middle, elementBox),
-    // Two fingers at the same point have no spread to compare.
+    // One pointer has no spread, and neither do two at the same point.
     zoom: start.spread > 0 && end.spread > 0 ? end.spread / start.spread : 1,
   };
 }

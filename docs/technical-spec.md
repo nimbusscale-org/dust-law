@@ -133,6 +133,11 @@ randomness. It meets TR-2 and TR-3.
 
 *Why:* tests can pass in a generator with a fixed seed and get the same game every time.
 
+**TD-66-1.** The engine lays a game's start tile at the space whose `x` and `y` are both 0. It meets
+FR-15 and FR-94.
+
+*Why:* the client can then center each player's view on the start tile by opening it at that space.
+
 ## T-SEC-5. Tile model and shape catalog
 
 **TR-5.** The shape catalog shall put each border position on a road edge or a wasteland edge in
