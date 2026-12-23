@@ -4,6 +4,7 @@ import {
   type LaidTile,
   type Space,
 } from "@dust-law/engine/src/board.js";
+import type { EnforcerSegment } from "@dust-law/engine/src/game-state.js";
 import { memo, useRef, useState, type ReactNode } from "react";
 import {
   formatViewBox,
@@ -13,6 +14,11 @@ import {
   type Movement,
 } from "./board-view-box.js";
 import "./board-view.css";
+import {
+  DeployableSegments,
+  Enforcers,
+  type BoardEnforcer,
+} from "./enforcer-drawing.js";
 import { BOARD_COLORS } from "./tile-colors.js";
 import { TileDrawing } from "./tile-drawing.js";
 import { TILE_SIZE } from "./tile-geometry.js";
@@ -97,15 +103,7 @@ function ZoomButtons({
 }
 
 // Meets FR-93.
-export function BoardView({
-  board,
-  highlightedSpaces,
-  onChooseSpace,
-}: {
-  readonly board: Board;
-  readonly highlightedSpaces: readonly Space[];
-  readonly onChooseSpace: (space: Space) => void;
-}): ReactNode {
+function useMovableViewBox() {
   const [viewBox, setViewBox] = useState(OPENING_VIEW_BOX);
   const frameRef = useRef<HTMLDivElement>(null);
 
@@ -124,6 +122,30 @@ export function BoardView({
   };
   const { isPointerDown, handlers } = useBoardDrag(moveBoard);
   useBoardZoom(frameRef, moveBoard, isPointerDown);
+
+  return { viewBox, frameRef, handlers, zoomAboutMiddle };
+}
+
+interface BoardViewProps {
+  readonly board: Board;
+  readonly highlightedSpaces: readonly Space[];
+  readonly onChooseSpace: (space: Space) => void;
+  readonly enforcers?: readonly BoardEnforcer[];
+  readonly deployableSegments?: readonly EnforcerSegment[];
+  readonly onChooseSegment?: (segment: EnforcerSegment) => void;
+}
+
+const NONE = [] as const;
+
+export function BoardView({
+  board,
+  highlightedSpaces,
+  onChooseSpace,
+  enforcers = NONE,
+  deployableSegments = NONE,
+  onChooseSegment,
+}: BoardViewProps): ReactNode {
+  const { viewBox, frameRef, handlers, zoomAboutMiddle } = useMovableViewBox();
 
   return (
     <div ref={frameRef} className="board-view">
@@ -144,6 +166,12 @@ export function BoardView({
             onChooseSpace={onChooseSpace}
           />
         ))}
+        <Enforcers board={board} enforcers={enforcers} />
+        <DeployableSegments
+          board={board}
+          segments={deployableSegments}
+          onChooseSegment={onChooseSegment}
+        />
       </svg>
       <ZoomButtons onZoom={zoomAboutMiddle} />
     </div>

@@ -2,7 +2,7 @@ import type { Tile } from "@dust-law/engine/src/tile.js";
 import type { ReactNode } from "react";
 import { BastionFloors, BastionWalls } from "./bastion-drawing.js";
 import { HostileDrawing } from "./hostile-drawing.js";
-import { placeHostile, type HostilePlacement } from "./hostile-placement.js";
+import { placeHostile } from "./hostile-placement.js";
 import { OutpostDrawing } from "./outpost-drawing.js";
 import {
   GateDrawing,
@@ -11,6 +11,7 @@ import {
   RoadSurfaces,
 } from "./road-drawing.js";
 import { Rooftops, SandScatter } from "./scatter-drawing.js";
+import type { Placement } from "./segment-spots.js";
 import { TILE_COLORS } from "./tile-colors.js";
 import { formatPoint, TILE_SIZE } from "./tile-geometry.js";
 import { layOutTile, type TileLayout } from "./tile-layout.js";
@@ -24,7 +25,7 @@ function Terrain({
   seed,
 }: {
   readonly layout: TileLayout;
-  readonly hostilePlacement: HostilePlacement | undefined;
+  readonly hostilePlacement: Placement | undefined;
   readonly seed: number;
 }): ReactNode {
   const { bastions, walls, roads, hasJunction } = layout;

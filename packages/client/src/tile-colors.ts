@@ -50,3 +50,9 @@ export const BOARD_COLORS = {
   highlight: "#ffffff",
   highlightLine: "#33261d",
 } as const;
+
+export const ENFORCER_COLORS = {
+  outline: "#ffffff",
+  edge: "#221a15",
+  visor: "#ffffff",
+} as const;

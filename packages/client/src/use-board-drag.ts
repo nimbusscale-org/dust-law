@@ -113,7 +113,7 @@ function followPointer(
   }
   drag.hasMovedBoard = true;
   // This waits for a drag, because a browser sends the click to the element that has the capture. A
-  // capture at pointerdown would keep each click from its highlighted space.
+  // capture at pointerdown would keep each click from the element under the pointer.
   event.currentTarget.setPointerCapture(event.pointerId);
   const before = pointsOf(drag);
   pointers.set(event.pointerId, { ...last, point });
