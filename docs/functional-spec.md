@@ -501,6 +501,12 @@ of enforcers in their enforcer supply, the number of tiles in their hand, and wh
 **FR-102.** When the app awards points for a feature, a garrison bonus or a bounty, the app shall
 show every player what was scored and the points each player got.
 
+**FR-51-1.** When the app scores a feature, the app shall show every player each side's count on
+it (FR-65).
+
+**FR-51-2.** While a game hasn't ended, the app shall let each player look back through everything
+FR-102 and FR-51-1 have shown since the game started.
+
 **FR-103.** When the game ends, the app shall show every player an end screen with the winners and
 each player's points in each of these categories: bastions, roads, outposts, garrison bonuses,
 bounties and wastelands.
