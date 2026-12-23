@@ -40,7 +40,7 @@ function pickHostileSegment(
   tile: Tile,
   randomNumberGenerator: RandomNumberGenerator,
 ): HostileSegment | undefined {
-  // An outpost tile has none of these segments, so it gets no hostile (FR-34).
+  // A tile with none of these segments gets no hostile (FR-34).
   const choicesByKind = [
     hostileSegmentsOfType("bastion", tile.bastionSegments),
     hostileSegmentsOfType("road", tile.roadSegments),
