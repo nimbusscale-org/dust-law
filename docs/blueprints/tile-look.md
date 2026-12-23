@@ -1,7 +1,7 @@
 ---
 status: active
 retired:
-issues: [63, 65, 66, 67]
+issues: [63, 65, 66, 67, 79]
 ---
 
 # The look of the tiles
