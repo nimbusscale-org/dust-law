@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { placeHostile } from "./hostile-placement.js";
 import { layOutTile } from "./tile-layout.js";
 
+const WALL_DEPTH = 27;
+
 function centerOnShape(
   shapeId: string,
   hostileSegment: HostileSegment,
@@ -39,15 +41,14 @@ describe("placeHostile", () => {
       (index) => centerOnShape("gatehouse", { type: "wasteland", index }),
     );
 
-    // FR-26: the hostile is drawn inside the one segment it sits in. The roads meet the
-    // walls at x = 73 and x = 27.
-    expect(northeast?.x).toBeGreaterThan(73);
+    // FR-26: the hostile is drawn inside the one segment it sits in.
+    expect(northeast?.x).toBeGreaterThan(100 - WALL_DEPTH);
     expect(northeast?.y).toBeLessThan(50);
-    expect(southeast?.x).toBeGreaterThan(73);
+    expect(southeast?.x).toBeGreaterThan(100 - WALL_DEPTH);
     expect(southeast?.y).toBeGreaterThan(50);
-    expect(southwest?.x).toBeLessThan(27);
+    expect(southwest?.x).toBeLessThan(WALL_DEPTH);
     expect(southwest?.y).toBeGreaterThan(50);
-    expect(northwest?.x).toBeLessThan(27);
+    expect(northwest?.x).toBeLessThan(WALL_DEPTH);
     expect(northwest?.y).toBeLessThan(50);
   });
 
@@ -55,8 +56,8 @@ describe("placeHostile", () => {
     const north = centerOnShape("twin-walls", { type: "bastion", index: 0 });
     const south = centerOnShape("twin-walls", { type: "bastion", index: 1 });
 
-    // FR-26: the hostile is drawn inside the one segment it sits in. Each wall is 27 from its edge.
-    expect(north.y).toBeLessThan(27);
-    expect(south.y).toBeGreaterThan(73);
+    // FR-26: the hostile is drawn inside the one segment it sits in.
+    expect(north.y).toBeLessThan(WALL_DEPTH);
+    expect(south.y).toBeGreaterThan(100 - WALL_DEPTH);
   });
 });

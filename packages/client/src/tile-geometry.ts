@@ -12,8 +12,7 @@ function mix([ax, ay]: Point, [bx, by]: Point, share: number): Point {
   return [ax + (bx - ax) * share, ay + (by - ay) * share];
 }
 
-// This reads each coordinate by its index, because destructuring a point is slower, and that adds up
-// over the many points of a curve.
+// This reads each coordinate by its index, because destructuring a point is slower.
 export function distanceBetween(one: Point, other: Point): number {
   return Math.sqrt((one[0] - other[0]) ** 2 + (one[1] - other[1]) ** 2);
 }
