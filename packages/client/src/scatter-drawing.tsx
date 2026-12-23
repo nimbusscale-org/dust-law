@@ -7,6 +7,7 @@ import {
   type Point,
 } from "./tile-geometry.js";
 import type { Dune, Rock, Rooftop, Scatter } from "./tile-scatter.js";
+import { ROCK_SHADOW_OFFSET, ROOFTOP_SHADOW_OFFSET } from "./tile-sizes.js";
 
 const DUNE_HEIGHT = 4;
 const DUNE_THICKNESS = 1.4;
@@ -36,7 +37,7 @@ function RockDrawing({ center, corners }: Rock): ReactNode {
     <g transform={moveTo(center)}>
       <path
         d={outline}
-        transform="translate(0.8 1.2)"
+        transform={moveTo(ROCK_SHADOW_OFFSET)}
         fill={TILE_COLORS.shadow}
         opacity={0.35}
       />
@@ -73,8 +74,8 @@ function RooftopDrawing({
   return (
     <g transform={moveTo([x - width / 2, y - height / 2])}>
       <rect
-        x={3}
-        y={3}
+        x={ROOFTOP_SHADOW_OFFSET}
+        y={ROOFTOP_SHADOW_OFFSET}
         width={formatNumber(width)}
         height={formatNumber(height)}
         fill={TILE_COLORS.shadow}

@@ -69,7 +69,7 @@ export function pointAtTime(
   );
 }
 
-export function angleAtTime(curve: Curve, time: number): number {
+export function angleDegreesAtTime(curve: Curve, time: number): number {
   const [ax, ay] = pointAtTime(curve, time - 0.001);
   const [bx, by] = pointAtTime(curve, time + 0.001);
   return (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
@@ -82,14 +82,24 @@ export function samplePoints(curve: Curve): Point[] {
 }
 
 export function pointAtShareOfLength(curve: Curve, share: number): Point {
-  let previous = curve[0];
-  let length = 0;
-  const steps = samplePoints(curve).map((point) => {
-    length += distanceBetween(previous, point);
-    previous = point;
-    return { point, length };
-  });
-  return steps.find((step) => step.length >= length * share)?.point ?? curve[3];
+  const points = samplePoints(curve);
+  const steps = points
+    .slice(1)
+    .map((end, index) => ({ start: points[index] ?? end, end }));
+  let remaining =
+    share *
+    steps.reduce(
+      (length, { start, end }) => length + distanceBetween(start, end),
+      0,
+    );
+  for (const { start, end } of steps) {
+    const stepLength = distanceBetween(start, end);
+    if (remaining <= stepLength && stepLength > 0) {
+      return mix(start, end, remaining / stepLength);
+    }
+    remaining -= stepLength;
+  }
+  return curve[3];
 }
 
 function crossesRightOf(point: Point, start: Point, end: Point): boolean {

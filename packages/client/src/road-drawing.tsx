@@ -75,10 +75,10 @@ export function Junction(): ReactNode {
   );
 }
 
-export function GateDrawing({ position, angle }: Gate): ReactNode {
+export function GateDrawing({ position, wallAngleDegrees }: Gate): ReactNode {
   return (
     <g
-      transform={`translate(${formatPoint(position)}) rotate(${formatNumber(angle)})`}
+      transform={`translate(${formatPoint(position)}) rotate(${formatNumber(wallAngleDegrees)})`}
     >
       <rect
         x={-6}

@@ -56,11 +56,11 @@ interface ScatterRule {
   readonly fromEachOther: number;
 }
 
-// Each distance from the tile's edge leaves room for the item, so the edge doesn't cut it off.
+// Each distance from the tile's edge leaves room for the item and its shadow, so the edge doesn't cut it off.
 const DUNE_RULE: ScatterRule = {
   most: 4,
   ground: "sand",
-  fromTileEdge: 14,
+  fromTileEdge: 14.5,
   fromWall: 13,
   fromRoadCenter: 15,
   fromEachOther: 22,
@@ -68,7 +68,7 @@ const DUNE_RULE: ScatterRule = {
 const ROCK_OR_SCRUB_RULE: ScatterRule = {
   most: 6,
   ground: "sand",
-  fromTileEdge: 5,
+  fromTileEdge: 6.5,
   fromWall: 7,
   fromRoadCenter: 10.5,
   fromEachOther: 12,
@@ -76,7 +76,7 @@ const ROCK_OR_SCRUB_RULE: ScatterRule = {
 const ROOFTOP_RULE: ScatterRule = {
   most: 16,
   ground: "bastion floor",
-  fromTileEdge: 8,
+  fromTileEdge: 10.5,
   fromWall: 11,
   fromRoadCenter: 12,
   fromEachOther: 15,

@@ -4,7 +4,7 @@ import {
   type BastionOutline,
 } from "./bastion-outline.js";
 import {
-  angleAtTime,
+  angleDegreesAtTime,
   distanceBetween,
   pointAtTime,
   quadraticCurve,
@@ -16,8 +16,7 @@ import {
 
 export interface Gate {
   readonly position: Point;
-  // In degrees, along the wall.
-  readonly angle: number;
+  readonly wallAngleDegrees: number;
 }
 
 export interface RoadLayout {
@@ -68,7 +67,7 @@ function findGate(wall: Curve, start: Point): Gate | undefined {
   }
   return {
     position: pointAtTime(wall, after),
-    angle: angleAtTime(wall, after),
+    wallAngleDegrees: angleDegreesAtTime(wall, after),
   };
 }
 

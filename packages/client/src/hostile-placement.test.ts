@@ -1,3 +1,4 @@
+import { rotateTile } from "@dust-law/engine/src/rotation.js";
 import { shapeCatalog } from "@dust-law/engine/src/shape-catalog.js";
 import type { HostileSegment, Tile } from "@dust-law/engine/src/tile.js";
 import { describe, expect, it } from "vitest";
@@ -18,6 +19,13 @@ function centerOnShape(
   }
   const { center } = placeHostile(hostileSegment, tile, layOutTile(tile));
   return { x: center[0], y: center[1] };
+}
+
+function hostilesOn(
+  type: HostileSegment["type"],
+  segments: readonly unknown[],
+): HostileSegment[] {
+  return Array.from(segments.keys(), (index) => ({ type, index }));
 }
 
 describe("placeHostile", () => {
@@ -60,4 +68,34 @@ describe("placeHostile", () => {
     expect(north.y).toBeLessThan(WALL_DEPTH);
     expect(south.y).toBeGreaterThan(100 - WALL_DEPTH);
   });
+
+  it.each(
+    shapeCatalog.shapes.flatMap(({ id, tile }) =>
+      [
+        ...hostilesOn("bastion", tile.bastionSegments),
+        ...hostilesOn("road", tile.roadSegments),
+        ...hostilesOn("wasteland", tile.wastelandSegments),
+      ].map((hostileSegment) => ({ id, tile, hostileSegment })),
+    ),
+  )(
+    "turns the hostile in $hostileSegment.type $hostileSegment.index of $id with its tile",
+    ({ tile, hostileSegment }) => {
+      const drawn = placeHostile(hostileSegment, tile, layOutTile(tile));
+      let [x, y] = drawn.center;
+      for (const rotation of [90, 180, 270] as const) {
+        const turnedTile = rotateTile(tile, rotation);
+        const turned = placeHostile(
+          hostileSegment,
+          turnedTile,
+          layOutTile(turnedTile),
+        );
+        [x, y] = [100 - y, x];
+
+        // FR-27.
+        expect(turned.center[0]).toBeCloseTo(x);
+        expect(turned.center[1]).toBeCloseTo(y);
+        expect(turned.scale).toBeCloseTo(drawn.scale);
+      }
+    },
+  );
 });

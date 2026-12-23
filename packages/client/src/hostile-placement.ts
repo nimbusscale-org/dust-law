@@ -135,14 +135,29 @@ function findSpots(
   return spots;
 }
 
+// Positive when the point is clockwise of the line from the tile's center through the start, and
+// negative when it's counterclockwise.
+function clockwiseSide(start: Point, [x, y]: Point): number {
+  const [centerX, centerY] = TILE_CENTER;
+  return (
+    (start[0] - centerX) * (y - centerY) - (start[1] - centerY) * (x - centerX)
+  );
+}
+
 // In a long segment, many spots have the same room. The one nearest the tile's center is then in
-// the middle of the segment.
-function compareSpots(one: Spot, other: Spot): number {
+// the middle of the segment. Ties left after that go by where each spot is from `start`,
+// a point of the segment itself, so the hostile turns with its tile (FR-27).
+function compareSpots(one: Spot, other: Spot, start: Point): number {
   const roomDifference = other.room - one.room;
-  return Math.abs(roomDifference) > 1e-6
-    ? roomDifference
-    : distanceBetween(one.center, TILE_CENTER) -
-        distanceBetween(other.center, TILE_CENTER);
+  if (Math.abs(roomDifference) > 1e-6) {
+    return roomDifference;
+  }
+  return (
+    distanceBetween(one.center, TILE_CENTER) -
+      distanceBetween(other.center, TILE_CENTER) ||
+    distanceBetween(one.center, start) - distanceBetween(other.center, start) ||
+    clockwiseSide(start, other.center) - clockwiseSide(start, one.center)
+  );
 }
 
 // Even the smallest diamond stays inside the tile, so the tile's edge doesn't cut it off.
@@ -150,9 +165,10 @@ function pickRoomiestSpot(
   starts: readonly Point[],
   layout: TileLayout,
 ): Spot | undefined {
+  const [start = TILE_CENTER] = starts;
   return findSpots(starts, coverWallsAndRoads(layout))
     .filter(({ center }) => roomToTileEdges(center) >= SMALLEST_DIAMOND_REACH)
-    .toSorted(compareSpots)[0];
+    .toSorted((one, other) => compareSpots(one, other, start))[0];
 }
 
 function findRoomiestSpot(
