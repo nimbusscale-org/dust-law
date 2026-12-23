@@ -1,6 +1,6 @@
 import type { HostileSegmentType } from "@dust-law/engine/src/tile.js";
 import type { ReactNode } from "react";
-import type { HostilePlacement } from "./hostile-placement.js";
+import type { Placement } from "./segment-spots.js";
 import { TILE_COLORS } from "./tile-colors.js";
 import { formatNumber, formatPoint } from "./tile-geometry.js";
 import { HOSTILE_LINE_WIDTH, HOSTILE_RADIUS } from "./tile-sizes.js";
@@ -38,7 +38,7 @@ export function HostileDrawing({
   placement: { center, scale },
 }: {
   readonly segmentType: HostileSegmentType;
-  readonly placement: HostilePlacement;
+  readonly placement: Placement;
 }): ReactNode {
   return (
     <g
