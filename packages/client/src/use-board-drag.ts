@@ -28,8 +28,8 @@ function middleOf(points: readonly Point[]): Point {
   return [mean(0), mean(1)];
 }
 
-// How far apart the points are. It's never below 1, so one pointer doesn't zoom, and neither do two
-// at the same point.
+// How far apart the points are. It's at least 1, even for a single point, so one spread can always be
+// divided by another.
 function spreadOf(points: readonly Point[]): number {
   const middle = middleOf(points);
   const distances = points.map((point) => distanceBetween(point, middle));
