@@ -28,7 +28,8 @@ const NEW_GESTURE: Gesture = { scale: 1, isByPointers: false };
 const PIXELS_PER_LINE = 16;
 const PIXELS_PER_PAGE = 800;
 const WHEEL_PIXELS_PER_ZOOM = 500;
-// Browsers send a trackpad's pinch as a wheel event whose deltaY is -100 times the log of its zoom.
+// Chrome, Edge and Firefox send a trackpad's pinch as a wheel event whose deltaY is -100 times the
+// natural log of its zoom. Safari on a Mac sends only the gesture events for it.
 const PINCH_PIXELS_PER_ZOOM = 100;
 // A mouse wheel turned with Ctrl held sets ctrlKey too, but it usually turns by more than this at a time.
 const MOST_PINCH_PIXELS = 50;

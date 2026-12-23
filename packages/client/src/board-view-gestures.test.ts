@@ -217,3 +217,60 @@ describe("a drag after a press that ended outside the board", () => {
     expect(view().width).toBeCloseTo(start.width, 5);
   });
 });
+
+describe("a click long after a drag", () => {
+  it("chooses a space with no press before it", () => {
+    const onChooseSpace = showBoard();
+    const space = findElement(`[data-highlighted-space="${spaceKey(SPACE)}"]`);
+    fireEvent.pointerDown(space, finger(1, PAGE_MIDDLE));
+    fireEvent.pointerMove(space, finger(1, OFF_CENTER));
+    fireEvent.pointerUp(space, { ...finger(1, OFF_CENTER), buttons: 0 });
+
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "timeStamp", {
+      value: click.timeStamp + 1000,
+    });
+    fireEvent(space, click);
+
+    // Bug: after a drag, a click with no pointerdown before it, such as an assistive tool's, chose
+    // nothing.
+    expect(onChooseSpace.mock.calls).toEqual([[SPACE]]);
+  });
+});
+
+describe("a finger that holds the board", () => {
+  it("still moves it after a pen touches the board", () => {
+    showBoard();
+    const [x, y] = PAGE_MIDDLE;
+    const pen = {
+      ...finger(2, OFF_CENTER),
+      pointerType: "pen",
+      isPrimary: true,
+    };
+    fireEvent.pointerDown(boardSvg(), finger(1, [x, y]));
+    fireEvent.pointerDown(boardSvg(), pen);
+    fireEvent.pointerUp(boardSvg(), { ...pen, buttons: 0 });
+    const held = boardPointAt([x, y]);
+
+    fireEvent.pointerMove(boardSvg(), finger(1, [x + 40, y]));
+
+    // Bug: a press by a pen or a mouse made the board forget a finger that was still down.
+    expectSamePoint(boardPointAt([x + 40, y]), held);
+  });
+});
+
+describe("a drag whose button is let go while another is held", () => {
+  it("stops moving the board", () => {
+    showBoard();
+    const mouse = { ...finger(1, PAGE_MIDDLE), pointerType: "mouse" };
+    const [clientX, clientY] = OFF_CENTER;
+    fireEvent.pointerDown(boardSvg(), mouse);
+    fireEvent.pointerMove(boardSvg(), { ...mouse, clientX, clientY });
+    const dragged = view();
+
+    fireEvent.pointerMove(boardSvg(), { ...mouse, buttons: 2 });
+
+    // Bug: the board kept panning while only the right button was held.
+    expect(view()).toEqual(dragged);
+  });
+});
