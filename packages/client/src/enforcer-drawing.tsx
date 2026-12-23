@@ -59,8 +59,7 @@ function Outline(): ReactNode {
   );
 }
 
-// Memoized because panning and zooming render the board again at each step, and working out where an
-// enforcer stands is slow.
+// Memoized because working out where an enforcer stands is slow.
 const Enforcer = memo(function Enforcer({
   segment,
   tile,
@@ -78,7 +77,7 @@ const Enforcer = memo(function Enforcer({
   );
 });
 
-// Memoized for the same reason as Enforcer.
+// Memoized because working out where its enforcer would stand is slow.
 const DeployableSegment = memo(function DeployableSegment({
   segment,
   tile,
