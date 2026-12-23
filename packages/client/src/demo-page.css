@@ -22,7 +22,7 @@ body {
   width: 200px;
   padding: 12px;
 
-  /* Otherwise a long press on an iPad selects a button's text. Safari needs the prefix. */
+  /* Otherwise a long press on an iPad selects the panel's text. Safari needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
 }
