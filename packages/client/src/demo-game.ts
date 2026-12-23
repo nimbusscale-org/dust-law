@@ -12,6 +12,11 @@ import type {
   EnforcerSegment,
   GameState,
 } from "@dust-law/engine/src/game-state.js";
+import {
+  findGarrisonChoices,
+  leaveGarrison,
+  type GarrisonChoice,
+} from "@dust-law/engine/src/garrison.js";
 import type { RandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
 import {
   scoreLaidTile,
@@ -36,13 +41,29 @@ interface DeployStep {
   readonly deployableSegments: readonly EnforcerSegment[];
 }
 
+interface GarrisonStep {
+  readonly name: "garrison";
+  readonly laidSpace: Space;
+  readonly askedChoice: GarrisonChoice;
+  // In the sequence they're asked.
+  readonly laterChoices: readonly GarrisonChoice[];
+}
+
+export interface GarrisonDecision {
+  readonly choice: GarrisonChoice;
+  // Undefined when the player left no garrison.
+  readonly leftSegment: EnforcerSegment | undefined;
+}
+
 export interface DemoGame {
   // Each player's ID is their name.
   readonly gameState: GameState;
   readonly currentPlayerName: string;
-  readonly step: LayStep | DeployStep;
+  readonly step: LayStep | DeployStep | GarrisonStep;
   // Empty from when a tile is laid until it's scored.
   readonly lastScoredFeatures: readonly ScoredFeature[];
+  // The decisions made since a tile was last laid.
+  readonly garrisonDecisions: readonly GarrisonDecision[];
 }
 
 function layStartTile(): Board {
@@ -78,6 +99,7 @@ export function startDemoGame(
     currentPlayerName: FIRST_PLAYER.name,
     step: drawForLayStep(board, randomNumberGenerator),
     lastScoredFeatures: [],
+    garrisonDecisions: [],
   };
 }
 
@@ -118,7 +140,36 @@ function scoreAndStartNextTurn(
     currentPlayerName: nextPlayerName(game.currentPlayerName),
     step: drawForLayStep(gameState.board, randomNumberGenerator),
     lastScoredFeatures: scoredFeatures,
+    garrisonDecisions: game.garrisonDecisions,
   };
+}
+
+function askNextChoice(
+  game: DemoGame,
+  laidSpace: Space,
+  choices: readonly GarrisonChoice[],
+  randomNumberGenerator: RandomNumberGenerator,
+): DemoGame {
+  const [askedChoice, ...laterChoices] = choices;
+  return askedChoice === undefined
+    ? scoreAndStartNextTurn(game, laidSpace, randomNumberGenerator)
+    : {
+        ...game,
+        step: { name: "garrison", laidSpace, askedChoice, laterChoices },
+      };
+}
+
+function startGarrisonStep(
+  game: DemoGame,
+  laidSpace: Space,
+  randomNumberGenerator: RandomNumberGenerator,
+): DemoGame {
+  const choices = findGarrisonChoices(
+    game.gameState,
+    game.currentPlayerName,
+    laidSpace,
+  );
+  return askNextChoice(game, laidSpace, choices, randomNumberGenerator);
 }
 
 export function layPickedTile(
@@ -145,10 +196,11 @@ export function layPickedTile(
     currentPlayerName,
     step: { name: "deploy", laidSpace: space, deployableSegments },
     lastScoredFeatures: [],
+    garrisonDecisions: [],
   };
   return deployableSegments.length > 0
     ? laidGame
-    : scoreAndStartNextTurn(laidGame, space, randomNumberGenerator);
+    : startGarrisonStep(laidGame, space, randomNumberGenerator);
 }
 
 export function skipDeploy(
@@ -156,7 +208,7 @@ export function skipDeploy(
   randomNumberGenerator: RandomNumberGenerator,
 ): DemoGame {
   return game.step.name === "deploy"
-    ? scoreAndStartNextTurn(game, game.step.laidSpace, randomNumberGenerator)
+    ? startGarrisonStep(game, game.step.laidSpace, randomNumberGenerator)
     : game;
 }
 
@@ -177,9 +229,46 @@ export function deployOnSegment(
   if (gameState === undefined) {
     throw new Error("The engine refused a segment it listed as deployable.");
   }
-  return scoreAndStartNextTurn(
+  return startGarrisonStep(
     { ...game, gameState },
     laidSpace,
+    randomNumberGenerator,
+  );
+}
+
+export function decideOnGarrison(
+  game: DemoGame,
+  leftSegment: EnforcerSegment | undefined,
+  randomNumberGenerator: RandomNumberGenerator,
+): DemoGame {
+  if (game.step.name !== "garrison") {
+    return game;
+  }
+  const { laidSpace, askedChoice, laterChoices } = game.step;
+  const { playerId } = askedChoice;
+  const gameState =
+    leftSegment === undefined
+      ? game.gameState
+      : leaveGarrison(game.gameState, {
+          playerId,
+          laidSpace,
+          segment: leftSegment,
+        });
+  if (gameState === undefined) {
+    throw new Error("The engine refused a judge it listed as a choice.");
+  }
+  const decidedGame: DemoGame = {
+    ...game,
+    gameState,
+    garrisonDecisions: [
+      ...game.garrisonDecisions,
+      { choice: askedChoice, leftSegment },
+    ],
+  };
+  return askNextChoice(
+    decidedGame,
+    laidSpace,
+    laterChoices,
     randomNumberGenerator,
   );
 }

@@ -55,4 +55,5 @@ export const ENFORCER_COLORS = {
   outline: "#ffffff",
   edge: "#221a15",
   visor: "#ffffff",
+  garrisonMark: "#ffffff",
 } as const;

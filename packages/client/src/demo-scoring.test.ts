@@ -13,6 +13,7 @@ import type {
   EnforcerSegment,
   GameState,
 } from "@dust-law/engine/src/game-state.js";
+import { findGarrisonChoices } from "@dust-law/engine/src/garrison.js";
 import { findPlacements } from "@dust-law/engine/src/placement.js";
 import { createRandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
 import type { Rotation } from "@dust-law/engine/src/rotation.js";
@@ -26,6 +27,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement, Fragment, StrictMode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import { findButton, findOne, valuesOf } from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
 const SEEDS_TO_TRY = 500;
@@ -38,6 +40,8 @@ interface Turn {
   readonly deployable: readonly EnforcerSegment[];
   // Left out when the player skips, or has nothing to deploy on.
   readonly chosen: EnforcerSegment | undefined;
+  // Each one is answered with "No garrison".
+  readonly garrisonChoiceCount: number;
   readonly after: GameState;
   readonly scoredFeatures: readonly ScoredFeature[];
 }
@@ -99,13 +103,15 @@ function* playTurns(
     const deployable = findDeployableSegments(laid, playerName, space);
     const chosen = chooseSegment(deployable, turnIndex);
     const deployed =
-      chosen &&
-      deployEnforcer(laid, {
-        playerId: playerName,
-        laidSpace: space,
-        segment: chosen,
-      });
-    const scoring = scoreLaidTile(deployed ?? laid, space);
+      (chosen &&
+        deployEnforcer(laid, {
+          playerId: playerName,
+          laidSpace: space,
+          segment: chosen,
+        })) ??
+      laid;
+    const garrisonChoices = findGarrisonChoices(deployed, playerName, space);
+    const scoring = scoreLaidTile(deployed, space);
     state = scoring.gameState;
     tile = drawTile(state.board, generator);
     yield {
@@ -114,6 +120,7 @@ function* playTurns(
       rotation,
       deployable,
       chosen,
+      garrisonChoiceCount: garrisonChoices.length,
       after: state,
       scoredFeatures: scoring.scoredFeatures,
     };
@@ -148,30 +155,6 @@ function openPage(seed: number): void {
   render(createElement(DemoPage, { seed }));
 }
 
-function findButton(name: string): HTMLButtonElement {
-  const button = [...document.querySelectorAll("button")].find(
-    (candidate) => candidate.textContent.trim() === name,
-  );
-  if (button === undefined) {
-    throw new Error(`The page has no button named "${name}".`);
-  }
-  return button;
-}
-
-function findOne(selector: string): Element {
-  const [element, ...others] = document.querySelectorAll(selector);
-  if (element === undefined || others.length > 0) {
-    throw new Error(`Expected exactly one ${selector}.`);
-  }
-  return element;
-}
-
-function valuesOf(attribute: string): (string | null)[] {
-  return [...document.querySelectorAll(`[${attribute}]`)]
-    .map((element) => element.getAttribute(attribute))
-    .toSorted();
-}
-
 function layTileOnPage({ space, rotation }: Turn): void {
   for (let turned = 0; turned < rotation; turned += 90) {
     fireEvent.click(findButton("Rotate"));
@@ -189,10 +172,17 @@ function finishDeployStepOnPage({ deployable, chosen }: Turn): void {
   }
 }
 
+function leaveNoGarrisonsOnPage({ garrisonChoiceCount }: Turn): void {
+  for (let asked = 0; asked < garrisonChoiceCount; asked += 1) {
+    fireEvent.click(findButton("No garrison"));
+  }
+}
+
 function playOnPage(turns: readonly Turn[]): void {
   for (const turn of turns) {
     layTileOnPage(turn);
     finishDeployStepOnPage(turn);
+    leaveNoGarrisonsOnPage(turn);
   }
 }
 

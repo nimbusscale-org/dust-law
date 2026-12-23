@@ -4,7 +4,10 @@ import type { Tile } from "@dust-law/engine/src/tile.js";
 import { memo, type ReactNode } from "react";
 import {
   EDGE_WIDTH,
+  ENFORCER_REACH,
   FIGURE_PATH,
+  GARRISON_MARK_LINE_WIDTH,
+  GARRISON_MARK_PATH,
   OUTLINE_WIDTH,
   VISOR_PATH,
 } from "./enforcer-figure.js";
@@ -17,7 +20,14 @@ export interface BoardEnforcer {
   readonly segment: EnforcerSegment;
   // A CSS color.
   readonly color: string;
+  readonly isGarrison?: boolean;
 }
+
+const CHOICE_RING_WIDTH = 3;
+const CHOICE_RING_EDGE_WIDTH = 1.2;
+// The ring starts where the judge ends, so it covers none of it.
+const CHOICE_RING_RADIUS =
+  ENFORCER_REACH + CHOICE_RING_EDGE_WIDTH + CHOICE_RING_WIDTH / 2;
 
 function laidTileOf(board: Board, { space }: EnforcerSegment): Tile {
   const tile = tileAt(board, space);
@@ -55,20 +65,35 @@ function Outline(): ReactNode {
   );
 }
 
+function GarrisonMark(): ReactNode {
+  return (
+    <path
+      d={GARRISON_MARK_PATH}
+      fill={ENFORCER_COLORS.garrisonMark}
+      stroke={ENFORCER_COLORS.edge}
+      strokeWidth={GARRISON_MARK_LINE_WIDTH}
+      strokeLinejoin="round"
+    />
+  );
+}
+
 // Memoized because working out where an enforcer stands is slow.
 const Enforcer = memo(function Enforcer({
   segment,
   tile,
   color,
+  isGarrison = false,
 }: BoardEnforcer & { readonly tile: Tile }): ReactNode {
   return (
     <g
       data-enforcer={segmentName(segment)}
+      data-garrison={isGarrison ? "" : undefined}
       transform={transformTo(segment, tile)}
     >
       <Outline />
       <path d={FIGURE_PATH} fill={color} />
       <path d={VISOR_PATH} fill={ENFORCER_COLORS.visor} />
+      {isGarrison && <GarrisonMark />}
     </g>
   );
 });
@@ -108,6 +133,42 @@ const DeployableSegment = memo(function DeployableSegment({
   );
 });
 
+// Memoized because working out where its judge stands is slow.
+const GarrisonChoice = memo(function GarrisonChoice({
+  segment,
+  tile,
+  onChooseGarrison,
+}: {
+  readonly segment: EnforcerSegment;
+  readonly tile: Tile;
+  readonly onChooseGarrison: ((segment: EnforcerSegment) => void) | undefined;
+}): ReactNode {
+  return (
+    <g
+      data-garrison-choice={segmentName(segment)}
+      transform={transformTo(segment, tile)}
+      fill="none"
+      // Otherwise a tap inside the ring misses it, since the ring has no fill.
+      pointerEvents="all"
+      cursor="pointer"
+      onClick={() => {
+        onChooseGarrison?.(segment);
+      }}
+    >
+      <circle
+        r={CHOICE_RING_RADIUS}
+        stroke={BOARD_COLORS.highlightLine}
+        strokeWidth={CHOICE_RING_WIDTH + 2 * CHOICE_RING_EDGE_WIDTH}
+      />
+      <circle
+        r={CHOICE_RING_RADIUS}
+        stroke={BOARD_COLORS.highlight}
+        strokeWidth={CHOICE_RING_WIDTH}
+      />
+    </g>
+  );
+});
+
 export function Enforcers({
   board,
   enforcers,
@@ -115,12 +176,32 @@ export function Enforcers({
   readonly board: Board;
   readonly enforcers: readonly BoardEnforcer[];
 }): ReactNode {
-  return enforcers.map(({ segment, color }) => (
+  return enforcers.map(({ segment, color, isGarrison = false }) => (
     <Enforcer
       key={segmentName(segment)}
       segment={segment}
       tile={laidTileOf(board, segment)}
       color={color}
+      isGarrison={isGarrison}
+    />
+  ));
+}
+
+export function GarrisonChoices({
+  board,
+  segments,
+  onChooseGarrison,
+}: {
+  readonly board: Board;
+  readonly segments: readonly EnforcerSegment[];
+  readonly onChooseGarrison: ((segment: EnforcerSegment) => void) | undefined;
+}): ReactNode {
+  return segments.map((segment) => (
+    <GarrisonChoice
+      key={segmentName(segment)}
+      segment={segment}
+      tile={laidTileOf(board, segment)}
+      onChooseGarrison={onChooseGarrison}
     />
   ));
 }

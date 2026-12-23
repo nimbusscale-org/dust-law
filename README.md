@@ -21,8 +21,8 @@ hook, which runs `make check`.
 ## Demo
 
 The demo is a page for looking at the game while it's being built. Three test players, Red, Blue and
-Green, take turns laying random tiles, deploying enforcers and scoring, and you make every player's
-choices. It has no server, and it isn't part of the game.
+Green, take turns laying random tiles, deploying enforcers, leaving garrisons and scoring, and you
+make every player's choices. It has no server, and it isn't part of the game.
 
 Run `npm run build:demo -w packages/client` to build it into `packages/client/dist/demo`. Serve that
 folder with any web server, and open `demo.html`. `make check` deletes the folder, so build the demo

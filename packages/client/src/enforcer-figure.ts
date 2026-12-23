@@ -5,9 +5,14 @@ export const FIGURE_PATH =
 export const VISOR_PATH =
   "M-3.4 -5.8H3.4Q4.3 -5.8 4.3 -4.9V-4.2Q4.3 -3.3 3.4 -3.3H-3.4Q-4.3 -3.3 -4.3 -4.2V-4.9Q-4.3 -5.8 -3.4 -5.8Z";
 
+// A five-pointed star that fills the room between the visor and the bottom of the figure.
+export const GARRISON_MARK_PATH =
+  "M0 -2.6L1.57 2.24H6.66L2.54 5.23L4.11 10.06L0 7.07L-4.11 10.06L-2.54 5.23L-6.66 2.24H-1.57Z";
+export const GARRISON_MARK_LINE_WIDTH = 0.8;
+
 export const OUTLINE_WIDTH = 1.9;
 export const EDGE_WIDTH = 0.8;
 
 // How far the figure reaches from its middle, to the dark edge at its bottom corners. It follows
-// from the path and the two widths above, so it has to change with them.
+// from FIGURE_PATH, OUTLINE_WIDTH and EDGE_WIDTH, so it has to change with them.
 export const ENFORCER_REACH = 16.4;
