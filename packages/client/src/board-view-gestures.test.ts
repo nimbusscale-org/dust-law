@@ -66,7 +66,7 @@ it("chooses a highlighted space when the finger wobbles during a tap", () => {
 
   // FR-98: a tap that wobbles still chooses the space.
   expect(onChooseSpace.mock.calls).toEqual([[SPACE]]);
-  // FR-93: a tap doesn't pan.
+  // FR-93: the player hasn't panned or zoomed, so the view is the same.
   expect(svg.getAttribute("viewBox")).toBe(start);
 });
 
@@ -79,7 +79,7 @@ it("chooses nothing after a pinch on a highlighted space", () => {
   fireEvent.pointerUp(highlight, { ...pointerAt(380), buttons: 0 });
   fireEvent.click(highlight);
 
-  // FR-98: two fingers move the view, and don't choose a space.
+  // FR-93: the player is zooming with two fingers, not tapping the space.
   expect(onChooseSpace).not.toHaveBeenCalled();
 });
 
@@ -91,7 +91,7 @@ it("doesn't pan when the mouse comes back after it was let go outside", () => {
   fireEvent.pointerMove(svg, { ...pointerAt(500), buttons: 0 });
   fireEvent.pointerMove(svg, { ...pointerAt(400), buttons: 0 });
 
-  // FR-93: only a drag pans.
+  // FR-93: the player isn't panning any more, so the view is the same.
   expect(svg.getAttribute("viewBox")).toBe(start);
 });
 
@@ -104,6 +104,6 @@ it("doesn't zoom when a finger comes down after a mouse let go outside", () => {
   fireEvent.pointerDown(svg, { ...pointerAt(400, 2), isPrimary: true });
   fireEvent.pointerMove(svg, { ...pointerAt(300, 2), isPrimary: true });
 
-  // FR-93: one finger pans, and doesn't zoom.
+  // FR-93: the player is panning, so the zoom is the same.
   expect(viewWidth()).toBe(start);
 });
