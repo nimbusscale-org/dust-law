@@ -9,7 +9,6 @@ import {
 import { EDGE_MIDDLES, type TileLayout } from "./tile-layout.js";
 import { JUNCTION_RADIUS, ROAD_WIDTH, WALL_WIDTH } from "./tile-sizes.js";
 
-// Where a hostile or an enforcer is drawn on its tile, and how large.
 export interface Placement {
   readonly center: Point;
   readonly scale: number;
@@ -39,6 +38,9 @@ export interface Figure {
 
 const SMALLEST_SCALE = 0.6;
 const GRID_STEP = 2;
+
+// A smaller difference between two spots comes only from rounding, so it counts as a tie.
+const ROUNDING_ERROR = 1e-6;
 
 function borderPoint(position: BorderPosition): Point {
   switch (position) {
@@ -138,19 +140,20 @@ function clockwiseSide(start: Point, [x, y]: Point): number {
 // the middle of the segment. Ties left after that go by where each spot is from `start`,
 // a point of the segment itself, so what stands there turns with its tile (FR-27).
 function compareSpots(one: Spot, other: Spot, start: Point): number {
-  const roomDifference = other.room - one.room;
-  if (Math.abs(roomDifference) > 1e-6) {
-    return roomDifference;
-  }
-  return (
+  const differences = [
+    other.room - one.room,
     distanceBetween(one.center, TILE_CENTER) -
-      distanceBetween(other.center, TILE_CENTER) ||
-    distanceBetween(one.center, start) - distanceBetween(other.center, start) ||
-    clockwiseSide(start, other.center) - clockwiseSide(start, one.center)
+      distanceBetween(other.center, TILE_CENTER),
+    distanceBetween(one.center, start) - distanceBetween(other.center, start),
+    clockwiseSide(start, other.center) - clockwiseSide(start, one.center),
+  ];
+  return (
+    differences.find((difference) => Math.abs(difference) > ROUNDING_ERROR) ?? 0
   );
 }
 
-// Even the smallest figure stays inside the tile, so the tile's edge doesn't cut it off.
+// Even the smallest figure stays inside the tile. Otherwise the tile's edge could cut it off, or it
+// could reach onto the next tile.
 export function pickRoomiestPoint(
   points: readonly Point[],
   start: Point,

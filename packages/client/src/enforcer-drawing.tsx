@@ -138,7 +138,12 @@ export function DeployableSegments({
   readonly segments: readonly EnforcerSegment[];
   readonly onChooseSegment: ((segment: EnforcerSegment) => void) | undefined;
 }): ReactNode {
-  return segments.map((segment) => (
+  // Where two markers overlap, the one drawn last gets the tap. A road's marker drawn last could
+  // cover the middle of a small marker beside the road.
+  const roadsFirst = segments.toSorted(
+    (one, other) => Number(other.type === "road") - Number(one.type === "road"),
+  );
+  return roadsFirst.map((segment) => (
     <DeployableSegment
       key={segmentName(segment)}
       segment={segment}

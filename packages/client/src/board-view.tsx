@@ -102,6 +102,7 @@ function ZoomButtons({
   );
 }
 
+// Meets FR-93.
 function useMovableViewBox() {
   const [viewBox, setViewBox] = useState(OPENING_VIEW_BOX);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -136,7 +137,6 @@ interface BoardViewProps {
 
 const NONE = [] as const;
 
-// Meets FR-93.
 export function BoardView({
   board,
   highlightedSpaces,
