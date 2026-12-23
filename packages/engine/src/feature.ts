@@ -3,7 +3,9 @@ import type { Board, Space } from "./board.js";
 import { OPPOSITE_EDGE } from "./placement.js";
 import type { BorderPosition, Edge, Tile } from "./tile.js";
 
-export type FeatureType = "bastion" | "road" | "wasteland";
+const FEATURE_TYPES = ["bastion", "road", "wasteland"] as const;
+
+export type FeatureType = (typeof FEATURE_TYPES)[number];
 
 export interface LaidSegment {
   readonly space: Space;
@@ -82,6 +84,38 @@ function segmentCount(tile: Tile, type: FeatureType): number {
     case "wasteland":
       return tile.wastelandSegments.length;
   }
+}
+
+// Leaves out an outpost.
+export function segmentsOnTile(
+  tile: Tile,
+  space: Space,
+): readonly LaidSegment[] {
+  return FEATURE_TYPES.flatMap((type) =>
+    Array.from({ length: segmentCount(tile, type) }, (unused, index) => ({
+      space,
+      type,
+      index,
+    })),
+  );
+}
+
+interface ComparableSegment {
+  readonly space: Space;
+  readonly type: FeatureType | "outpost";
+  readonly index: number;
+}
+
+export function isSameSegment(
+  a: ComparableSegment,
+  b: ComparableSegment,
+): boolean {
+  return (
+    a.space.x === b.space.x &&
+    a.space.y === b.space.y &&
+    a.type === b.type &&
+    a.index === b.index
+  );
 }
 
 // Meets FR-28 and FR-30.

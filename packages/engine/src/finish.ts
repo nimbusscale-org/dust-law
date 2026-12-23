@@ -1,6 +1,6 @@
 import { adjacentSpaces, surroundingSpaces, tileAt } from "./board.js";
 import type { Board, Space } from "./board.js";
-import { featureOf } from "./feature.js";
+import { featureOf, isSameSegment, segmentsOnTile } from "./feature.js";
 import type { Feature, LaidSegment } from "./feature.js";
 import { OPPOSITE_EDGE } from "./placement.js";
 import type { Edge, Tile } from "./tile.js";
@@ -49,15 +49,11 @@ export function isOutpostFinished(board: Board, space: Space): boolean {
   );
 }
 
-function bastionAndRoadSegments(tile: Tile, space: Space): LaidSegment[] {
-  const segments: LaidSegment[] = [];
-  for (let index = 0; index < tile.bastionSegments.length; index += 1) {
-    segments.push({ space, type: "bastion", index });
-  }
-  for (let index = 0; index < tile.roadSegments.length; index += 1) {
-    segments.push({ space, type: "road", index });
-  }
-  return segments;
+function bastionAndRoadSegments(
+  tile: Tile,
+  space: Space,
+): readonly LaidSegment[] {
+  return segmentsOnTile(tile, space).filter(({ type }) => type !== "wasteland");
 }
 
 function segmentsFacing(board: Board, space: Space): LaidSegment[] {
@@ -75,15 +71,6 @@ function segmentsFacing(board: Board, space: Space): LaidSegment[] {
     );
   }
   return facing;
-}
-
-function isSameSegment(a: LaidSegment, b: LaidSegment): boolean {
-  return (
-    a.space.x === b.space.x &&
-    a.space.y === b.space.y &&
-    a.type === b.type &&
-    a.index === b.index
-  );
 }
 
 // Each feature this checks is on the laid tile or has an edge on the laid tile's space. Each outpost
