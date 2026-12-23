@@ -14,17 +14,7 @@
   },
   "permissions": {
     "allow": ["Bash(gh pr merge:*)"],
-    "ask": [
-      "Edit(/tsconfig*.json)",
-      "Edit(/packages/*/tsconfig*.json)",
-      "Edit(/eslint.config.*)",
-      "Edit(/.prettierrc.json)",
-      "Edit(/.prettierignore)",
-      "Edit(/lefthook.yml)",
-      "Edit(/Makefile)",
-      "Edit(/.claude/settings.json)",
-      "Edit(/.claude/hooks/**)"
-    ]
+    "ask": ["Edit(/.claude/settings.json)", "Edit(/.claude/hooks/**)"]
   },
   "hooks": {
     "PostToolUse": [

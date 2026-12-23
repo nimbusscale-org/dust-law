@@ -1,5 +1,5 @@
-// Claude Code asks the owner before each edit to this file, so an agent can't weaken a check to
-// make it pass (CS-3).
+// Claude Code asks the owner before a session merges a PR that changes this file, so an agent can't
+// weaken a check to make it pass (CS-3).
 import eslint from "@eslint/js";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import eslintReact from "@eslint-react/eslint-plugin";
