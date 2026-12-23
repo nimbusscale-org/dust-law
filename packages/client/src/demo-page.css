@@ -18,39 +18,16 @@ body {
 .demo-panel {
   display: flex;
   flex-direction: column;
-  width: 336px;
+  gap: 12px;
+  width: 200px;
+  padding: 12px;
+
+  /* Otherwise quick taps or a pinch here zoom the page. */
+  touch-action: none;
 
   /* Otherwise a long press on an iPad selects a button's text. Safari needs the prefix. */
   -webkit-user-select: none;
   user-select: none;
-}
-
-/* A finger can scroll the shapes, but quick taps or a pinch here don't zoom the page. The list needs
-   the rule too, because Safari resets an inherited touch-action to auto on an element that scrolls. */
-.demo-panel,
-.demo-shape-buttons {
-  touch-action: pan-y;
-}
-
-.demo-panel button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px;
-  border: 2px solid #b1916c;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 14px;
-  color: inherit;
-  background: #ffffff;
-}
-
-.demo-panel button[aria-pressed="true"] {
-  border-color: #33261d;
-  background: #f4c430;
-}
-
-.demo-panel button:disabled {
-  opacity: 0.4;
 }
 
 .demo-tile-picture {
@@ -59,45 +36,22 @@ body {
   aspect-ratio: 1;
 }
 
-.demo-picked-tile-controls {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 2px solid #b1916c;
-}
-
-.demo-picked-tile {
+.demo-buttons {
   display: flex;
-  align-items: center;
-  height: 120px;
-  text-align: center;
-}
-
-.demo-hostile-buttons {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.demo-shape-buttons {
-  display: grid;
   flex: 1;
-  grid-template-columns: repeat(3, 1fr);
-
-  /* Otherwise the rows shrink to the buttons' min-height when the list is taller than the panel. */
-  grid-auto-rows: max-content;
-  gap: 8px;
-  align-content: start;
-  min-height: 0;
-  padding: 12px;
-  overflow-y: auto;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.demo-shape-buttons button {
-  min-width: 0;
-  font-size: 11px;
+.demo-buttons button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 2px solid #b1916c;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
 }
 
 /* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel
@@ -112,7 +66,11 @@ body {
   }
 
   .demo-panel {
+    flex-direction: row;
     width: auto;
-    height: 60%;
+  }
+
+  .demo-tile-picture {
+    width: 120px;
   }
 }
