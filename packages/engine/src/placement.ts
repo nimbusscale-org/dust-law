@@ -70,7 +70,8 @@ export function canLayTile(
 }
 
 // Each space and rotation goes through canLayTile, so the rules are written once. Only an empty
-// space next to a laid tile can pass FR-41, so no other space is tried.
+// space next to a laid tile can pass FR-41, so no other space is tried. This fit check ignores
+// hostiles, since no rule in F-SEC-6 looks at them.
 export function findPlacements(board: Board, tile: Tile): readonly Placement[] {
   const emptySpaces = new Map<string, Space>();
   for (const { space: laidSpace } of board.laidTiles.values()) {
