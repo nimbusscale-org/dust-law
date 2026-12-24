@@ -5,6 +5,7 @@ import {
   spaceKey,
   type Space,
 } from "@dust-law/engine/src/board.js";
+import { BOUNTIES, checkBounties } from "@dust-law/engine/src/bounty.js";
 import {
   deployEnforcer,
   findDeployableSegments,
@@ -32,6 +33,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import { findButton, findOne } from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
 const SEEDS_TO_TRY = 200;
@@ -68,6 +70,9 @@ function startState(): GameState {
     board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
     players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
     deployedEnforcers: [],
+    scoredFeatures: [],
+    bountiesInPlay: BOUNTIES.map(({ name }) => name),
+    bountyClaims: [],
   };
 }
 
@@ -114,7 +119,7 @@ function* possibleTurns(
         deployable,
         chosen,
         decisions,
-        after: gameState,
+        after: checkBounties(gameState, playerName).gameState,
         scoredFeatures,
       };
     }
@@ -157,24 +162,6 @@ function findGame(isWanted: (turn: Turn) => boolean): Game {
 function segmentName({ space, type, index }: EnforcerSegment): string {
   const place = type === "outpost" ? type : `${type}-${String(index)}`;
   return `${spaceKey(space)} ${place}`;
-}
-
-function findButton(name: string): HTMLButtonElement {
-  const button = [...document.querySelectorAll("button")].find(
-    (candidate) => candidate.textContent.trim() === name,
-  );
-  if (button === undefined) {
-    throw new Error(`The page has no button named "${name}".`);
-  }
-  return button;
-}
-
-function findOne(selector: string): Element {
-  const [element, ...others] = document.querySelectorAll(selector);
-  if (element === undefined || others.length > 0) {
-    throw new Error(`Expected exactly one ${selector}.`);
-  }
-  return element;
 }
 
 function layAndDeployOnPage(turn: Turn): void {

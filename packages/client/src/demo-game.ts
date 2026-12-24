@@ -5,6 +5,11 @@ import {
   type Space,
 } from "@dust-law/engine/src/board.js";
 import {
+  BOUNTIES,
+  checkBounties,
+  type BountyClaim,
+} from "@dust-law/engine/src/bounty.js";
+import {
   deployEnforcer,
   findDeployableSegments,
 } from "@dust-law/engine/src/deploy.js";
@@ -62,6 +67,8 @@ export interface DemoGame {
   readonly step: LayStep | DeployStep | GarrisonStep;
   // Empty from when a tile is laid until it's scored.
   readonly lastScoredFeatures: readonly ScoredFeature[];
+  // Empty from when a tile is laid until its turn's bounty step.
+  readonly lastBountyClaims: readonly BountyClaim[];
   // The decisions made since a tile was last laid.
   readonly garrisonDecisions: readonly GarrisonDecision[];
 }
@@ -95,10 +102,14 @@ export function startDemoGame(
         pointsTotal: 0,
       })),
       deployedEnforcers: [],
+      scoredFeatures: [],
+      bountiesInPlay: BOUNTIES.map(({ name }) => name),
+      bountyClaims: [],
     },
     currentPlayerName: FIRST_PLAYER.name,
     step: drawForLayStep(board, randomNumberGenerator),
     lastScoredFeatures: [],
+    lastBountyClaims: [],
     garrisonDecisions: [],
   };
 }
@@ -126,20 +137,22 @@ export function drawAnotherTile(
 }
 
 // Meets FR-121.
-function scoreAndStartNextTurn(
+function finishTurn(
   game: DemoGame,
   laidSpace: Space,
   randomNumberGenerator: RandomNumberGenerator,
 ): DemoGame {
-  const { gameState, scoredFeatures } = scoreLaidTile(
-    game.gameState,
-    laidSpace,
+  const scoring = scoreLaidTile(game.gameState, laidSpace);
+  const { gameState, claims } = checkBounties(
+    scoring.gameState,
+    game.currentPlayerName,
   );
   return {
     gameState,
     currentPlayerName: nextPlayerName(game.currentPlayerName),
     step: drawForLayStep(gameState.board, randomNumberGenerator),
-    lastScoredFeatures: scoredFeatures,
+    lastScoredFeatures: scoring.scoredFeatures,
+    lastBountyClaims: claims,
     garrisonDecisions: game.garrisonDecisions,
   };
 }
@@ -152,7 +165,7 @@ function askNextChoice(
 ): DemoGame {
   const [askedChoice, ...laterChoices] = choices;
   return askedChoice === undefined
-    ? scoreAndStartNextTurn(game, laidSpace, randomNumberGenerator)
+    ? finishTurn(game, laidSpace, randomNumberGenerator)
     : {
         ...game,
         step: { name: "garrison", laidSpace, askedChoice, laterChoices },
@@ -196,6 +209,7 @@ export function layPickedTile(
     currentPlayerName,
     step: { name: "deploy", laidSpace: space, deployableSegments },
     lastScoredFeatures: [],
+    lastBountyClaims: [],
     garrisonDecisions: [],
   };
   return deployableSegments.length > 0
