@@ -97,6 +97,7 @@ body {
 .demo-players,
 .demo-garrison-decisions,
 .demo-last-scoring,
+.demo-bounties,
 .demo-awards {
   margin: 0;
   padding: 0;
@@ -131,18 +132,24 @@ body {
 }
 
 .demo-garrison-decisions,
-.demo-last-scoring {
+.demo-last-scoring,
+.demo-bounties {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
 .demo-garrison-decisions > li,
-.demo-last-scoring > li {
+.demo-last-scoring > li,
+.demo-bounties > li {
   padding: 4px 8px;
   border-radius: 8px;
   font-size: 14px;
   background: #ffffff;
+}
+
+.demo-bounty-name {
+  font-weight: 700;
 }
 
 .demo-feature-type {
@@ -160,9 +167,9 @@ body {
     min-height: 0;
   }
 
-  /* The height is fixed because a panel that grew with the garrison decisions or the last scoring would
-     resize the board under a finger. The least height leaves room for the players' list in a short
-     window. */
+  /* The height is fixed because a panel that grew with the garrison decisions, the last scoring or the
+     bounties' list would resize the board under a finger. The least height leaves room for the players'
+     list in a short window. */
   .demo-panel {
     box-sizing: border-box;
     flex-shrink: 0;
@@ -185,7 +192,8 @@ body {
   }
 
   .demo-garrison-decisions,
-  .demo-last-scoring {
+  .demo-last-scoring,
+  .demo-bounties {
     width: 100%;
   }
 

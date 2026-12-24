@@ -42,7 +42,14 @@ function gameWith(
   laidShapes: readonly LaidShape[],
   players: readonly Player[] = [red, blue],
 ): GameState {
-  return { board: boardWith(laidShapes), players, deployedEnforcers: [] };
+  return {
+    board: boardWith(laidShapes),
+    players,
+    deployedEnforcers: [],
+    scoredFeatures: [],
+    bountiesInPlay: [],
+    bountyClaims: [],
+  };
 }
 
 function segmentAt(

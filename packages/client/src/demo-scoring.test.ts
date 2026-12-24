@@ -5,6 +5,7 @@ import {
   spaceKey,
   type Space,
 } from "@dust-law/engine/src/board.js";
+import { BOUNTIES, checkBounties } from "@dust-law/engine/src/bounty.js";
 import {
   deployEnforcer,
   findDeployableSegments,
@@ -72,6 +73,9 @@ function startState(): GameState {
     board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
     players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
     deployedEnforcers: [],
+    scoredFeatures: [],
+    bountiesInPlay: BOUNTIES.map(({ name }) => name),
+    bountyClaims: [],
   };
 }
 
@@ -112,7 +116,7 @@ function* playTurns(
       laid;
     const garrisonChoices = findGarrisonChoices(deployed, playerName, space);
     const scoring = scoreLaidTile(deployed, space);
-    state = scoring.gameState;
+    state = checkBounties(scoring.gameState, playerName).gameState;
     tile = drawTile(state.board, generator);
     yield {
       nextPlayerName: NAMES[(turnIndex + 1) % NAMES.length],

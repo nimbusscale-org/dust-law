@@ -237,6 +237,10 @@ export function featureOf(
 }
 
 // Meets FR-62.
-export function countTiles(feature: Feature): number {
-  return new Set(feature.segments.map(({ space }) => spaceKey(space))).size;
+export function countTiles({
+  segments,
+}: {
+  readonly segments: readonly { readonly space: Space }[];
+}): number {
+  return new Set(segments.map(({ space }) => spaceKey(space))).size;
 }

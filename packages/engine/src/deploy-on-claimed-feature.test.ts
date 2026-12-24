@@ -58,6 +58,9 @@ function gameWith(
     board: boardWith(laidShapes),
     players: [red, blue],
     deployedEnforcers,
+    scoredFeatures: [],
+    bountiesInPlay: [],
+    bountyClaims: [],
   };
 }
 

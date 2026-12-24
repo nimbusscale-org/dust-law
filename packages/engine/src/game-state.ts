@@ -1,5 +1,7 @@
 import type { Board, Space } from "./board.js";
+import type { BountyClaim, BountyName } from "./bounty.js";
 import type { FeatureType } from "./feature.js";
+import type { ScoredFeature } from "./score.js";
 
 export interface EnforcerSegment {
   readonly space: Space;
@@ -27,4 +29,9 @@ export interface GameState {
   // In turn order.
   readonly players: readonly Player[];
   readonly deployedEnforcers: readonly DeployedEnforcer[];
+  // Each one since the game started, in the sequence they were scored.
+  readonly scoredFeatures: readonly ScoredFeature[];
+  readonly bountiesInPlay: readonly BountyName[];
+  // Each one since the game started, in the sequence they were made.
+  readonly bountyClaims: readonly BountyClaim[];
 }

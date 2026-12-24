@@ -33,6 +33,8 @@ export interface ScoredFeature {
   // kept apart (FR-85).
   readonly awards: readonly Award[];
   readonly garrisonBonuses: readonly GarrisonBonus[];
+  // Includes the ones garrisons cancelled.
+  readonly hostileCount: number;
   readonly cancelledHostileCount: number;
 }
 
@@ -111,7 +113,7 @@ function garrisonBonusesFor(
     : [];
 }
 
-function sumPointsOf(
+export function sumPointsOf(
   { id }: Player,
   pointsGiven: readonly (Award | GarrisonBonus)[],
 ): number {
@@ -151,8 +153,12 @@ function awardsFor(
 function applyScoring(
   gameState: GameState,
   enforcersOnFeature: readonly DeployedEnforcer[],
-  pointsGiven: readonly (Award | GarrisonBonus)[],
+  scoredFeature: ScoredFeature,
 ): GameState {
+  const pointsGiven = [
+    ...scoredFeature.awards,
+    ...scoredFeature.garrisonBonuses,
+  ];
   // FR-69, FR-75.
   const returnedEnforcers = enforcersOnFeature.filter(
     ({ isGarrison }) => isGarrison !== true,
@@ -168,6 +174,7 @@ function applyScoring(
     deployedEnforcers: gameState.deployedEnforcers.filter(
       (enforcer) => !returnedEnforcers.includes(enforcer),
     ),
+    scoredFeatures: [...gameState.scoredFeatures, scoredFeature],
   };
 }
 
@@ -197,20 +204,18 @@ export function scoreFeature(
     players,
     enforcersOnFeature,
   );
-  const garrisonBonuses = garrisonBonusesFor(segment.type, feature);
+  const scoredFeature: ScoredFeature = {
+    type: segment.type,
+    segments: feature.segments,
+    points: feature.points,
+    awards,
+    garrisonBonuses: garrisonBonusesFor(segment.type, feature),
+    hostileCount: feature.hostileCount,
+    cancelledHostileCount,
+  };
   return {
-    gameState: applyScoring(gameState, enforcersOnFeature, [
-      ...awards,
-      ...garrisonBonuses,
-    ]),
-    scoredFeature: {
-      type: segment.type,
-      segments: feature.segments,
-      points: feature.points,
-      awards,
-      garrisonBonuses,
-      cancelledHostileCount,
-    },
+    gameState: applyScoring(gameState, enforcersOnFeature, scoredFeature),
+    scoredFeature,
   };
 }
 

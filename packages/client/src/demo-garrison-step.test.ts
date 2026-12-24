@@ -5,6 +5,7 @@ import {
   spaceKey,
   type Space,
 } from "@dust-law/engine/src/board.js";
+import { BOUNTIES, checkBounties } from "@dust-law/engine/src/bounty.js";
 import {
   deployEnforcer,
   findDeployableSegments,
@@ -32,6 +33,11 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import {
+  findButton,
+  findButtons,
+  findOne,
+} from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
 const SEEDS_TO_TRY = 200;
@@ -43,7 +49,7 @@ interface Decision {
   readonly left: EnforcerSegment | undefined;
 }
 
-// Its game state is the one after scoring.
+// Its game state is the one after the bounty step.
 interface Turn extends LaidTileScoring {
   readonly laidSpace: Space;
   readonly rotation: Rotation;
@@ -73,6 +79,9 @@ function startState(): GameState {
     board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
     players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
     deployedEnforcers: [],
+    scoredFeatures: [],
+    bountiesInPlay: BOUNTIES.map(({ name }) => name),
+    bountyClaims: [],
   };
 }
 
@@ -116,7 +125,15 @@ function* possibleTurns(
         applyDecisions(deployed, laidSpace, decisions),
         laidSpace,
       );
-      yield { laidSpace, rotation, chosen, deployed, decisions, ...scoring };
+      yield {
+        laidSpace,
+        rotation,
+        chosen,
+        deployed,
+        decisions,
+        gameState: checkBounties(scoring.gameState, playerId).gameState,
+        scoredFeatures: scoring.scoredFeatures,
+      };
     }
   }
 }
@@ -161,28 +178,6 @@ function findGame(
 function segmentName({ space, type, index }: EnforcerSegment): string {
   const place = type === "outpost" ? type : `${type}-${String(index)}`;
   return `${spaceKey(space)} ${place}`;
-}
-
-function findButtons(name: string): HTMLButtonElement[] {
-  return [...document.querySelectorAll("button")].filter(
-    (button) => button.textContent.trim() === name,
-  );
-}
-
-function findButton(name: string): HTMLButtonElement {
-  const [button] = findButtons(name);
-  if (button === undefined) {
-    throw new Error(`The page has no button named "${name}".`);
-  }
-  return button;
-}
-
-function findOne(selector: string): Element {
-  const [element, ...others] = document.querySelectorAll(selector);
-  if (element === undefined || others.length > 0) {
-    throw new Error(`Expected exactly one ${selector}.`);
-  }
-  return element;
 }
 
 function valuesOf(attribute: string, condition = ""): (string | null)[] {

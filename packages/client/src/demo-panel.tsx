@@ -1,5 +1,6 @@
 import { rotateTile } from "@dust-law/engine/src/rotation.js";
 import type { ReactNode } from "react";
+import { DemoBountyList } from "./demo-bounty-list.js";
 import type { DemoGame } from "./demo-game.js";
 import { DemoGarrisonDecisions } from "./demo-garrison-decisions.js";
 import { DemoLastScoring } from "./demo-last-scoring.js";
@@ -134,7 +135,11 @@ export function DemoPanel({
           </button>
         </div>
         <DemoGarrisonDecisions decisions={game.garrisonDecisions} />
-        <DemoLastScoring scoredFeatures={game.lastScoredFeatures} />
+        <DemoLastScoring
+          scoredFeatures={game.lastScoredFeatures}
+          bountyClaims={game.lastBountyClaims}
+        />
+        <DemoBountyList bountyClaims={game.gameState.bountyClaims} />
       </div>
     </div>
   );

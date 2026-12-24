@@ -1,3 +1,4 @@
+import type { BountyClaim } from "@dust-law/engine/src/bounty.js";
 import type {
   Award,
   GarrisonBonus,
@@ -5,11 +6,8 @@ import type {
 } from "@dust-law/engine/src/score.js";
 import type { ReactNode } from "react";
 import { DemoPlayerName } from "./demo-player-name.js";
+import { formatPoints } from "./format-points.js";
 import { segmentName } from "./segment-name.js";
-
-function formatPoints(points: number): string {
-  return `${String(points)} ${points === 1 ? "point" : "points"}`;
-}
 
 function Awards({ awards }: { readonly awards: readonly Award[] }): ReactNode {
   if (awards.length === 0) {
@@ -72,11 +70,26 @@ function ScoredFeatureItem({
   );
 }
 
+function ClaimedBountyItem({
+  claim: { bountyName, awards },
+}: {
+  readonly claim: BountyClaim;
+}): ReactNode {
+  return (
+    <li data-last-claimed-bounty={bountyName}>
+      <div>Bounty claimed: {bountyName}</div>
+      <Awards awards={awards} />
+    </li>
+  );
+}
+
 // Meets FR-102.
 export function DemoLastScoring({
   scoredFeatures,
+  bountyClaims,
 }: {
   readonly scoredFeatures: readonly ScoredFeature[];
+  readonly bountyClaims: readonly BountyClaim[];
 }): ReactNode {
   return (
     <ul className="demo-last-scoring">
@@ -85,6 +98,9 @@ export function DemoLastScoring({
           key={scoredFeature.segments.map(segmentName).join()}
           scoredFeature={scoredFeature}
         />
+      ))}
+      {bountyClaims.map((claim) => (
+        <ClaimedBountyItem key={claim.bountyName} claim={claim} />
       ))}
     </ul>
   );
