@@ -24,9 +24,19 @@ The demo is a page for looking at the game while it's being built. Three test pl
 Green, take turns laying random tiles, deploying enforcers, leaving garrisons and scoring, and you
 make every player's choices. It has no server, and it isn't part of the game.
 
-Run `npm run build:demo -w packages/client` to build it into `packages/client/dist/demo`. Serve that
-folder with any web server, and open `demo.html`. `make check` deletes the folder, so build the demo
-again after it.
+Each merge to `main` puts the newest demo up at <https://dust-law.projects.jjk3.com>.
+
+To run the same container image on your own machine, build it, start it, and open
+<http://localhost:8080>:
+
+```bash
+docker build -t dust-law .
+docker run --rm -e PORT=8080 -p 8080:8080 dust-law
+```
+
+To build the demo without the image, run `npm run build:demo -w packages/client`, which puts it
+into `packages/client/dist/demo`. Serve that folder with any web server, and open `demo.html`.
+`make check` deletes the folder, so build the demo again after it.
 
 ## Docs
 

@@ -1,5 +1,7 @@
 # This repo's settings for the software factory.
 
+deployed = true
+
 [protected_files]
 # The files that hold this repo's checks or their settings. A factory run that changes one has to
 # give a reason, which its PR lists. An entry is a path from the repo's root with no wildcards, so

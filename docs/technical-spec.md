@@ -185,6 +185,9 @@ cryptographically secure random source.
 **TR-14.** The server shall apply an action only for the player whose player link opened the
 connection it came on.
 
+**TR-106-1.** The game's container image shall serve the app over HTTP on the port that the
+environment variable `PORT` gives.
+
 **TD-11.** The game lifetime is a server setting, with FR-131's 24 hours as its default. It meets
 FR-116 and FR-131.
 
