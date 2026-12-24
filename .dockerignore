@@ -1,0 +1,9 @@
+.claude
+.env
+.env.*
+.git
+.github
+docs
+**/*.tsbuildinfo
+**/dist
+**/node_modules
