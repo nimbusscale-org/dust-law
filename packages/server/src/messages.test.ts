@@ -13,11 +13,22 @@ function canStartWith(...displayNames: readonly [string, string]): boolean {
 }
 
 it("refuses one name written in two ways", () => {
-  // FR-106: an é is one character, or an e and a combining accent.
+  // FR-116-3: an é is one character, or an e and a combining accent.
   expect(canStartWith("Ren\u00e9", "Rene\u0301")).toBe(false);
 });
 
 it("refuses a name that shows as blank", () => {
-  // Bug: a name of only a zero-width space was accepted, and showed as blank.
+  // FR-116-2: it's only a zero-width space.
   expect(canStartWith("Ada", "\u200b")).toBe(false);
+});
+
+it("counts an emoji as one character", () => {
+  // FR-116-1.
+  expect(canStartWith("Ada", "\u{1f920}".repeat(20))).toBe(true);
+  expect(canStartWith("Ada", "\u{1f920}".repeat(21))).toBe(false);
+});
+
+it("refuses a tab at the end of a name", () => {
+  // FR-116-1.
+  expect(canStartWith("Ada", "Bo\t")).toBe(false);
 });

@@ -16,18 +16,15 @@ const playerColorSchema = z.enum([
 
 export type PlayerColor = z.infer<typeof playerColorSchema>;
 
-// Meets FR-116-1. Counts code points, so a letter outside the most common 65,536 is one character,
-// though its length is 2.
+// Meets FR-116-1 and FR-116-2. The text's length would count some code points as 2.
 function isDisplayName(text: string): boolean {
   const characterCount = Array.from(text).length;
-  // Otherwise a name of only invisible characters would show as blank.
   const hasVisibleCharacter = /[^\s\p{Cc}\p{Cf}]/u.test(text);
   return hasVisibleCharacter && characterCount <= 20 && text === text.trim();
 }
 
 const gameSetupPlayerSchema = z.strictObject({
-  // Unicode can write one name in two ways, such as an accented letter as one character or two.
-  // Normalizing makes them the same name (FR-106).
+  // FR-116-3.
   displayName: z.string().normalize("NFC").refine(isDisplayName),
   playerColor: playerColorSchema,
 });
