@@ -121,6 +121,9 @@ them reloading the page.
 **FR-123.** When a person creates a game, the app shall add them to its game setup as its first
 player, with a display name and a player color they choose.
 
+**FR-119-1.** While a game hasn't started, the app shall mark the host's own row in the game setup
+"You".
+
 **FR-104.** While a game hasn't started, the app shall let its host add players to the game setup,
 each with a display name and a player color.
 
@@ -566,3 +569,6 @@ game, whether or not it has ended, without telling anyone.
 **FR-117.** When someone opens a player link for a game the app doesn't hold, the app shall tell
 them the game is no longer available, and that it may have timed out or the server may have
 restarted.
+
+**FR-119-2.** When a player makes a choice in a game the app doesn't hold, the app shall tell them what
+FR-117 says, and not that the choice isn't allowed (FR-129).

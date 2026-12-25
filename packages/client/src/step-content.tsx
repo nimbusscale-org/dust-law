@@ -1,8 +1,10 @@
 import { askedPlayerId } from "@dust-law/engine/src/engine.js";
+import type { GameStep } from "@dust-law/engine/src/game-state.js";
 import { rotateTile } from "@dust-law/engine/src/rotation.js";
 import type { ReactNode } from "react";
-import { DemoPlayerName } from "./demo-player-name.js";
-import { DemoTilePicture } from "./demo-tile-picture.js";
+import { EndScreen } from "./end-screen.js";
+import { PlayerName } from "./player-name.js";
+import { TilePicture } from "./tile-picture.js";
 import type { PickedTile } from "./picked-tile.js";
 import type { ShownGame } from "./shown-game.js";
 
@@ -13,7 +15,7 @@ function PickedTilePicture({
 }): ReactNode {
   return (
     <div data-picked-tile>
-      <DemoTilePicture tile={rotateTile(tile, rotation)} />
+      <TilePicture tile={rotateTile(tile, rotation)} />
     </div>
   );
 }
@@ -21,10 +23,9 @@ function PickedTilePicture({
 // Meets FR-46.
 function StuckHand({ playerName }: { readonly playerName: string }): ReactNode {
   return (
-    <div className="demo-choice">
+    <div className="step-choice">
       <p data-stuck-hand={playerName}>
-        <DemoPlayerName name={playerName} />, no tile fits. Tap one to discard
-        it
+        <PlayerName name={playerName} />, no tile fits. Tap one to discard it
       </p>
     </div>
   );
@@ -38,9 +39,9 @@ function DeployChoice({
   readonly onSkip: () => void;
 }): ReactNode {
   return (
-    <div className="demo-choice">
+    <div className="step-choice">
       <p>
-        <DemoPlayerName name={playerName} />, tap a marker to deploy
+        <PlayerName name={playerName} />, tap a marker to deploy
       </p>
       <button type="button" onClick={onSkip}>
         Skip
@@ -57,9 +58,9 @@ function GarrisonChoice({
   readonly onLeaveNoGarrison: () => void;
 }): ReactNode {
   return (
-    <div className="demo-choice">
+    <div className="step-choice">
       <p data-garrison-asked={playerName}>
-        <DemoPlayerName name={playerName} />, tap a judge to leave
+        <PlayerName name={playerName} />, tap a judge to leave
       </p>
       <button type="button" onClick={onLeaveNoGarrison}>
         No garrison
@@ -70,42 +71,27 @@ function GarrisonChoice({
 
 function Waiting({ playerName }: { readonly playerName: string }): ReactNode {
   return (
-    <div className="demo-choice">
+    <div className="step-choice">
       <p>
-        Waiting for <DemoPlayerName name={playerName} />
+        Waiting for <PlayerName name={playerName} />
       </p>
     </div>
   );
 }
 
-// Meets FR-91.
-function Winners({
-  winnerNames,
-}: {
-  readonly winnerNames: readonly string[];
-}): ReactNode {
-  return (
-    <div className="demo-choice">
-      {winnerNames.map((name) => (
-        <p key={name} data-winner={name}>
-          <DemoPlayerName name={name} /> wins
-        </p>
-      ))}
-    </div>
-  );
-}
-
-export function DemoStepContent({
+function Choice({
   game: { gameView, pickedTile, offersChoices },
+  step,
   onSkip,
   onLeaveNoGarrison,
 }: {
   readonly game: ShownGame;
+  readonly step: Exclude<GameStep, { readonly name: "ended" }>;
   readonly onSkip: () => void;
   readonly onLeaveNoGarrison: () => void;
 }): ReactNode {
-  const { step, currentPlayerId } = gameView;
-  if (!offersChoices && step.name !== "ended") {
+  const { currentPlayerId } = gameView;
+  if (!offersChoices) {
     return <Waiting playerName={askedPlayerId(gameView)} />;
   }
   switch (step.name) {
@@ -125,7 +111,30 @@ export function DemoStepContent({
             onLeaveNoGarrison={onLeaveNoGarrison}
           />
         ));
-    case "ended":
-      return <Winners winnerNames={step.winnerIds} />;
   }
+}
+
+export function StepContent({
+  game,
+  onSkip,
+  onLeaveNoGarrison,
+}: {
+  readonly game: ShownGame;
+  readonly onSkip: () => void;
+  readonly onLeaveNoGarrison: () => void;
+}): ReactNode {
+  const { gameView } = game;
+  const { step } = gameView;
+  return step.name === "ended" ? (
+    <EndScreen gameView={gameView} winnerNames={step.winnerIds} />
+  ) : (
+    <div className="tile-slot">
+      <Choice
+        game={game}
+        step={step}
+        onSkip={onSkip}
+        onLeaveNoGarrison={onLeaveNoGarrison}
+      />
+    </div>
+  );
 }

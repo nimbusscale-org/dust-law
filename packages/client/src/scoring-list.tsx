@@ -2,10 +2,11 @@ import type { BountyClaim } from "@dust-law/engine/src/bounty.js";
 import type {
   Award,
   GarrisonBonus,
+  PlayerCount,
   ScoredFeature,
 } from "@dust-law/engine/src/score.js";
 import type { ReactNode } from "react";
-import { DemoPlayerName } from "./demo-player-name.js";
+import { PlayerName } from "./player-name.js";
 import { formatPoints } from "./format-points.js";
 import { segmentName } from "./segment-name.js";
 
@@ -14,12 +15,39 @@ function Awards({ awards }: { readonly awards: readonly Award[] }): ReactNode {
     return <div>Points go to no one</div>;
   }
   return (
-    <ul className="demo-awards">
+    <ul className="awards">
       {awards.map(({ playerId, points }) => (
         <li key={playerId}>
-          <DemoPlayerName name={playerId} /> gets {formatPoints(points)}
+          <PlayerName name={playerId} /> gets {formatPoints(points)}
         </li>
       ))}
+    </ul>
+  );
+}
+
+// Meets FR-51-1.
+function SideCounts({
+  playerCounts,
+  hostileSideCount,
+}: {
+  readonly playerCounts: readonly PlayerCount[];
+  // Undefined when the feature held no hostile.
+  readonly hostileSideCount: number | undefined;
+}): ReactNode {
+  return (
+    <ul className="side-counts">
+      {playerCounts.map(({ playerId, count }) => (
+        <li key={playerId} data-player-count={playerId}>
+          <PlayerName name={playerId} />: {count}{" "}
+          {count === 1 ? "enforcer" : "enforcers"}
+        </li>
+      ))}
+      {hostileSideCount !== undefined && (
+        <li data-hostile-count>
+          Hostile side: {hostileSideCount}{" "}
+          {hostileSideCount === 1 ? "hostile" : "hostiles"}
+        </li>
+      )}
     </ul>
   );
 }
@@ -30,10 +58,10 @@ function GarrisonBonuses({
   readonly garrisonBonuses: readonly GarrisonBonus[];
 }): ReactNode {
   return (
-    <ul className="demo-awards">
+    <ul className="awards">
       {garrisonBonuses.map(({ playerId, garrisonSegment, points }) => (
         <li key={segmentName(garrisonSegment)} data-garrison-bonus={playerId}>
-          <DemoPlayerName name={playerId} /> gets {formatPoints(points)} as a
+          <PlayerName name={playerId} /> gets {formatPoints(points)} as a
           garrison bonus
         </li>
       ))}
@@ -47,7 +75,9 @@ function ScoredFeatureItem({
     points,
     awards,
     garrisonBonuses,
+    hostileCount,
     cancelledHostileCount,
+    playerCounts,
   },
 }: {
   readonly scoredFeature: ScoredFeature;
@@ -55,8 +85,7 @@ function ScoredFeatureItem({
   return (
     <li data-scored-feature={type}>
       <div>
-        <span className="demo-feature-type">{type}</span>:{" "}
-        {formatPoints(points)}
+        <span className="feature-type">{type}</span>: {formatPoints(points)}
       </div>
       {cancelledHostileCount > 0 && (
         <div>
@@ -64,6 +93,12 @@ function ScoredFeatureItem({
           <span data-cancelled-hostiles>{cancelledHostileCount}</span>
         </div>
       )}
+      <SideCounts
+        playerCounts={playerCounts}
+        hostileSideCount={
+          hostileCount > 0 ? hostileCount - cancelledHostileCount : undefined
+        }
+      />
       <Awards awards={awards} />
       <GarrisonBonuses garrisonBonuses={garrisonBonuses} />
     </li>
@@ -84,7 +119,7 @@ function ClaimedBountyItem({
 }
 
 // Meets FR-102.
-export function DemoLastScoring({
+export function ScoringList({
   scoredFeatures,
   bountyClaims,
 }: {
@@ -92,7 +127,7 @@ export function DemoLastScoring({
   readonly bountyClaims: readonly BountyClaim[];
 }): ReactNode {
   return (
-    <ul className="demo-last-scoring">
+    <ul className="scoring-list">
       {scoredFeatures.map((scoredFeature) => (
         <ScoredFeatureItem
           key={scoredFeature.segments.map(segmentName).join()}

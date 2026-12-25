@@ -32,7 +32,7 @@ const STRATEGY: Strategy = {
 // wherever it is.
 const PLACES = [
   "[data-player]",
-  ".demo-choice",
+  ".step-choice",
   "[data-garrison-asked]",
   "[data-garrison-decision]",
   "[data-scored-feature]",
@@ -41,6 +41,8 @@ const PLACES = [
   "[data-stuck-hand]",
   "[data-last-discard]",
   "[data-winner]",
+  "[data-player-count]",
+  "[data-final-player]",
 ];
 
 function findNames(): { name: string; element: Element }[] {

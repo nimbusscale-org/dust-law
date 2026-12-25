@@ -57,9 +57,7 @@ export async function startServer({
   clientFolder,
   fixedSeed,
 }: ServerSettings): Promise<RunningServer> {
-  const httpServer = createServer(
-    express().use(express.static(clientFolder, { index: "demo.html" })),
-  );
+  const httpServer = createServer(express().use(express.static(clientFolder)));
   const cutNetworkSockets = trackNetworkSockets(httpServer);
   const gameServer: GameServer = new Server(httpServer, {
     // Meets AD-8.

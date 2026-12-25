@@ -102,10 +102,13 @@ describe("the last scoring", () => {
       const [feature] = game.lastTurn.scoredFeatures;
       const shown = findOne("[data-scored-feature]");
       const text = shown.textContent;
+      const awards = [...shown.querySelectorAll(".awards")].map(
+        (list) => list.textContent,
+      );
       // FR-102.
       expect(shown.getAttribute("data-scored-feature")).toBe(feature?.type);
-      // FR-102: it names only the players who got points.
-      expect(namesIn(text).toSorted()).toEqual(
+      // FR-102.
+      expect(namesIn(awards.join()).toSorted()).toEqual(
         feature?.awards.map(({ playerId }) => playerId).toSorted(),
       );
       // FR-102.

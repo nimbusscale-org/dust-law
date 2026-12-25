@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import "./demo-page.css";
+import "./game-page.css";
 
-export function DemoMessagePage({
+export function MessagePage({
   message,
 }: {
   readonly message: string;
 }): ReactNode {
   return (
-    <main className="demo-text-page">
+    <main className="text-page">
       <p>{message}</p>
     </main>
   );

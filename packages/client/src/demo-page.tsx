@@ -4,7 +4,7 @@ import {
   type RandomNumberGenerator,
 } from "@dust-law/engine/src/random-number-generator.js";
 import { useState, type ReactNode } from "react";
-import { DemoGameScreen } from "./demo-game-screen.js";
+import { GameScreen } from "./game-screen.js";
 import {
   chooseHandTile,
   decideOnDeploy,
@@ -37,13 +37,11 @@ function openGame(
 export function DemoPage({
   seed,
   openingGameState,
-  panelFooter,
 }: {
   // A whole number.
   readonly seed: number;
   // Takes the place of a new game. The seed still gives the draws.
   readonly openingGameState?: GameState;
-  readonly panelFooter?: ReactNode;
 }): ReactNode {
   // StrictMode runs a state initializer twice, so the generator is made in the same one as the first
   // draw. Each run then draws from a generator of its own.
@@ -79,10 +77,6 @@ export function DemoPage({
   };
 
   return (
-    <DemoGameScreen
-      game={showDemoGame(game)}
-      choiceHandlers={choiceHandlers}
-      panelFooter={panelFooter}
-    />
+    <GameScreen game={showDemoGame(game)} choiceHandlers={choiceHandlers} />
   );
 }

@@ -17,6 +17,8 @@ export interface ServerGame extends RecentEvents {
   readonly playerView: PlayerView;
   // Undefined while the game isn't waiting for this page's player to lay a tile.
   readonly pickedTile: PickedTile | undefined;
+  // True from when the server rejects a choice until a later one is applied (FR-129).
+  readonly isChoiceRejected: boolean;
 }
 
 function isWaitingForViewer(playerView: PlayerView): boolean {
@@ -67,7 +69,12 @@ export function receivePlayerView(
     ...recentEvents,
     playerView,
     pickedTile: pickTile(playerView, 0),
+    isChoiceRejected: false,
   };
+}
+
+export function rejectChoiceInGame(game: ServerGame): ServerGame {
+  return { ...game, isChoiceRejected: true };
 }
 
 export function pickTileInGame(

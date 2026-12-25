@@ -10,6 +10,7 @@ import type {
   Player,
 } from "./game-state.js";
 import { garrisonsTouchedBy } from "./garrison.js";
+import { lastTurnNumber } from "./turn-number.js";
 
 const POINTS_PER_GARRISON_BONUS = 2;
 
@@ -24,6 +25,11 @@ export interface GarrisonBonus {
   readonly points: number;
 }
 
+export interface PlayerCount {
+  readonly playerId: string;
+  readonly count: number;
+}
+
 export interface ScoredFeature {
   readonly type: EnforcerSegment["type"];
   readonly segments: readonly EnforcerSegment[];
@@ -36,6 +42,10 @@ export interface ScoredFeature {
   // Includes the ones garrisons cancelled.
   readonly hostileCount: number;
   readonly cancelledHostileCount: number;
+  // One for each player with an enforcer on the feature, in turn order (FR-64, FR-65).
+  readonly playerCounts: readonly PlayerCount[];
+  // The turn it was scored on, from 1. Final scoring has the last turn's.
+  readonly turnNumber: number;
 }
 
 export interface FeatureScoring {
@@ -114,7 +124,7 @@ function garrisonBonusesFor(
 }
 
 export function sumPointsOf(
-  { id }: Player,
+  { id }: Pick<Player, "id">,
   pointsGiven: readonly (Award | GarrisonBonus)[],
 ): number {
   return pointsGiven
@@ -122,24 +132,29 @@ export function sumPointsOf(
     .reduce((sum, { points }) => sum + points, 0);
 }
 
-function awardsFor(
-  { points, hostileCount }: Pick<ScorableFeature, "points" | "hostileCount">,
+// FR-64, FR-65.
+function countPlayerSides(
   players: readonly Player[],
   enforcersOnFeature: readonly DeployedEnforcer[],
-): readonly Award[] {
-  // FR-64, FR-65.
-  const playerSides = players
+): readonly PlayerCount[] {
+  return players
     .map((player) => ({
       playerId: player.id,
       count: countOwnedBy(enforcersOnFeature, player),
     }))
     .filter(({ count }) => count > 0);
+}
+
+function awardsFor(
+  { points, hostileCount }: Pick<ScorableFeature, "points" | "hostileCount">,
+  playerCounts: readonly PlayerCount[],
+): readonly Award[] {
   const highestCount = Math.max(
     hostileCount,
-    ...playerSides.map(({ count }) => count),
+    ...playerCounts.map(({ count }) => count),
   );
   // FR-66, FR-67, FR-68.
-  const topPlayerSides = playerSides.filter(
+  const topPlayerSides = playerCounts.filter(
     ({ count }) => count === highestCount,
   );
   const topSideCount =
@@ -209,13 +224,13 @@ export function scoreFeature(
     feature,
     enforcersOnFeature,
   );
+  const playerCounts = countPlayerSides(players, enforcersOnFeature);
   const awards = awardsFor(
     {
       points: feature.points,
       hostileCount: feature.hostileCount - cancelledHostileCount,
     },
-    players,
-    enforcersOnFeature,
+    playerCounts,
   );
   const scoredFeature: ScoredFeature = {
     type: segment.type,
@@ -225,6 +240,8 @@ export function scoreFeature(
     garrisonBonuses: garrisonBonusesFor(segment.type, feature),
     hostileCount: feature.hostileCount,
     cancelledHostileCount,
+    playerCounts,
+    turnNumber: lastTurnNumber(gameState),
   };
   return {
     gameState: applyScoring(gameState, enforcersOnFeature, scoredFeature),

@@ -1,31 +1,25 @@
 import type { ReactNode } from "react";
-import { DemoBoard } from "./demo-board.js";
-import "./demo-page.css";
-import { DemoPanel } from "./demo-panel.js";
+import { GameBoard } from "./game-board.js";
+import "./game-page.css";
+import { GamePanel } from "./game-panel.js";
 import { PlayersContext } from "./players-context.js";
 import type { ChoiceHandlers, ShownGame } from "./shown-game.js";
 
-export function DemoGameScreen({
+export function GameScreen({
   game,
   choiceHandlers,
   panelHeading,
-  panelFooter,
 }: {
   readonly game: ShownGame;
   readonly choiceHandlers: ChoiceHandlers;
   readonly panelHeading?: ReactNode;
-  readonly panelFooter?: ReactNode;
 }): ReactNode {
+  const hasEnded = game.gameView.step.name === "ended";
   return (
     <PlayersContext value={game.gameView.players}>
-      <div className="demo-page">
-        <DemoBoard game={game} {...choiceHandlers} />
-        <DemoPanel
-          game={game}
-          heading={panelHeading}
-          footer={panelFooter}
-          {...choiceHandlers}
-        />
+      <div className={hasEnded ? "game-screen has-ended" : "game-screen"}>
+        <GameBoard game={game} {...choiceHandlers} />
+        <GamePanel game={game} heading={panelHeading} {...choiceHandlers} />
       </div>
     </PlayersContext>
   );

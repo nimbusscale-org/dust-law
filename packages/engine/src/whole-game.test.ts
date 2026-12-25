@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { countCategoryPoints, POINTS_CATEGORIES } from "./category-points.js";
 import { findDeployableSegments } from "./deploy.js";
 import { applyAction, replayGame, startGame } from "./engine.js";
 import type { Action, GameRecord, GameSetup } from "./engine.js";
@@ -206,6 +207,17 @@ describe.each([
       expect(
         ended.deployedEnforcers.filter(({ isGarrison }) => isGarrison !== true),
       ).toEqual([]);
+    });
+
+    it("splits each points total into the categories", () => {
+      // FR-103.
+      expect(
+        ended.players.map(({ id }) =>
+          POINTS_CATEGORIES.map((category) =>
+            countCategoryPoints(id, category, ended),
+          ).reduce((sum, points) => sum + points, 0),
+        ),
+      ).toEqual(pointsTotalsOf(ended));
     });
 
     it("gives the same game state when it's replayed", () => {

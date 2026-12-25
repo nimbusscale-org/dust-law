@@ -230,10 +230,16 @@ it("removes a game once its lifetime passes, without telling anyone", async () =
     )
     // FR-116, FR-117.
     .toEqual(["gameNotAvailable"]);
-  // FR-116: the page that still has the game open wasn't told, and can't act.
-  expect(await layFirstTile(page)).toBe(false);
+  // FR-116: the page that still has the game open wasn't told.
   expect(page.eventNames).toEqual(["playerView"]);
   expect(page.socket.connected).toBe(true);
+
+  const { isApplied } = await page.socket.emitWithAck("act", {
+    type: "skipDeploy",
+  });
+  // FR-119-2.
+  expect(isApplied).toBe(false);
+  expect(page.eventNames).toEqual(["playerView", "gameNotAvailable"]);
 });
 
 it("tells a page whose link the server doesn't know that the game isn't available", async () => {

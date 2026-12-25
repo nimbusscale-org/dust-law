@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import { DemoPlayerName } from "./demo-player-name.js";
+import { PlayerName } from "./player-name.js";
 import type { GameView } from "./shown-game.js";
 
-export function DemoPlayerList({
+export function PlayerList({
   gameView: { players, currentPlayerId, step },
 }: {
   readonly gameView: GameView;
 }): ReactNode {
   return (
-    <ul className="demo-players">
+    <ul className="players">
       {players.map(({ id, enforcerSupply, handCount, pointsTotal }) => (
         <li
           key={id}
@@ -17,7 +17,7 @@ export function DemoPlayerList({
             id === currentPlayerId && step.name !== "ended" ? "true" : undefined
           }
         >
-          <DemoPlayerName name={id} />
+          <PlayerName name={id} />
           <span>
             Enforcers: <span data-enforcer-supply>{enforcerSupply}</span>
           </span>

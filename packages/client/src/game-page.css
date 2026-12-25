@@ -1,0 +1,483 @@
+body {
+  margin: 0;
+}
+
+.game-screen {
+  display: flex;
+  height: 100dvh;
+  font-family: system-ui, sans-serif;
+  color: #33261d;
+  background: #f1e6d4;
+}
+
+.game-board {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 284px;
+  padding: 12px;
+
+  /* Otherwise a long press on an iPad selects the panel's text. Safari needs the prefix. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Only this part scrolls, so the players' list above it always shows (FR-100). */
+.game-panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.game-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  /* axe can't work out the contrast of text that's scrolled out of the box with its background, so the
+     background is on the content that scrolls, which holds all the text. */
+  background: #f1e6d4;
+}
+
+/* Leaves room for the points table. */
+.has-ended .game-panel {
+  width: 500px;
+}
+
+.game-panel,
+.game-panel-scroll {
+  /* Lets a finger scroll. Otherwise quick taps or a pinch here zoom the page. */
+  touch-action: pan-y;
+}
+
+/* Keeps its size in every step, so the buttons below it don't move under a finger. */
+.tile-slot {
+  display: grid;
+  flex-shrink: 0;
+  width: 176px;
+  aspect-ratio: 1;
+}
+
+.tile-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.step-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+}
+
+.step-choice p {
+  margin: 0;
+}
+
+.tile-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-panel button,
+.setup-screen button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 2px solid #b1916c;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+.game-panel button:disabled,
+.setup-screen button:disabled {
+  opacity: 0.4;
+}
+
+/* The 3 columns hold a starting hand (FR-20), and each tile keeps its size when another leaves the hand. */
+.hand {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 72px));
+  gap: 6px;
+}
+
+/* Keeps the height of one row when the hand is empty, so the buttons below it don't move. */
+.hand::before {
+  width: 100%;
+  aspect-ratio: 1;
+  content: "";
+}
+
+.hand::before,
+.hand button:first-of-type {
+  grid-area: 1 / 1;
+}
+
+.game-panel .hand button {
+  padding: 0;
+  overflow: hidden;
+}
+
+.game-panel .hand button[aria-pressed="true"] {
+  border-color: #33261d;
+  box-shadow: 0 0 0 2px #33261d;
+}
+
+.last-discard {
+  display: grid;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  grid-template-columns: 56px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.player-name {
+  font-weight: 700;
+
+  /* A name can have no spaces to break at. */
+  overflow-wrap: anywhere;
+}
+
+.player-mark {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.3em;
+
+  /* Otherwise a light player color wouldn't show on a light background. */
+  border: 2px solid #33261d;
+  border-radius: 50%;
+}
+
+.players,
+.garrison-decisions,
+.scoring-list,
+.bounties,
+.side-counts,
+.awards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.players {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.players > li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  padding: 2px 8px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.players > li[aria-current] {
+  border-color: #33261d;
+}
+
+/* A long name then starts beside its mark, and not on the line below it. */
+.players .player-name,
+.points-table .player-name {
+  display: flex;
+  align-items: baseline;
+}
+
+.players .player-mark,
+.points-table .player-mark {
+  flex-shrink: 0;
+}
+
+.players .player-name {
+  width: 100%;
+  font-size: 15px;
+}
+
+.garrison-decisions,
+.scoring-list,
+.bounties {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.garrison-decisions > li,
+.scoring-list > li,
+.bounties > li {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.bounty-name {
+  font-weight: 700;
+}
+
+.feature-type {
+  text-transform: capitalize;
+}
+
+.rejected-choice,
+.scoring-log p,
+.scoring-log h2,
+.end-screen p {
+  margin: 0;
+}
+
+.rejected-choice {
+  font-weight: 700;
+}
+
+.scoring-log {
+  flex-shrink: 0;
+}
+
+.scoring-log button {
+  width: 100%;
+}
+
+.scoring-log p,
+.scoring-log section {
+  margin-top: 12px;
+}
+
+.scoring-log h2 {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.end-screen {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.points-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #ffffff;
+}
+
+.points-table th,
+.points-table td {
+  padding: 6px 4px;
+  border: 1px solid #b1916c;
+}
+
+.points-table td {
+  font-size: 16px;
+  text-align: center;
+}
+
+.points-table th[scope="row"] {
+  text-align: left;
+}
+
+.text-page {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+  color: #33261d;
+  background: #f1e6d4;
+}
+
+.player-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-links > li {
+  padding: 12px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.player-links a {
+  display: block;
+  padding: 12px 0;
+
+  /* A long address has no spaces to break at. */
+  overflow-wrap: anywhere;
+}
+
+.setup-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.setup-screen h1,
+.setup-start p {
+  margin: 0;
+}
+
+.setup-players,
+.setup-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-player {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.setup-name {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.setup-screen input {
+  box-sizing: border-box;
+  height: 44px;
+  padding: 6px;
+  border: 2px solid #b1916c;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+.setup-name input {
+  flex: 1;
+  min-width: 0;
+}
+
+.color-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.color-swatch {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: auto;
+  border-radius: 50%;
+}
+
+.color-choices button[aria-pressed="true"] {
+  border-color: #33261d;
+  box-shadow: 0 0 0 2px #33261d;
+}
+
+.setup-tiles {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.setup-tiles input {
+  width: 80px;
+}
+
+.setup-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel
+   side by side. */
+@media (max-width: 760px) {
+  .game-screen {
+    flex-direction: column;
+  }
+
+  .game-board {
+    min-height: 0;
+  }
+
+  /* The height is fixed because a panel that grew with the last discard, the garrison decisions, the last
+     scoring or the claims in the bounties' list would resize the board under a finger. The least height
+     leaves room for the players' list in a short window. */
+  .game-panel {
+    flex-shrink: 0;
+    width: auto;
+    height: 45dvh;
+    min-height: 350px;
+  }
+
+  .has-ended .game-panel {
+    width: auto;
+  }
+
+  .game-panel-content {
+    flex-flow: row wrap;
+    align-content: flex-start;
+  }
+
+  .tile-slot {
+    width: 120px;
+  }
+
+  .tile-controls {
+    flex: 1;
+  }
+
+  .last-discard,
+  .garrison-decisions,
+  .scoring-list,
+  .scoring-log,
+  .bounties,
+  .end-screen {
+    width: 100%;
+  }
+
+  .players {
+    flex-direction: row;
+  }
+
+  .players > li {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 4px;
+    font-size: 12px;
+  }
+
+  .players .player-name {
+    font-size: 13px;
+  }
+}

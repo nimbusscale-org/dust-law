@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { DemoTilePicture } from "./demo-tile-picture.js";
+import { TilePicture } from "./tile-picture.js";
 import type { ShownGame } from "./shown-game.js";
 
-export function DemoHand({
+export function Hand({
   game: { gameView, pickedTile, offersChoices },
   onChooseHandTile,
 }: {
@@ -17,7 +17,7 @@ export function DemoHand({
     handIndex,
   }));
   return (
-    <div className="demo-hand">
+    <div className="hand">
       {handTiles.map(({ tile, handIndex }) => (
         <button
           key={handIndex}
@@ -32,7 +32,7 @@ export function DemoHand({
             onChooseHandTile(handIndex);
           }}
         >
-          <DemoTilePicture tile={tile} />
+          <TilePicture tile={tile} />
         </button>
       ))}
     </div>

@@ -24,6 +24,7 @@ export interface PlayerLinkHandlers {
   ) => void;
   readonly onOpenedSomewhereElse: () => void;
   readonly onGameNotAvailable: () => void;
+  readonly onActionRejected: () => void;
 }
 
 export interface PlayerLinkConnection {
@@ -37,9 +38,11 @@ export type OpenPlayerLink = (
 ) => PlayerLinkConnection;
 
 // Rejects when the server doesn't answer in time.
-export async function startGameOnServer(
+export type StartGameOnServer = (
   message: StartGameMessage,
-): Promise<StartGameAnswer> {
+) => Promise<StartGameAnswer>;
+
+export const startGameOnServer: StartGameOnServer = async (message) => {
   const socket: Socket<ServerEvents, ClientEvents> = io({
     transports: TRANSPORTS,
     forceNew: true,
@@ -60,7 +63,7 @@ export async function startGameOnServer(
   } finally {
     socket.disconnect();
   }
-}
+};
 
 export const openPlayerLink: OpenPlayerLink = (linkCode, handlers) => {
   const socket: Socket<ServerEvents, ClientEvents> = io({
@@ -89,8 +92,11 @@ export const openPlayerLink: OpenPlayerLink = (linkCode, handlers) => {
         return;
       }
       isWaitingForAnswer = true;
-      socket.emit("act", message, () => {
+      socket.emit("act", message, ({ isApplied }) => {
         isWaitingForAnswer = false;
+        if (!isApplied) {
+          handlers.onActionRejected();
+        }
       });
     },
     close: () => {
