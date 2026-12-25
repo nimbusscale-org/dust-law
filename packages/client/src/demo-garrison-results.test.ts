@@ -1,11 +1,6 @@
 // @vitest-environment jsdom
-import {
-  emptyBoard,
-  layTile,
-  spaceKey,
-  type Space,
-} from "@dust-law/engine/src/board.js";
-import { BOUNTIES, checkBounties } from "@dust-law/engine/src/bounty.js";
+import { layTile, spaceKey, type Space } from "@dust-law/engine/src/board.js";
+import { checkBounties } from "@dust-law/engine/src/bounty.js";
 import {
   deployEnforcer,
   findDeployableSegments,
@@ -26,13 +21,13 @@ import {
   scoreLaidTile,
   type ScoredFeature,
 } from "@dust-law/engine/src/score.js";
-import { shapeCatalog } from "@dust-law/engine/src/shape-catalog.js";
 import { drawTile } from "@dust-law/engine/src/tile-generator.js";
 import type { Tile } from "@dust-law/engine/src/tile.js";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import { startState } from "./demo-start-state.test-helper.js";
 import { findButton, findOne } from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
@@ -59,21 +54,6 @@ interface Game {
   readonly seed: number;
   readonly turns: readonly Turn[];
   readonly lastTurn: Turn;
-}
-
-function startState(): GameState {
-  const shape = shapeCatalog.shapes.find(({ id }) => id === "open");
-  if (shape === undefined) {
-    throw new Error('The shape catalog has no shape "open".');
-  }
-  return {
-    board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
-    players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
-    deployedEnforcers: [],
-    scoredFeatures: [],
-    bountiesInPlay: BOUNTIES.map(({ name }) => name),
-    bountyClaims: [],
-  };
 }
 
 function nameAt(turnIndex: number): string {
@@ -135,12 +115,11 @@ function rankTurn({ after: { deployedEnforcers } }: Turn): number {
   return 2 * garrisons.length + onRoads.length;
 }
 
-// A game is searched for, not written out, so a change to the shape catalog doesn't leave a test
-// with draws that can't show what it checks. The game ends with the turn that's wanted.
-function findGame(isWanted: (turn: Turn) => boolean): Game {
-  for (let seed = 1; seed <= SEEDS_TO_TRY; seed += 1) {
+// Meets CS-113-1. The game ends with the turn that's wanted.
+function findGame(firstSeed: number, isWanted: (turn: Turn) => boolean): Game {
+  for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
     const generator = createRandomNumberGenerator(seed);
-    let state = startState();
+    let state = startState(NAMES);
     const turns: Turn[] = [];
     while (turns.length < MOST_TURNS) {
       const tile = drawTile(state.board, generator);
@@ -245,26 +224,30 @@ function isRoad({ type }: ScoredFeature): boolean {
 it.each([
   {
     shown: "garrison bonuses beside the road's own points",
+    firstSeed: 31,
     isWantedRoad: ({ garrisonBonuses, awards }: ScoredFeature) =>
       garrisonBonuses.length > 0 && awards.length > 0,
   },
   {
     shown: "garrison bonuses for a road whose own points go to no one",
+    firstSeed: 583,
     isWantedRoad: ({ garrisonBonuses, awards }: ScoredFeature) =>
       garrisonBonuses.length > 0 && awards.length === 0,
   },
   {
     shown: "how many hostiles the garrisons cancelled",
+    firstSeed: 2786,
     isWantedRoad: ({ cancelledHostileCount }: ScoredFeature) =>
       cancelledHostileCount > 0,
   },
   {
     shown: "neither for a road that ends at no garrison",
+    firstSeed: 29,
     isWantedRoad: ({ garrisonBonuses }: ScoredFeature) =>
       garrisonBonuses.length === 0,
   },
-])("the last scoring shows $shown", ({ isWantedRoad }) => {
-  const game = findGame(({ scoredFeatures }) => {
+])("the last scoring shows $shown", ({ firstSeed, isWantedRoad }) => {
+  const game = findGame(firstSeed, ({ scoredFeatures }) => {
     const [road, ...otherRoads] = scoredFeatures.filter(isRoad);
     return road !== undefined && otherRoads.length === 0 && isWantedRoad(road);
   });
@@ -302,7 +285,7 @@ it.each([
 });
 
 it("the garrison decisions show until the next tile is laid", () => {
-  const game = findGame(({ decisions }) => decisions.length > 0);
+  const game = findGame(2, ({ decisions }) => decisions.length > 0);
   const decisions = expectedDecisions(game.lastTurn.decisions);
   openBeforeLastTurn(game);
   playOnPage([game.lastTurn]);

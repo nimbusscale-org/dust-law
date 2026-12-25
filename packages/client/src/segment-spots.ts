@@ -87,15 +87,29 @@ export function coverWallsAndRoads(layout: TileLayout): Disc[] {
   ];
 }
 
-function isCovered(point: Point, discs: readonly Disc[]): boolean {
-  return discs.some(
-    (disc) => distanceBetween(point, disc.center) <= disc.radius,
-  );
-}
-
 function toGrid(value: number): number {
   const rounded = Math.round(value / GRID_STEP) * GRID_STEP;
   return Math.min(Math.max(rounded, GRID_STEP), TILE_SIZE - GRID_STEP);
+}
+
+function gridKey([x, y]: Point): number {
+  return x * (TILE_SIZE + 1) + y;
+}
+
+function gridValuesWithin(middle: number, radius: number): number[] {
+  const first = Math.ceil((middle - radius) / GRID_STEP);
+  const last = Math.floor((middle + radius) / GRID_STEP);
+  return Array.from(
+    new Array<number>(Math.max(last - first + 1, 0)).keys(),
+    (step) => (first + step) * GRID_STEP,
+  );
+}
+
+function gridPointsOn({ center, radius }: Disc): Point[] {
+  const yValues = gridValuesWithin(center[1], radius);
+  return gridValuesWithin(center[0], radius)
+    .flatMap((x) => yValues.map((y): Point => [x, y]))
+    .filter((point) => distanceBetween(point, center) <= radius);
 }
 
 // Spreads out from the starts to every grid point it can reach without crossing a wall, a road or
@@ -105,15 +119,19 @@ function findSegmentPoints(
   wallsAndRoads: readonly Disc[],
 ): Point[] {
   const waiting = starts.map(([x, y]): Point => [toGrid(x), toGrid(y)]);
-  const seen = new Set<string>();
+  // This goes through the walls and roads once, because checking each grid point against all of them
+  // is slow.
+  const seenOrCovered = new Set(
+    wallsAndRoads.flatMap(gridPointsOn).map(gridKey),
+  );
   const points: Point[] = [];
   for (let point = waiting.pop(); point; point = waiting.pop()) {
-    const key = point.join(" ");
-    if (seen.has(key)) {
+    const key = gridKey(point);
+    if (seenOrCovered.has(key)) {
       continue;
     }
-    seen.add(key);
-    if (roomToTileEdges(point) > 0 && !isCovered(point, wallsAndRoads)) {
+    seenOrCovered.add(key);
+    if (roomToTileEdges(point) > 0) {
       points.push(point);
       const [x, y] = point;
       waiting.push(
@@ -139,9 +157,8 @@ function clockwiseSide(start: Point, [x, y]: Point): number {
 // In a long segment, many spots have the same room. The one nearest the tile's center is then in
 // the middle of the segment. Ties left after that go by where each spot is from `start`,
 // a point of the segment itself, so what stands there turns with its tile (FR-27).
-function compareSpots(one: Spot, other: Spot, start: Point): number {
+function compareTiedSpots(one: Spot, other: Spot, start: Point): number {
   const differences = [
-    other.room - one.room,
     distanceBetween(one.center, TILE_CENTER) -
       distanceBetween(other.center, TILE_CENTER),
     distanceBetween(one.center, start) - distanceBetween(other.center, start),
@@ -159,10 +176,16 @@ export function pickRoomiestPoint(
   start: Point,
   { reach, roomAt }: Figure,
 ): Spot | undefined {
-  return points
+  const spots = points
     .filter((point) => roomToTileEdges(point) >= SMALLEST_SCALE * reach)
-    .map((center) => ({ center, room: roomAt(center) }))
-    .toSorted((one, other) => compareSpots(one, other, start))[0];
+    .map((center) => ({ center, room: roomAt(center) }));
+  const mostRoom = spots.reduce(
+    (most, { room }) => Math.max(most, room),
+    -Infinity,
+  );
+  return spots
+    .filter(({ room }) => mostRoom - room <= ROUNDING_ERROR)
+    .toSorted((one, other) => compareTiedSpots(one, other, start))[0];
 }
 
 function pointsOnBorder({ type, index }: GroundSegment, tile: Tile): Point[] {

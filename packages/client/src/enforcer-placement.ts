@@ -37,8 +37,8 @@ function coverHostile(tile: Tile, layout: TileLayout): Disc[] {
 function enforcerAmong(obstacles: readonly Disc[]): Figure {
   const roomAt = (point: Point): number =>
     obstacles.reduce(
-      (room, { center, radius }) =>
-        Math.min(room, distanceBetween(point, center) - radius),
+      (room, disc) =>
+        Math.min(room, distanceBetween(point, disc.center) - disc.radius),
       roomToTileEdges(point),
     );
   return { reach: ENFORCER_REACH, roomAt };
@@ -80,11 +80,23 @@ function findEnforcerSpot(
   );
 }
 
-export function placeEnforcer(segment: EnforcerSegment, tile: Tile): Placement {
+function findPlacement(segment: EnforcerSegment, tile: Tile): Placement {
   const spot = findEnforcerSpot(segment, tile);
   if (spot === undefined) {
     const { type, index } = segment;
     throw new Error(`The tile has no ${type} segment ${String(index)}.`);
   }
   return fitToSpot(spot, ENFORCER_REACH);
+}
+
+// Working out a placement is slow, so each one is kept for as long as its tile is.
+const keptPlacements = new WeakMap<Tile, Map<string, Placement>>();
+
+export function placeEnforcer(segment: EnforcerSegment, tile: Tile): Placement {
+  const placements = keptPlacements.get(tile) ?? new Map<string, Placement>();
+  keptPlacements.set(tile, placements);
+  const key = `${segment.type} ${String(segment.index)}`;
+  const placement = placements.get(key) ?? findPlacement(segment, tile);
+  placements.set(key, placement);
+  return placement;
 }

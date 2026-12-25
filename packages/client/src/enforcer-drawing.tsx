@@ -77,7 +77,6 @@ function GarrisonMark(): ReactNode {
   );
 }
 
-// Memoized because working out where an enforcer stands is slow.
 const Enforcer = memo(function Enforcer({
   segment,
   tile,
@@ -98,7 +97,6 @@ const Enforcer = memo(function Enforcer({
   );
 });
 
-// Memoized because working out where its enforcer would stand is slow.
 const DeployableSegment = memo(function DeployableSegment({
   segment,
   tile,
@@ -133,7 +131,6 @@ const DeployableSegment = memo(function DeployableSegment({
   );
 });
 
-// Memoized because working out where its judge stands is slow.
 const GarrisonChoice = memo(function GarrisonChoice({
   segment,
   tile,
