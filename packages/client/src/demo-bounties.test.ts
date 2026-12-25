@@ -119,9 +119,7 @@ function rankTurn({ after: { deployedEnforcers } }: Turn): number {
   return deployedEnforcers.length + 2 * garrisons.length;
 }
 
-// A game is searched for, not written out, so a change to the shape catalog doesn't leave a test
-// with draws that can't show what it checks. The game ends with the turn that's wanted.
-// `firstSeed` is a seed known to give a short game (CS-113-1).
+// Meets CS-113-1. The game ends with the turn that's wanted.
 function findGame(firstSeed: number, isWanted: (turn: Turn) => boolean): Game {
   for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
     const generator = createRandomNumberGenerator(seed);
