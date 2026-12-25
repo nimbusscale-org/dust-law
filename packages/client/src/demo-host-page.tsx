@@ -17,7 +17,7 @@ async function askForPlayerLinks(): Promise<readonly PlayerLink[] | undefined> {
     });
     return startGameAnswer.isStarted ? startGameAnswer.playerLinks : undefined;
   } catch {
-    // The server didn't answer, such as when a web server without the game serves the demo.
+    // The server didn't answer in time.
     return undefined;
   }
 }

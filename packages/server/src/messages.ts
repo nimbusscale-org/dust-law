@@ -86,7 +86,7 @@ export type ActionMessage = z.infer<typeof actionMessageSchema>;
 
 export const playerLinkAuthSchema = z.strictObject({
   linkCode: z.string(),
-  // Random, and made once by each page when it loads.
+  // Tells whether two connections come from the same page (FR-113).
   pageId: z.string().min(1).max(100),
 });
 

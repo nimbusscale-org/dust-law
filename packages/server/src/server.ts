@@ -13,7 +13,7 @@ export interface ServerSettings {
   readonly gameLifetimeMilliseconds: number;
   // The folder of the built client.
   readonly clientFolder: string;
-  // For tests only.
+  // Every game then has this seed, so anyone who knows it can predict every draw.
   readonly fixedSeed?: number;
 }
 

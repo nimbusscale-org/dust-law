@@ -35,7 +35,7 @@ function pickTile(
     : undefined;
 }
 
-// Every action changes at least one of these, so two views with the same ones show the same step.
+// True when no tile was laid or discarded, and no choice was made, between the two views.
 function isSameStep(one: PlayerView, other: PlayerView): boolean {
   const [oneProgress, otherProgress] = [one, other].map(
     ({ laidTiles, discards, step }) =>

@@ -73,7 +73,7 @@ function viewGameState(gameState: GameState): GameView {
   };
 }
 
-// The page offers every player's choices, and shows the current player's hand.
+// One person makes every player's choices, so the choices are always offered.
 export function showDemoGame({ gameState, ...others }: DemoGame): ShownGame {
   return {
     ...others,

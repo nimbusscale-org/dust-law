@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ServerSettings } from "./server.js";
 
 const HOUR_MILLISECONDS = 3_600_000;
-// The path from the repo's root, which the server is started from.
+// Relative to the folder the server is started in, which has to be the repo's root.
 const CLIENT_FOLDER = "packages/client/dist/demo";
 
 // Number() reads an empty text as 0, so min(1) refuses one.

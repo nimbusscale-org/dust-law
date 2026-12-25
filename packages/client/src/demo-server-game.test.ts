@@ -43,7 +43,7 @@ function viewFor(playerId: string, gameState: GameState): PlayerView {
   };
 }
 
-// Gives a function that sends the page a player view, as the server would.
+// Gives a function that sends the page a player view.
 function openLinkPage(): (playerView: PlayerView) => void {
   const opened: PlayerLinkHandlers[] = [];
   render(

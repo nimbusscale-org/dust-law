@@ -13,7 +13,7 @@ const TRANSPORTS = ["websocket"];
 const START_TIMEOUT_MILLISECONDS = 5000;
 
 // Made once, so the page keeps it when it connects again (FR-113). Browsers offer
-// crypto.randomUUID only over HTTPS, and the game can be served over HTTP.
+// crypto.randomUUID only over HTTPS, and this works over HTTP too.
 const PAGE_ID = crypto.getRandomValues(new Uint32Array(4)).join("-");
 
 export interface PlayerLinkHandlers {
@@ -66,7 +66,7 @@ export const openPlayerLink: OpenPlayerLink = (linkCode, handlers) => {
   });
   let isWaitingForAnswer = false;
   socket.on("playerView", (playerView) => {
-    // The answer never comes when the connection drops first, but a player view does once it's back.
+    // The answer never comes when the connection drops first, so a player view ends the wait too.
     isWaitingForAnswer = false;
     handlers.onPlayerView(playerView);
   });
@@ -74,8 +74,8 @@ export const openPlayerLink: OpenPlayerLink = (linkCode, handlers) => {
   socket.on("gameNotAvailable", handlers.onGameNotAvailable);
   return {
     act: (message) => {
-      // Socket.IO would keep a message until it connects again, and a second tap could answer the
-      // game's next question. So both are dropped.
+      // Socket.IO would keep a message until it connects again, and send it late. A double tap would
+      // send two choices. So both are dropped.
       if (!socket.connected || isWaitingForAnswer) {
         return;
       }
