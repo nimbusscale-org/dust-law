@@ -1,11 +1,6 @@
 // @vitest-environment jsdom
-import {
-  emptyBoard,
-  layTile,
-  spaceKey,
-  type Space,
-} from "@dust-law/engine/src/board.js";
-import { BOUNTIES, checkBounties } from "@dust-law/engine/src/bounty.js";
+import { layTile, spaceKey, type Space } from "@dust-law/engine/src/board.js";
+import { checkBounties } from "@dust-law/engine/src/bounty.js";
 import {
   deployEnforcer,
   findDeployableSegments,
@@ -26,13 +21,13 @@ import {
   scoreLaidTile,
   type LaidTileScoring,
 } from "@dust-law/engine/src/score.js";
-import { shapeCatalog } from "@dust-law/engine/src/shape-catalog.js";
 import { drawTile } from "@dust-law/engine/src/tile-generator.js";
 import type { Tile } from "@dust-law/engine/src/tile.js";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import { startState } from "./demo-start-state.test-helper.js";
 import {
   findButton,
   findButtons,
@@ -68,21 +63,6 @@ interface Game {
   readonly seed: number;
   readonly turns: readonly Turn[];
   readonly lastTurn: Turn;
-}
-
-function startState(): GameState {
-  const shape = shapeCatalog.shapes.find(({ id }) => id === "open");
-  if (shape === undefined) {
-    throw new Error('The shape catalog has no shape "open".');
-  }
-  return {
-    board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
-    players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
-    deployedEnforcers: [],
-    scoredFeatures: [],
-    bountiesInPlay: BOUNTIES.map(({ name }) => name),
-    bountyClaims: [],
-  };
 }
 
 function nameAt(turnIndex: number): string {
@@ -147,14 +127,16 @@ function countJudges({ gameState }: Turn): number {
 }
 
 // A game is searched for, not written out, so a change to the shape catalog doesn't leave a test
-// with draws that can't show what it checks. The game ends with the turn that's wanted.
+// with draws that can't show what it checks. The game ends with the turn that's wanted. Each test
+// gives a first seed that's known to give a short game (CS-113-1).
 function findGame(
+  firstSeed: number,
   chooseGarrison: ChooseGarrison,
   isWanted: (turn: Turn) => boolean,
 ): Game {
-  for (let seed = 1; seed <= SEEDS_TO_TRY; seed += 1) {
+  for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
     const generator = createRandomNumberGenerator(seed);
-    let state = startState();
+    let state = startState(NAMES);
     const turns: Turn[] = [];
     while (turns.length < MOST_TURNS) {
       const tile = drawTile(state.board, generator);
@@ -270,24 +252,31 @@ afterEach(cleanup);
 it.each([
   {
     played: "one of their judges to leave",
+    firstSeed: 224,
     chooseGarrison: ({ judgeSegments }: GarrisonChoice) => judgeSegments.at(-1),
     isWanted: ({ decisions }: Turn) =>
       decisions.some(({ choice }) => choice.judgeSegments.length > 1),
   },
   {
     played: "no garrison",
+    firstSeed: 2,
     chooseGarrison: () => undefined,
     isWanted: ({ decisions }: Turn) => decisions.length > 0,
   },
   {
     played: "in turn, when several players are asked",
+    firstSeed: 507,
     chooseGarrison: ({ judgeSegments }: GarrisonChoice, choiceIndex: number) =>
       choiceIndex % 2 === 0 ? judgeSegments[0] : undefined,
     isWanted: (turn: Turn) =>
       new Set(turn.decisions.map(({ choice }) => choice.playerId)).size > 1,
   },
 ])("the garrison step lets players choose $played", (wanted) => {
-  const game = findGame(wanted.chooseGarrison, wanted.isWanted);
+  const game = findGame(
+    wanted.firstSeed,
+    wanted.chooseGarrison,
+    wanted.isWanted,
+  );
   const { lastTurn } = game;
   openBeforeLastTurn(game);
   layAndDeployOnPage(lastTurn);

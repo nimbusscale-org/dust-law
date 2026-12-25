@@ -1,10 +1,5 @@
 // @vitest-environment jsdom
-import {
-  emptyBoard,
-  layTile,
-  spaceKey,
-  type Space,
-} from "@dust-law/engine/src/board.js";
+import { layTile, spaceKey, type Space } from "@dust-law/engine/src/board.js";
 import {
   BOUNTIES,
   checkBounties,
@@ -29,13 +24,13 @@ import {
   scoreLaidTile,
   type ScoredFeature,
 } from "@dust-law/engine/src/score.js";
-import { shapeCatalog } from "@dust-law/engine/src/shape-catalog.js";
 import { drawTile } from "@dust-law/engine/src/tile-generator.js";
 import type { Tile } from "@dust-law/engine/src/tile.js";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import { startState } from "./demo-start-state.test-helper.js";
 import { findButton, findOne, valuesOf } from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
@@ -60,21 +55,6 @@ interface Game {
   readonly seed: number;
   readonly turns: readonly Turn[];
   readonly lastTurn: Turn;
-}
-
-function startState(): GameState {
-  const shape = shapeCatalog.shapes.find(({ id }) => id === "open");
-  if (shape === undefined) {
-    throw new Error('The shape catalog has no shape "open".');
-  }
-  return {
-    board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
-    players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
-    deployedEnforcers: [],
-    scoredFeatures: [],
-    bountiesInPlay: BOUNTIES.map(({ name }) => name),
-    bountyClaims: [],
-  };
 }
 
 function finishTurn(
@@ -140,11 +120,12 @@ function rankTurn({ after: { deployedEnforcers } }: Turn): number {
 }
 
 // A game is searched for, not written out, so a change to the shape catalog doesn't leave a test
-// with draws that can't show what it checks. The game ends with the turn that's wanted.
-function findGame(isWanted: (turn: Turn) => boolean): Game {
-  for (let seed = 1; seed <= SEEDS_TO_TRY; seed += 1) {
+// with draws that can't show what it checks. The game ends with the turn that's wanted. Each test
+// gives a first seed that's known to give a short game (CS-113-1).
+function findGame(firstSeed: number, isWanted: (turn: Turn) => boolean): Game {
+  for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
     const generator = createRandomNumberGenerator(seed);
-    let state = startState();
+    let state = startState(NAMES);
     const turns: Turn[] = [];
     while (turns.length < MOST_TURNS) {
       const tile = drawTile(state.board, generator);
@@ -257,9 +238,14 @@ it("the bounties' list shows all eight bounties, with no claims yet", () => {
 });
 
 describe("a claimed bounty", () => {
-  it.each<{ title: string; isWanted: (turn: Turn) => boolean }>([
+  it.each<{
+    title: string;
+    firstSeed: number;
+    isWanted: (turn: Turn) => boolean;
+  }>([
     {
       title: "claimed by a player who isn't the current one",
+      firstSeed: 32,
       isWanted: ({ claims, playerName }) =>
         claims.length === 1 &&
         claims[0]?.awards.length === 1 &&
@@ -267,20 +253,23 @@ describe("a claimed bounty", () => {
     },
     {
       title: "split between two players",
+      firstSeed: 284,
       isWanted: ({ claims }) =>
         claims.some(({ awards }) => awards.length === 2),
     },
     {
       title: "claimed in the same turn as another one",
+      firstSeed: 2110,
       isWanted: ({ claims }) => claims.length === 2,
     },
     {
       title: "claimed by the current player when the tile finished no feature",
+      firstSeed: 1,
       isWanted: ({ claims, scoredFeatures }) =>
         claims.length === 1 && scoredFeatures.length === 0,
     },
-  ])("shows who got its points when it's $title", ({ isWanted }) => {
-    const game = findGame(isWanted);
+  ])("shows who got its points when it's $title", ({ firstSeed, isWanted }) => {
+    const game = findGame(firstSeed, isWanted);
     const { after, claims } = game.lastTurn;
     openAndPlay(game);
 
@@ -312,7 +301,7 @@ describe("a claimed bounty", () => {
   });
 
   it("stays in the last scoring until the next tile is laid", () => {
-    const game = findGame(({ claims }) => claims.length > 0);
+    const game = findGame(32, ({ claims }) => claims.length > 0);
     const claimed = claimedNames(game.lastTurn);
     openAndPlay(game);
     fireEvent.click(findButton("Draw another tile"));

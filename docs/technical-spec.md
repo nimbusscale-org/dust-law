@@ -112,6 +112,13 @@ it, and the check stays the same.
 to the server, or a server setting, is parsed with a schema where it enters, and never asserted to
 a type.
 
+**CS-113-1.** A test that plays a game to reach what it checks starts from a seed known to give a
+short one, and searches for another game only when that one no longer fits.
+
+*Why:* each turn played on the page takes time, and so does searching many seeds for the shortest
+game. The search is still there because a change to the shape catalog can change the game a seed
+gives.
+
 ## T-SEC-4. Engine
 
 **TR-1.** The engine shall run and be tested on its own, without the server or the client.

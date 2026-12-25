@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 import {
-  emptyBoard,
   layTile,
   spaceKey,
   tileAt,
   type Space,
 } from "@dust-law/engine/src/board.js";
-import { BOUNTIES, checkBounties } from "@dust-law/engine/src/bounty.js";
+import { checkBounties } from "@dust-law/engine/src/bounty.js";
 import {
   deployEnforcer,
   findDeployableSegments,
@@ -21,12 +20,12 @@ import { findPlacements } from "@dust-law/engine/src/placement.js";
 import { createRandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
 import type { Rotation } from "@dust-law/engine/src/rotation.js";
 import { scoreLaidTile } from "@dust-law/engine/src/score.js";
-import { shapeCatalog } from "@dust-law/engine/src/shape-catalog.js";
 import { drawTile } from "@dust-law/engine/src/tile-generator.js";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
+import { startState } from "./demo-start-state.test-helper.js";
 import {
   findButton,
   findButtons,
@@ -71,21 +70,6 @@ interface Game {
 const deployOnFirst: ChooseSegment = ([first]) => first;
 const alwaysSkip: ChooseSegment = () => undefined;
 
-function startState(): GameState {
-  const shape = shapeCatalog.shapes.find(({ id }) => id === "open");
-  if (shape === undefined) {
-    throw new Error('The shape catalog has no shape "open".');
-  }
-  return {
-    board: layTile(emptyBoard, { x: 0, y: 0 }, shape.tile, 0),
-    players: NAMES.map((id) => ({ id, enforcerSupply: 7, pointsTotal: 0 })),
-    deployedEnforcers: [],
-    scoredFeatures: [],
-    bountiesInPlay: BOUNTIES.map(({ name }) => name),
-    bountyClaims: [],
-  };
-}
-
 // Plays the demo's turns with the engine alone. Each tile is laid where it finishes nothing,
 // when it can be, so enforcers stay on the board.
 function* playTurns(
@@ -93,7 +77,7 @@ function* playTurns(
   chooseSegment: ChooseSegment,
 ): Generator<Turn, void> {
   const generator = createRandomNumberGenerator(seed);
-  let state = startState();
+  let state = startState(NAMES);
   let tile = drawTile(state.board, generator);
   for (let turnIndex = 0; turnIndex < MOST_TURNS; turnIndex += 1) {
     const layings = findPlacements(state.board, tile).map((placement) => {
@@ -144,12 +128,14 @@ function* playTurns(
 }
 
 // A game is searched for, not written out, so a change to the shape catalog doesn't leave a test
-// with draws that can't show what it checks. The game ends with the turn that's wanted.
+// with draws that can't show what it checks. The game ends with the turn that's wanted. Each test
+// gives a first seed that's known to give a short game (CS-113-1).
 function findGame(
+  firstSeed: number,
   chooseSegment: ChooseSegment,
   isWanted: (turn: Turn) => boolean,
 ): Game {
-  for (let seed = 1; seed <= SEEDS_TO_TRY; seed += 1) {
+  for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
     const turns: Turn[] = [];
     for (const turn of playTurns(seed, chooseSegment)) {
       turns.push(turn);
@@ -251,7 +237,7 @@ function openBeforeLastTurn({ seed, turns }: Game): void {
 afterEach(cleanup);
 
 it("the deploy step marks the segments the player may deploy on, with a choice to skip", () => {
-  const game = findGame(deployOnFirst, ({ deployable, laid, space }) => {
+  const game = findGame(6, deployOnFirst, ({ deployable, laid, space }) => {
     const tile = tileAt(laid.board, space);
     return (
       tile !== undefined &&
@@ -272,7 +258,11 @@ it("the deploy step marks the segments the player may deploy on, with a choice t
 });
 
 it("the deploy step offers nothing else until the player skips, and then deploys nothing", () => {
-  const game = findGame(alwaysSkip, ({ deployable }) => deployable.length > 0);
+  const game = findGame(
+    1,
+    alwaysSkip,
+    ({ deployable }) => deployable.length > 0,
+  );
   openBeforeLastTurn(game);
   layTileOnPage(game.lastTurn);
 
@@ -301,6 +291,7 @@ it("the deploy step offers nothing else until the player skips, and then deploys
 
 it("the deploy step puts an enforcer in the player's color on each segment chosen", () => {
   const { seed, turns } = findGame(
+    1,
     deployOnFirst,
     ({ after }) => after.deployedEnforcers.length === NAMES.length,
   );
@@ -329,26 +320,38 @@ it("the deploy step puts an enforcer in the player's color on each segment chose
 it.each([
   {
     reason: "every feature on the tile has an enforcer",
+    firstSeed: 34,
     isSupplyEmpty: false,
   },
-  { reason: "the player's enforcer supply is empty", isSupplyEmpty: true },
-])("the deploy step is skipped when $reason", ({ isSupplyEmpty }) => {
-  const game = findGame(deployOnFirst, ({ playerName, laid, deployable }) => {
-    const player = laid.players.find(({ id }) => id === playerName);
-    return (
-      deployable.length === 0 &&
-      (player?.enforcerSupply === 0) === isSupplyEmpty
+  {
+    reason: "the player's enforcer supply is empty",
+    firstSeed: 2,
+    isSupplyEmpty: true,
+  },
+])(
+  "the deploy step is skipped when $reason",
+  ({ firstSeed, isSupplyEmpty }) => {
+    const game = findGame(
+      firstSeed,
+      deployOnFirst,
+      ({ playerName, laid, deployable }) => {
+        const player = laid.players.find(({ id }) => id === playerName);
+        return (
+          deployable.length === 0 &&
+          (player?.enforcerSupply === 0) === isSupplyEmpty
+        );
+      },
     );
-  });
-  openBeforeLastTurn(game);
-  layTileOnPage(game.lastTurn);
+    openBeforeLastTurn(game);
+    layTileOnPage(game.lastTurn);
 
-  // FR-54, FR-121.
-  expect(shownCurrentPlayers()).toEqual([game.lastTurn.nextPlayerName]);
-  // FR-54.
-  expect(findButtons("Skip")).toHaveLength(0);
-  // FR-97: the next tile is picked.
-  expect(valuesOf("data-highlighted-space")).toEqual(
-    game.lastTurn.nextHighlightedKeys,
-  );
-});
+    // FR-54, FR-121.
+    expect(shownCurrentPlayers()).toEqual([game.lastTurn.nextPlayerName]);
+    // FR-54.
+    expect(findButtons("Skip")).toHaveLength(0);
+    // FR-97: the next tile is picked.
+    expect(valuesOf("data-highlighted-space")).toEqual(
+      game.lastTurn.nextHighlightedKeys,
+    );
+  },
+);
