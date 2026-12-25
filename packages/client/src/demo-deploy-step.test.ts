@@ -34,7 +34,7 @@ const PLAYERS = [
   { name: "Green", color: "#2ca02c" },
 ];
 
-// Enforcers stay on the board when a tile finishes nothing.
+// Ranking turns by the enforcers on the board soon gives claimed features and empty enforcer supplies.
 const DEPLOY_ON_FIRST: Strategy = {
   segmentsToTry: ([first]) => [first],
   chooseGarrison: () => undefined,
@@ -114,7 +114,7 @@ it("the deploy step offers nothing else until the player skips, and then deploys
   expect(valuesOf("data-highlighted-space")).toEqual([]);
   // FR-97: no tile is picked.
   expect(valuesOf("data-picked-tile")).toEqual([]);
-  // FR-97: there's no picked tile to rotate.
+  // FR-45: the lay step is over, so there's no tile to rotate.
   expect(findButton("Rotate").disabled).toBe(true);
 
   laterActions.forEach(({ action }) => {
@@ -126,7 +126,7 @@ it("the deploy step offers nothing else until the player skips, and then deploys
   expect(shownPlayers()).toEqual(expectedPlayers(after));
   // FR-121.
   expect(shownCurrentPlayers()).toEqual([after.currentPlayerId]);
-  // FR-97: the next player's first tile is picked.
+  // FR-97.
   expect(valuesOf("data-highlighted-space")).toEqual(expectedHighlights(after));
 });
 
@@ -146,7 +146,7 @@ it("the deploy step puts an enforcer in the player's color on each segment chose
     expect(shownPlayers()).toEqual(expectedPlayers(turn.after));
     // FR-121.
     expect(shownCurrentPlayers()).toEqual([turn.after.currentPlayerId]);
-    // FR-97: the next player's first tile is picked.
+    // FR-97.
     expect(valuesOf("data-highlighted-space")).toEqual(
       expectedHighlights(turn.after),
     );
@@ -186,7 +186,7 @@ it.each([
     // FR-54, FR-110-1.
     expect(shownCurrentPlayers()).toEqual([after.currentPlayerId]);
     expect(findButtons("Skip")).toHaveLength(0);
-    // FR-97: the next player's first tile is picked.
+    // FR-97.
     expect(valuesOf("data-highlighted-space")).toEqual(
       expectedHighlights(after),
     );

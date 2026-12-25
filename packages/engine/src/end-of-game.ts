@@ -1,8 +1,8 @@
 import type { GameState } from "./game-state.js";
 import { returnEnforcers, scoreFeature } from "./score.js";
 
-// Meets FR-88. An enforcer on a finished feature went back when the feature was scored (FR-69), so
-// each one that's left here is on an unfinished feature, in a wasteland or a garrison (FR-75).
+// Meets FR-88. It doesn't check that a feature is unfinished, because FR-59 and FR-69 leave no
+// enforcer but a garrison on a finished one.
 function returnFromUnfinishedFeatures(gameState: GameState): GameState {
   return returnEnforcers(
     gameState,
@@ -13,8 +13,7 @@ function returnFromUnfinishedFeatures(gameState: GameState): GameState {
   );
 }
 
-// Meets FR-89. Scoring a wasteland returns every ranger in it, so the next ranger found is always in
-// a wasteland that isn't scored yet.
+// Meets FR-89. FR-69 returns every ranger in a scored wasteland, so none is scored twice.
 function scoreWastelands(gameState: GameState): GameState {
   const ranger = gameState.deployedEnforcers.find(
     ({ segment }) => segment.type === "wasteland",
