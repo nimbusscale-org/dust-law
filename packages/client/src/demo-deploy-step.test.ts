@@ -297,7 +297,7 @@ it("the deploy step puts an enforcer in the player's color on each segment chose
 
   for (const turn of turns) {
     playOnPage([turn]);
-    // FR-127.
+    // FR-111-4.
     expect(shownEnforcers()).toEqual(expectedEnforcers(turn.after));
     // FR-100.
     expect(shownPlayers()).toEqual(expectedPlayers(turn.after));
