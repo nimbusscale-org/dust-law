@@ -97,6 +97,18 @@ body {
   gap: 6px;
 }
 
+/* Keeps the height of one row when the hand is empty, so the buttons below it don't move. */
+.demo-hand::before {
+  width: 100%;
+  aspect-ratio: 1;
+  content: "";
+}
+
+.demo-hand::before,
+.demo-hand button:first-of-type {
+  grid-area: 1 / 1;
+}
+
 .demo-panel .demo-hand button {
   padding: 0;
   overflow: hidden;

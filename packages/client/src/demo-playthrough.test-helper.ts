@@ -203,7 +203,8 @@ function playTurn(
 }
 
 // Meets CS-113-1. The game stops after the turn that's wanted, which is never the game's last. The
-// turns it's given to check have drawn no tile. A game with a stuck hand is given up.
+// turn that isWanted checks has drawn no tile, but the previous turns have. A game with a stuck hand
+// is given up.
 export function findGame(
   firstSeed: number,
   strategy: Strategy,

@@ -24,7 +24,8 @@ export function currentHand({
   return players.find(({ id }) => id === currentPlayerId)?.hand ?? [];
 }
 
-// Returns undefined outside the lay step, since only that step has a tile to pick.
+// Returns undefined outside the lay step, since only that step has a tile to pick, and when the hand
+// has no tile at that place.
 export function pickFromHand(
   gameState: GameState,
   handIndex: number,

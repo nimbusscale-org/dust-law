@@ -183,7 +183,7 @@ describe.each([
       expect(handParts()).toEqual(
         currentHandOf(current).map((tile) => expectedParts(tile)),
       );
-      // FR-37: the picked tile is the hand's first one, in its reference orientation.
+      // FR-40: the hand's first tile is picked when the step starts, and it isn't rotated yet.
       expect(pickedParts()).toEqual(expectedParts(firstTileOf(current)));
       // FR-97.
       expect(valuesOf("data-highlighted-space")).toEqual(
