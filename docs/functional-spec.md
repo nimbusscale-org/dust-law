@@ -98,8 +98,11 @@ has to work for the small group that plays and tests it.
 
 **FR-111-1.** The app shall make each button at least 44 pixels high and wide.
 
-**FR-111-2.** The app shall show each screen, on an iPad and in a desktop window, with no text or
-button cut off, and none covering another.
+**FR-111-2.** The app shall show each screen, in any window at least 507 pixels wide and 768 pixels
+high, with no text or button covering another, and none cut off once it's scrolled into view.
+
+*Why:* 507 pixels is the width the app gets on an iPad with another app beside it, and 768 pixels is
+the height of an iPad on its side.
 
 **FR-111-3.** The app shall give text the contrast with its background that level AA of WCAG 2.2
 asks for: at least 4.5 to 1, or 3 to 1 for large text.
@@ -488,7 +491,8 @@ deployed enforcer, with garrisons marked as garrisons.
 **FR-111-4.** The app shall show each player's enforcers in their player color, and a mark in that
 color next to their display name.
 
-*Why:* a name written in a light player color wouldn't have the contrast FR-111-3 asks for.
+*Why:* the name itself isn't in the player color, since a light one wouldn't have the contrast
+FR-111-3 asks for.
 
 **FR-95.** The app shall show each player the tiles in their own hand, and never the tiles in
 another player's hand.

@@ -79,7 +79,8 @@ it("each name on the page is in the page's text color, beside a mark in the play
     choices += 1
   ) {
     const names = findNames();
-    // FR-111-4.
+    // FR-111-4, FR-111-3: each name is in the page's text color, since a light player color wouldn't
+    // have enough contrast.
     expect(
       names.map(({ name, element }) => ({
         name,

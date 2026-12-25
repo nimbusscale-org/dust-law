@@ -245,9 +245,11 @@ the final say. It meets FR-97 and FR-99.
 ## T-SEC-8. Running the checks
 
 **TR-111-1.** When a PR is opened or changed, or joins the merge queue, the checks workflow shall
-run every end-to-end test (AD-111-1) in both Chromium and WebKit.
+run every end-to-end test in every browser AD-111-1 names.
 
 **TR-111-2.** When `make check` runs, or `make test` runs with no file, the project's checks shall
 leave out the end-to-end tests (AD-111-1).
 
 *Why:* a software factory run runs `make check` many times, so they would slow each run down.
+`make test` with no file leaves them out too, since the factory needs `make check` to run every test
+that `make test` runs.

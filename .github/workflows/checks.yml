@@ -28,6 +28,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: make setup
-      # Names no browser, so the browsers are listed only in playwright.config.ts.
+      # Names no browser, so adding or switching one needs no change here.
       - run: npx playwright install --with-deps
       - run: npx playwright test

@@ -98,7 +98,13 @@ const ENGINE_IMPORT_BANS = {
 };
 
 export default defineConfig(
-  globalIgnores(["**/dist/", "**/coverage/", ".claude/worktrees/"]),
+  globalIgnores([
+    "**/dist/",
+    "**/coverage/",
+    ".claude/worktrees/",
+    "playwright-report/",
+    "test-results/",
+  ]),
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
