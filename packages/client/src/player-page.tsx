@@ -1,8 +1,8 @@
 import type { ActionMessage } from "@dust-law/server/src/messages.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DemoGameScreen } from "./demo-game-screen.js";
-import { DemoMessagePage } from "./demo-message-page.js";
-import { DemoPlayerName } from "./demo-player-name.js";
+import { GameScreen } from "./game-screen.js";
+import { MessagePage } from "./message-page.js";
+import { PlayerName } from "./player-name.js";
 import type {
   OpenPlayerLink,
   PlayerLinkConnection,
@@ -10,6 +10,7 @@ import type {
 import {
   pickTileInGame,
   receivePlayerView,
+  rejectChoiceInGame,
   rotateTileInServerGame,
   showServerGame,
   type ServerGame,
@@ -21,6 +22,13 @@ type PageContent =
   | { readonly type: "game"; readonly game: ServerGame };
 
 type UpdateGame = (game: ServerGame) => ServerGame;
+
+// Updates the newest game, not the one last rendered. A tap can come after a player view has arrived
+// and before React has rendered it, and would otherwise put the old game back.
+function updateShown(update: UpdateGame): (shown: PageContent) => PageContent {
+  return (shown) =>
+    shown.type === "game" ? { type: "game", game: update(shown.game) } : shown;
+}
 
 function makeChoiceHandlers(
   game: ServerGame,
@@ -83,6 +91,9 @@ function usePlayerLink(linkCode: string, openPlayerLink: OpenPlayerLink) {
           ),
         }));
       },
+      onActionRejected: () => {
+        setContent(updateShown(rejectChoiceInGame));
+      },
       // Meets FR-113.
       onOpenedSomewhereElse: () => {
         showMessage("This game was opened somewhere else.");
@@ -102,14 +113,8 @@ function usePlayerLink(linkCode: string, openPlayerLink: OpenPlayerLink) {
 
   return {
     content,
-    // Updates the newest game, not the one last rendered. A tap can come after a player view has
-    // arrived and before React has rendered it, and would otherwise put the old game back.
     updateGame: (update: UpdateGame): void => {
-      setContent((shown) =>
-        shown.type === "game"
-          ? { type: "game", game: update(shown.game) }
-          : shown,
-      );
+      setContent(updateShown(update));
     },
     act: (message: ActionMessage): void => {
       connectionRef.current?.act(message);
@@ -118,7 +123,7 @@ function usePlayerLink(linkCode: string, openPlayerLink: OpenPlayerLink) {
 }
 
 // The page a player link opens.
-export function DemoServerGamePage({
+export function PlayerPage({
   linkCode,
   openPlayerLink,
 }: {
@@ -127,18 +132,26 @@ export function DemoServerGamePage({
 }): ReactNode {
   const { content, updateGame, act } = usePlayerLink(linkCode, openPlayerLink);
   if (content.type === "message") {
-    return <DemoMessagePage message={content.message} />;
+    return <MessagePage message={content.message} />;
   }
   const { game } = content;
   const { playerId } = game.playerView;
   return (
-    <DemoGameScreen
+    <GameScreen
       game={showServerGame(game)}
       choiceHandlers={makeChoiceHandlers(game, updateGame, act)}
       panelHeading={
-        <div data-viewer={playerId}>
-          You play as <DemoPlayerName name={playerId} />
-        </div>
+        <>
+          <div data-viewer={playerId}>
+            You play as <PlayerName name={playerId} />
+          </div>
+          {/* Meets FR-129. */}
+          {game.isChoiceRejected && (
+            <p className="rejected-choice" data-rejected-choice role="alert">
+              That choice isn&apos;t allowed. Choose again.
+            </p>
+          )}
+        </>
       }
     />
   );

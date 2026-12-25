@@ -4,7 +4,7 @@ import {
   type BountyName,
 } from "@dust-law/engine/src/bounty.js";
 import type { ReactNode } from "react";
-import { DemoPlayerName } from "./demo-player-name.js";
+import { PlayerName } from "./player-name.js";
 import { formatPoints } from "./format-points.js";
 
 function describeGoal(bountyName: BountyName): string {
@@ -29,7 +29,7 @@ function describeGoal(bountyName: BountyName): string {
 }
 
 // Meets FR-101.
-export function DemoBountyList({
+export function BountyList({
   bountiesInPlay,
   bountyClaims,
 }: {
@@ -43,15 +43,14 @@ export function DemoBountyList({
       bountyClaims.some(({ bountyName }) => bountyName === name),
   );
   return (
-    <ul className="demo-bounties">
+    <ul className="bounties">
       {gameBounties.map(({ name, points }) => (
         <li key={name} data-bounty={name}>
           <div>
-            <span className="demo-bounty-name">{name}</span>:{" "}
-            {formatPoints(points)}
+            <span className="bounty-name">{name}</span>: {formatPoints(points)}
           </div>
           <div>{describeGoal(name)}</div>
-          <ul className="demo-awards">
+          <ul className="awards">
             {bountyClaims
               .filter(({ bountyName }) => bountyName === name)
               .flatMap(({ awards }) => awards)
@@ -60,7 +59,7 @@ export function DemoBountyList({
                   key={award.playerId}
                   data-bounty-claimed-by={award.playerId}
                 >
-                  Claimed by <DemoPlayerName name={award.playerId} /> for{" "}
+                  Claimed by <PlayerName name={award.playerId} /> for{" "}
                   {formatPoints(award.points)}
                 </li>
               ))}

@@ -1,11 +1,11 @@
-import type { PlayerColor } from "@dust-law/server/src/messages.js";
+import type { PlayerColor } from "@dust-law/engine/src/game-setup.js";
 
 export interface ColoredPlayer {
   readonly id: string;
   readonly playerColor: PlayerColor;
 }
 
-const CSS_COLORS: Readonly<Record<PlayerColor, string>> = {
+export const CSS_COLORS: Readonly<Record<PlayerColor, string>> = {
   red: "#d62728",
   blue: "#1f77b4",
   green: "#2ca02c",

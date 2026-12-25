@@ -44,7 +44,7 @@ function findSegmentChoices({ gameView, offersChoices }: ShownGame): {
     : {};
 }
 
-export function DemoBoard({
+export function GameBoard({
   game,
   onChooseSpace,
   onChooseSegment,
@@ -58,7 +58,7 @@ export function DemoBoard({
   const { gameView, pickedTile } = game;
   const { board, deployedEnforcers, players } = gameView;
   return (
-    <div className="demo-board">
+    <div className="game-board">
       <BoardView
         board={board}
         highlightedSpaces={

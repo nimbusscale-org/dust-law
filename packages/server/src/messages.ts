@@ -1,57 +1,27 @@
 import type { LaidTile } from "@dust-law/engine/src/board.js";
+import {
+  composeDisplayName,
+  findGameSetupProblems,
+  PLAYER_COLORS,
+  type PlayerColor,
+} from "@dust-law/engine/src/game-setup.js";
 import type { GameState, Player } from "@dust-law/engine/src/game-state.js";
 import { z } from "zod";
 
-// Meets FR-107.
-const playerColorSchema = z.enum([
-  "red",
-  "blue",
-  "green",
-  "orange",
-  "purple",
-  "teal",
-  "pink",
-  "brown",
-]);
-
-export type PlayerColor = z.infer<typeof playerColorSchema>;
-
-// Meets FR-116-1 and FR-116-2. The text's length would count some code points as 2.
-function isDisplayName(text: string): boolean {
-  const characterCount = Array.from(text).length;
-  const hasVisibleCharacter = /[^\s\p{Cc}\p{Cf}]/u.test(text);
-  return hasVisibleCharacter && characterCount <= 20 && text === text.trim();
-}
-
-const gameSetupPlayerSchema = z.strictObject({
-  // FR-116-3.
-  displayName: z.string().normalize("NFC").refine(isDisplayName),
-  playerColor: playerColorSchema,
-});
-
-type GameSetupPlayer = z.infer<typeof gameSetupPlayerSchema>;
-
-function areAllDifferent(
-  players: readonly GameSetupPlayer[],
-  key: keyof GameSetupPlayer,
-): boolean {
-  return new Set(players.map((player) => player[key])).size === players.length;
-}
-
-export const startGameMessageSchema = z.strictObject({
-  // The host is first.
-  players: z
-    .array(gameSetupPlayerSchema)
-    // FR-13, FR-105.
-    .min(2)
-    .max(5)
-    // FR-106.
-    .refine((players) => areAllDifferent(players, "displayName"))
-    // FR-126.
-    .refine((players) => areAllDifferent(players, "playerColor")),
-  // FR-11.
-  tilesPerPlayer: z.int().min(10).max(40),
-});
+export const startGameMessageSchema = z
+  .strictObject({
+    // The host is first.
+    players: z.array(
+      z.strictObject({
+        displayName: z.string().transform(composeDisplayName),
+        playerColor: z.enum(PLAYER_COLORS),
+      }),
+    ),
+    tilesPerPlayer: z.number(),
+  })
+  .refine(
+    (gameSetupChoices) => findGameSetupProblems(gameSetupChoices).length === 0,
+  );
 
 export type StartGameMessage = z.infer<typeof startGameMessageSchema>;
 

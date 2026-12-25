@@ -14,7 +14,7 @@ import {
   garrisonActionsIn,
   type Strategy,
 } from "./demo-playthrough.test-helper.js";
-import { DemoServerGamePage } from "./demo-server-game-page.js";
+import { PlayerPage } from "./player-page.js";
 import { findButton, findOne, valuesOf } from "./page-queries.test-helper.js";
 import {
   openPlayerLink,
@@ -63,7 +63,7 @@ function viewFor(playerId: string, gameState: GameState): PlayerView {
 
 function renderPage(open: OpenPlayerLink): void {
   render(
-    createElement(DemoServerGamePage, {
+    createElement(PlayerPage, {
       linkCode: "a link",
       openPlayerLink: open,
     }),

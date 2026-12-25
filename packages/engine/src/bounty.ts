@@ -2,6 +2,7 @@ import { countTiles } from "./feature.js";
 import type { GameState, Player } from "./game-state.js";
 import { sumPointsOf } from "./score.js";
 import type { Award, ScoredFeature } from "./score.js";
+import { lastTurnNumber } from "./turn-number.js";
 
 // Meets FR-80.
 export const BOUNTIES = [
@@ -21,6 +22,8 @@ export interface BountyClaim {
   readonly bountyName: BountyName;
   // One for each player who met the bounty, even when their share is 0 points.
   readonly awards: readonly Award[];
+  // The turn it was claimed on, from 1.
+  readonly turnNumber: number;
 }
 
 export interface BountyStep {
@@ -98,7 +101,7 @@ function claimsFor(
   // FR-81, FR-82.
   const share = Math.floor(points / claimants.length);
   const awards = claimants.map(({ id }) => ({ playerId: id, points: share }));
-  return [{ bountyName: name, awards }];
+  return [{ bountyName: name, awards, turnNumber: lastTurnNumber(gameState) }];
 }
 
 export function checkBounties(

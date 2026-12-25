@@ -124,14 +124,14 @@ it.each([
 it("serves the client's files on the port the games are on", async () => {
   const folder = await mkdtemp(path.join(tmpdir(), "client-"));
   cleanUps.push(() => rm(folder, { recursive: true }));
-  await writeFile(path.join(folder, "demo.html"), "the demo");
-  await writeFile(path.join(folder, "demo.js"), "its script");
+  await writeFile(path.join(folder, "index.html"), "the game");
+  await writeFile(path.join(folder, "index.js"), "its script");
   const address = await startTestServer(folder);
   const read = async (file: string): Promise<string> =>
     (await fetch(`${address}/${file}`)).text();
 
   // AD-13.
-  expect(await read("")).toBe("the demo");
-  expect(await read("demo.js")).toBe("its script");
+  expect(await read("")).toBe("the game");
+  expect(await read("index.js")).toBe("its script");
   expect(await firstLinkCode(address)).not.toBe("");
 });

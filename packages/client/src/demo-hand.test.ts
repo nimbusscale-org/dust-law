@@ -163,7 +163,11 @@ it("the bounties' list holds the game's bounties, claimed or not, and no other",
     openingState({
       bountiesInPlay: ["All Hands", "Big Walls"],
       bountyClaims: [
-        { bountyName: "Frontier", awards: [{ playerId: "Red", points: 5 }] },
+        {
+          bountyName: "Frontier",
+          awards: [{ playerId: "Red", points: 5 }],
+          turnNumber: 1,
+        },
       ],
     }),
   );
