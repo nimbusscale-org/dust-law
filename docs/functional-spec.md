@@ -134,6 +134,23 @@ setup except the host.
 
 **FR-106.** The app shall accept a display name only if no other player in the same game has it.
 
+**FR-116-1.** The app shall accept a display name only if it has from 1 to 20 characters, counted as
+the Unicode code points of its composed form (NFC), with no space or other whitespace at its start or
+end.
+
+*Why:* a letter or a simple emoji then counts as one character, however the player's device writes it.
+
+**FR-116-2.** The app shall accept a display name only if at least one of its characters isn't
+whitespace, a control character or a format character, such as a zero-width space.
+
+*Why:* the name would otherwise show as blank.
+
+**FR-116-3.** When two display names have the same composed form (NFC), the app shall treat them as
+the same name.
+
+*Why:* Unicode can write one letter in two ways, such as an é as one character, or as an e and a
+combining accent. The two names would look the same to the players.
+
 **FR-107.** The app shall let the host pick each player color from a fixed set with enough colors
 for 5 players.
 

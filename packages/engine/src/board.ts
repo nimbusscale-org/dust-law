@@ -46,6 +46,14 @@ export function layTile(
   return { laidTiles };
 }
 
+export function boardFromLaidTiles(laidTiles: readonly LaidTile[]): Board {
+  return {
+    laidTiles: new Map(
+      laidTiles.map((laidTile) => [spaceKey(laidTile.space), laidTile]),
+    ),
+  };
+}
+
 export function tileAt(board: Board, space: Space): Tile | undefined {
   return board.laidTiles.get(spaceKey(space))?.tile;
 }

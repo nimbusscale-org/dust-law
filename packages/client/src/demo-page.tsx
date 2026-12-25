@@ -4,7 +4,7 @@ import {
   type RandomNumberGenerator,
 } from "@dust-law/engine/src/random-number-generator.js";
 import { useState, type ReactNode } from "react";
-import { DemoBoard } from "./demo-board.js";
+import { DemoGameScreen } from "./demo-game-screen.js";
 import {
   chooseHandTile,
   decideOnDeploy,
@@ -12,11 +12,11 @@ import {
   layPickedTile,
   openDemoGame,
   rotateTileInGame,
+  showDemoGame,
   startDemoGame,
   type DemoGame,
 } from "./demo-game.js";
-import "./demo-page.css";
-import { DemoPanel } from "./demo-panel.js";
+import type { ChoiceHandlers } from "./shown-game.js";
 
 interface Opening {
   readonly randomNumberGenerator: RandomNumberGenerator;
@@ -37,11 +37,13 @@ function openGame(
 export function DemoPage({
   seed,
   openingGameState,
+  panelFooter,
 }: {
   // A whole number.
   readonly seed: number;
   // Takes the place of a new game. The seed still gives the draws.
   readonly openingGameState?: GameState;
+  readonly panelFooter?: ReactNode;
 }): ReactNode {
   // StrictMode runs a state initializer twice, so the generator is made in the same one as the first
   // draw. Each run then draws from a generator of its own.
@@ -52,35 +54,35 @@ export function DemoPage({
   // passed to a state setter twice, and a second run would draw again.
   const [game, setGame] = useState(openingGame);
 
+  const choiceHandlers: ChoiceHandlers = {
+    onChooseSpace: (space) => {
+      setGame(layPickedTile(game, space, randomNumberGenerator));
+    },
+    onChooseSegment: (segment) => {
+      setGame(decideOnDeploy(game, segment, randomNumberGenerator));
+    },
+    onChooseGarrison: (segment) => {
+      setGame(decideOnGarrison(game, segment, randomNumberGenerator));
+    },
+    onChooseHandTile: (handIndex) => {
+      setGame(chooseHandTile(game, handIndex, randomNumberGenerator));
+    },
+    onRotate: () => {
+      setGame(rotateTileInGame(game));
+    },
+    onSkip: () => {
+      setGame(decideOnDeploy(game, undefined, randomNumberGenerator));
+    },
+    onLeaveNoGarrison: () => {
+      setGame(decideOnGarrison(game, undefined, randomNumberGenerator));
+    },
+  };
+
   return (
-    <div className="demo-page">
-      <DemoBoard
-        game={game}
-        onChooseSpace={(space) => {
-          setGame(layPickedTile(game, space, randomNumberGenerator));
-        }}
-        onChooseSegment={(segment) => {
-          setGame(decideOnDeploy(game, segment, randomNumberGenerator));
-        }}
-        onChooseGarrison={(segment) => {
-          setGame(decideOnGarrison(game, segment, randomNumberGenerator));
-        }}
-      />
-      <DemoPanel
-        game={game}
-        onChooseHandTile={(handIndex) => {
-          setGame(chooseHandTile(game, handIndex, randomNumberGenerator));
-        }}
-        onRotate={() => {
-          setGame(rotateTileInGame(game));
-        }}
-        onSkip={() => {
-          setGame(decideOnDeploy(game, undefined, randomNumberGenerator));
-        }}
-        onLeaveNoGarrison={() => {
-          setGame(decideOnGarrison(game, undefined, randomNumberGenerator));
-        }}
-      />
-    </div>
+    <DemoGameScreen
+      game={showDemoGame(game)}
+      choiceHandlers={choiceHandlers}
+      panelFooter={panelFooter}
+    />
   );
 }

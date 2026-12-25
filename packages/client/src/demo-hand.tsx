@@ -1,19 +1,18 @@
-import type { GameState } from "@dust-law/engine/src/game-state.js";
 import type { ReactNode } from "react";
 import { DemoTilePicture } from "./demo-tile-picture.js";
-import { currentHand } from "./picked-tile.js";
+import type { ShownGame } from "./shown-game.js";
 
 export function DemoHand({
-  gameState,
-  pickedHandIndex,
+  game: { gameView, pickedTile, offersChoices },
   onChooseHandTile,
 }: {
-  readonly gameState: GameState;
-  readonly pickedHandIndex: number | undefined;
+  readonly game: ShownGame;
   readonly onChooseHandTile: (handIndex: number) => void;
 }): ReactNode {
-  const { step } = gameState;
-  const handTiles = currentHand(gameState).map((tile, handIndex) => ({
+  const { step } = gameView;
+  const isDiscarding = offersChoices && step.name === "discard";
+  const isLaying = offersChoices && step.name === "lay";
+  const handTiles = gameView.hand.map((tile, handIndex) => ({
     tile,
     handIndex,
   }));
@@ -24,11 +23,11 @@ export function DemoHand({
           key={handIndex}
           type="button"
           data-hand-tile={handIndex}
-          aria-label={`${step.name === "discard" ? "Discard tile" : "Tile"} ${String(handIndex + 1)}`}
+          aria-label={`${isDiscarding ? "Discard tile" : "Tile"} ${String(handIndex + 1)}`}
           aria-pressed={
-            step.name === "lay" ? handIndex === pickedHandIndex : undefined
+            isLaying ? handIndex === pickedTile?.handIndex : undefined
           }
-          disabled={step.name !== "lay" && step.name !== "discard"}
+          disabled={!isLaying && !isDiscarding}
           onClick={() => {
             onChooseHandTile(handIndex);
           }}

@@ -192,7 +192,13 @@ generator.
 **TR-12.** The server shall put in each player view only the hand contents that FR-95 lets that
 player see.
 
-**TR-4.** When a game starts, the server shall pick the game's seed.
+**TR-4.** Where the server's fixed seed setting isn't set, when a game starts, the server shall pick
+the game's seed.
+
+**TR-116-1.** Where the server's fixed seed setting is set, when a game starts, the server shall use
+that setting's value as the game's seed.
+
+*Why:* an end-to-end test has to play the same game each time.
 
 **TR-13.** The server shall make each link code from at least 128 bits taken from a
 cryptographically secure random source.
@@ -229,6 +235,11 @@ state is small.
 
 *Why:* one Zod schema gives both the check at runtime and the TypeScript type, so the two can't
 drift apart. Zod is also the most common library for this (CS-1).
+
+**TD-116-1.** The server package holds the schemas and the types of the messages between the server
+and the clients, and the client imports only the types. It meets TR-9.
+
+*Why:* the two sides then can't disagree about a message, and no server code ends up in the browser.
 
 ## T-SEC-7. Client
 

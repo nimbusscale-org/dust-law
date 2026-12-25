@@ -1,55 +1,46 @@
 import type { Space } from "@dust-law/engine/src/board.js";
-import type { BountyClaim } from "@dust-law/engine/src/bounty.js";
 import {
   applyAction,
   startGame,
   type Action,
 } from "@dust-law/engine/src/engine.js";
 import type {
-  Discard,
   EnforcerSegment,
   GameState,
 } from "@dust-law/engine/src/game-state.js";
-import type { GarrisonChoice } from "@dust-law/engine/src/garrison.js";
 import type { RandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
-import type { ScoredFeature } from "@dust-law/engine/src/score.js";
-import { DEMO_PLAYERS } from "./demo-players.js";
+import { DEMO_PLAYERS, TILES_PER_PLAYER } from "./demo-players.js";
 import {
   pickFromHand,
   rotatePickedTile,
   type PickedTile,
 } from "./picked-tile.js";
+import {
+  eventsAfter,
+  NO_RECENT_EVENTS,
+  type RecentEvents,
+} from "./recent-events.js";
+import type { GameView, ShownGame } from "./shown-game.js";
 
-const TILES_PER_PLAYER = 10;
-
-export interface GarrisonDecision {
-  readonly choice: GarrisonChoice;
-  // Undefined when the player left no garrison.
-  readonly leftSegment: EnforcerSegment | undefined;
-}
-
-export interface DemoGame {
-  // Each player's ID is their name.
+export interface DemoGame extends RecentEvents {
   readonly gameState: GameState;
   // Undefined outside the lay step.
   readonly pickedTile: PickedTile | undefined;
-  // What the last action scored, claimed and discarded. Scoring comes after a turn's last choice
-  // (FR-45), so these show until the next tile is laid or discarded.
-  readonly lastScoredFeatures: readonly ScoredFeature[];
-  readonly lastBountyClaims: readonly BountyClaim[];
-  readonly lastDiscard: Discard | undefined;
-  // The decisions made since a tile was last laid or discarded.
-  readonly garrisonDecisions: readonly GarrisonDecision[];
+}
+
+function pickFromCurrentHand(
+  { players, currentPlayerId, step }: GameState,
+  handIndex: number,
+): PickedTile | undefined {
+  const hand = players.find(({ id }) => id === currentPlayerId)?.hand ?? [];
+  return pickFromHand({ hand, step }, handIndex);
 }
 
 export function openDemoGame(gameState: GameState): DemoGame {
   return {
+    ...NO_RECENT_EVENTS,
     gameState,
-    pickedTile: pickFromHand(gameState, 0),
-    lastScoredFeatures: [],
-    lastBountyClaims: [],
-    lastDiscard: undefined,
-    garrisonDecisions: [],
+    pickedTile: pickFromCurrentHand(gameState, 0),
   };
 }
 
@@ -58,11 +49,37 @@ export function startDemoGame(
 ): GameState {
   return startGame(
     {
-      playerIds: DEMO_PLAYERS.map(({ name }) => name),
+      playerIds: DEMO_PLAYERS.map(({ id }) => id),
       tilesPerPlayer: TILES_PER_PLAYER,
     },
     randomNumberGenerator,
   );
+}
+
+function viewGameState(gameState: GameState): GameView {
+  const { players, currentPlayerId } = gameState;
+  return {
+    ...gameState,
+    hand: players.find(({ id }) => id === currentPlayerId)?.hand ?? [],
+    players: players.flatMap(({ hand, ...player }) =>
+      DEMO_PLAYERS.filter(({ id }) => id === player.id).map(
+        ({ playerColor }) => ({
+          ...player,
+          playerColor,
+          handCount: hand.length,
+        }),
+      ),
+    ),
+  };
+}
+
+// One person makes every player's choices, so the choices are always offered.
+export function showDemoGame({ gameState, ...others }: DemoGame): ShownGame {
+  return {
+    ...others,
+    gameView: viewGameState(gameState),
+    offersChoices: true,
+  };
 }
 
 function takeAction(
@@ -76,17 +93,9 @@ function takeAction(
     throw new Error("The engine rejected a choice the demo offered.");
   }
   return {
+    ...eventsAfter(game, before, gameState),
     gameState,
-    pickedTile: pickFromHand(gameState, 0),
-    lastScoredFeatures: gameState.scoredFeatures.slice(
-      before.scoredFeatures.length,
-    ),
-    lastBountyClaims: gameState.bountyClaims.slice(before.bountyClaims.length),
-    lastDiscard: gameState.discards[before.discards.length],
-    garrisonDecisions:
-      action.type === "lay" || action.type === "discard"
-        ? []
-        : game.garrisonDecisions,
+    pickedTile: pickFromCurrentHand(gameState, 0),
   };
 }
 
@@ -110,7 +119,7 @@ export function chooseHandTile(
         { type: "discard", playerId: currentPlayerId, handIndex },
         randomNumberGenerator,
       )
-    : { ...game, pickedTile: pickFromHand(game.gameState, handIndex) };
+    : { ...game, pickedTile: pickFromCurrentHand(game.gameState, handIndex) };
 }
 
 export function layPickedTile(
@@ -158,15 +167,11 @@ export function decideOnGarrison(
     return game;
   }
   const { playerId } = choice;
-  const decidedGame = takeAction(
+  return takeAction(
     game,
     leftSegment === undefined
       ? { type: "skipGarrison", playerId }
       : { type: "leaveGarrison", playerId, segment: leftSegment },
     randomNumberGenerator,
   );
-  return {
-    ...decidedGame,
-    garrisonDecisions: [...game.garrisonDecisions, { choice, leftSegment }],
-  };
 }

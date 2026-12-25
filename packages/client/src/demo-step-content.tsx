@@ -1,9 +1,10 @@
+import { askedPlayerId } from "@dust-law/engine/src/engine.js";
 import { rotateTile } from "@dust-law/engine/src/rotation.js";
 import type { ReactNode } from "react";
-import type { DemoGame } from "./demo-game.js";
 import { DemoPlayerName } from "./demo-player-name.js";
 import { DemoTilePicture } from "./demo-tile-picture.js";
 import type { PickedTile } from "./picked-tile.js";
+import type { ShownGame } from "./shown-game.js";
 
 function PickedTilePicture({
   pickedTile: { tile, rotation },
@@ -67,6 +68,16 @@ function GarrisonChoice({
   );
 }
 
+function Waiting({ playerName }: { readonly playerName: string }): ReactNode {
+  return (
+    <div className="demo-choice">
+      <p>
+        Waiting for <DemoPlayerName name={playerName} />
+      </p>
+    </div>
+  );
+}
+
 // Meets FR-91.
 function Winners({
   winnerNames,
@@ -85,15 +96,18 @@ function Winners({
 }
 
 export function DemoStepContent({
-  game: { gameState, pickedTile },
+  game: { gameView, pickedTile, offersChoices },
   onSkip,
   onLeaveNoGarrison,
 }: {
-  readonly game: DemoGame;
+  readonly game: ShownGame;
   readonly onSkip: () => void;
   readonly onLeaveNoGarrison: () => void;
 }): ReactNode {
-  const { step, currentPlayerId } = gameState;
+  const { step, currentPlayerId } = gameView;
+  if (!offersChoices && step.name !== "ended") {
+    return <Waiting playerName={askedPlayerId(gameView)} />;
+  }
   switch (step.name) {
     case "lay":
       return pickedTile && <PickedTilePicture pickedTile={pickedTile} />;

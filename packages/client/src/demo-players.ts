@@ -1,19 +1,10 @@
-export interface DemoPlayer {
-  readonly name: string;
-  // A CSS color.
-  readonly color: string;
-}
+import type { ColoredPlayer } from "./player-colors.js";
 
-export const DEMO_PLAYERS: readonly DemoPlayer[] = [
-  { name: "Red", color: "#d62728" },
-  { name: "Blue", color: "#1f77b4" },
-  { name: "Green", color: "#2ca02c" },
+// Each player's ID is their name.
+export const DEMO_PLAYERS: readonly ColoredPlayer[] = [
+  { id: "Red", playerColor: "red" },
+  { id: "Blue", playerColor: "blue" },
+  { id: "Green", playerColor: "green" },
 ];
 
-export function playerColorOf(playerName: string): string {
-  const player = DEMO_PLAYERS.find(({ name }) => name === playerName);
-  if (player === undefined) {
-    throw new Error(`The demo has no player named "${playerName}".`);
-  }
-  return player.color;
-}
+export const TILES_PER_PLAYER = 10;
