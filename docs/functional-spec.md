@@ -569,3 +569,6 @@ game, whether or not it has ended, without telling anyone.
 **FR-117.** When someone opens a player link for a game the app doesn't hold, the app shall tell
 them the game is no longer available, and that it may have timed out or the server may have
 restarted.
+
+**FR-119-2.** When a player makes a choice in a game the app doesn't hold, the app shall tell them what
+FR-117 says, and not that the choice isn't allowed (FR-129).

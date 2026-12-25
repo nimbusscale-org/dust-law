@@ -42,7 +42,7 @@ body {
   gap: 12px;
 
   /* axe can't work out the contrast of text that's scrolled out of the box with its background, so the
-     background is on the box that scrolls. */
+     background is on the content that scrolls, which holds all the text. */
   background: #f1e6d4;
 }
 
@@ -437,7 +437,7 @@ body {
     flex-shrink: 0;
     width: auto;
     height: 45dvh;
-    min-height: 310px;
+    min-height: 350px;
   }
 
   .has-ended .game-panel {

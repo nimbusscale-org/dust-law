@@ -179,3 +179,28 @@ it("a tap that comes before a new player view is rendered doesn't undo it", () =
   // Bug: the tap put back the game from before the player view, and the page stayed on it.
   expect(valuesOf("data-space")).toHaveLength(2);
 });
+
+it("a choice in a game the server has removed shows that the game isn't available", () => {
+  const opened: PlayerLinkHandlers[] = [];
+  renderPage((linkCode, handlers) => {
+    opened.push(handlers);
+    return { act: () => undefined, close: () => undefined };
+  });
+  const lay = findGarrisonGame().turns[0]?.takenActions[0];
+  if (lay === undefined) {
+    throw new Error("The game has no turn.");
+  }
+  act(() => {
+    opened
+      .at(-1)
+      ?.onPlayerView(viewFor(lay.before.currentPlayerId, lay.before), false);
+  });
+
+  act(() => {
+    opened.at(-1)?.onGameNotAvailable();
+    opened.at(-1)?.onActionRejected();
+  });
+  // FR-119-2.
+  expect(document.body.textContent).toContain("no longer available");
+  expect(valuesOf("data-rejected-choice")).toEqual([]);
+});

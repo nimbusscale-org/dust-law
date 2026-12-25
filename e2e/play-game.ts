@@ -61,7 +61,6 @@ export async function openInNewContext(
   return page;
 }
 
-// Starts a game from the setup screen, and opens every player's link.
 export async function openNewGame(
   hostPage: Page,
   browser: Browser,

@@ -28,7 +28,6 @@ async function askForPlayerLinks(
   }
 }
 
-// The page a person opens to set up and start a game.
 export function HostPage({
   appAddress,
   startGameOnServer,

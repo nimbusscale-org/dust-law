@@ -168,6 +168,10 @@ function openPlayerLink(
   connection.on("act", (...received) => {
     // Looked up for each action, since the game can be removed while the page has it open (FR-116).
     const heldPlayerLink = heldGames.findPlayerLink(linkCode);
+    if (heldPlayerLink === undefined) {
+      // FR-119-2.
+      connection.emit("gameNotAvailable");
+    }
     answer(received, act(gameServer, heldPlayerLink, received[0]));
   });
   const { gameState } = replayGame(playerLink.game.gameRecord);
