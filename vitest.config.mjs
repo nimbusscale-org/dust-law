@@ -5,5 +5,9 @@ import { configDefaults, defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, "**/dist/**"],
+    // With two copies of the suite running at once on an 8-core server, tests that pass alone in
+    // under 3.5 seconds took up to 6.7, measured on 2026-12-24. Vitest's default of 5 seconds
+    // would fail them, though nothing is wrong with them.
+    testTimeout: 15_000,
   },
 });
