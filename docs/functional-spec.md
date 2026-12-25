@@ -320,6 +320,9 @@ then the joined road holds both riders.
 
 **FR-54.** While a player's enforcer supply is empty, the app shall skip their deploy step.
 
+**FR-110-1.** When a player has laid a tile with no segment that FR-53 lets them deploy on, the app
+shall skip their deploy step.
+
 **FR-55.** The app shall give players no way to pick up a deployed enforcer.
 
 ## F-SEC-9. Finishing features

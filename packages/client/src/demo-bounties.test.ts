@@ -1,174 +1,32 @@
 // @vitest-environment jsdom
-import { layTile, spaceKey, type Space } from "@dust-law/engine/src/board.js";
-import {
-  BOUNTIES,
-  checkBounties,
-  type BountyClaim,
-} from "@dust-law/engine/src/bounty.js";
-import {
-  deployEnforcer,
-  findDeployableSegments,
-} from "@dust-law/engine/src/deploy.js";
-import type {
-  EnforcerSegment,
-  GameState,
-} from "@dust-law/engine/src/game-state.js";
-import {
-  findGarrisonChoices,
-  leaveGarrison,
-} from "@dust-law/engine/src/garrison.js";
-import { findPlacements } from "@dust-law/engine/src/placement.js";
+import { BOUNTIES } from "@dust-law/engine/src/bounty.js";
+import { startGame } from "@dust-law/engine/src/engine.js";
+import type { GameState } from "@dust-law/engine/src/game-state.js";
 import { createRandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
-import type { Rotation } from "@dust-law/engine/src/rotation.js";
-import {
-  scoreLaidTile,
-  type ScoredFeature,
-} from "@dust-law/engine/src/score.js";
-import { drawTile } from "@dust-law/engine/src/tile-generator.js";
-import type { Tile } from "@dust-law/engine/src/tile.js";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { openAndPlay, takeActionOnPage } from "./demo-page-play.test-helper.js";
 import { DemoPage } from "./demo-page.js";
-import { startState } from "./demo-start-state.test-helper.js";
+import {
+  DEMO_SETUP,
+  findGame,
+  layingsOf,
+  type Strategy,
+  type Turn,
+} from "./demo-playthrough.test-helper.js";
 import { findButton, findOne, valuesOf } from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
-const SEEDS_TO_TRY = 200;
-const MOST_TURNS = 40;
-
-interface Turn {
-  readonly playerName: string;
-  readonly space: Space;
-  readonly rotation: Rotation;
-  readonly deployable: readonly EnforcerSegment[];
-  // Left out when the player skips, or has nothing to deploy on.
-  readonly chosen: EnforcerSegment | undefined;
-  // The judge each asked player leaves as a garrison.
-  readonly garrisons: readonly EnforcerSegment[];
-  readonly after: GameState;
-  readonly scoredFeatures: readonly ScoredFeature[];
-  readonly claims: readonly BountyClaim[];
-}
-
-interface Game {
-  readonly seed: number;
-  readonly turns: readonly Turn[];
-  readonly lastTurn: Turn;
-}
-
-function finishTurn(
-  deployed: GameState,
-  playerName: string,
-  space: Space,
-): Pick<Turn, "garrisons" | "after" | "scoredFeatures" | "claims"> {
-  const garrisons: EnforcerSegment[] = [];
-  let decided = deployed;
-  const choices = findGarrisonChoices(deployed, playerName, space);
-  for (const { playerId, judgeSegments } of choices) {
-    const [segment] = judgeSegments;
-    const left =
-      segment &&
-      leaveGarrison(decided, { playerId, laidSpace: space, segment });
-    if (segment === undefined || left === undefined) {
-      throw new Error("The engine refused a judge it listed as a choice.");
-    }
-    garrisons.push(segment);
-    decided = left;
-  }
-  const scoring = scoreLaidTile(decided, space);
-  const step = checkBounties(scoring.gameState, playerName);
-  return {
-    garrisons,
-    after: step.gameState,
-    scoredFeatures: scoring.scoredFeatures,
-    claims: step.claims,
-  };
-}
-
-// Each way the turn could go, played with the engine alone.
-function* possibleTurns(
-  state: GameState,
-  tile: Tile,
-  playerName: string,
-): Generator<Turn, void> {
-  for (const { space, rotation } of findPlacements(state.board, tile)) {
-    const board = layTile(state.board, space, tile, rotation);
-    const laid = { ...state, board };
-    const deployable = findDeployableSegments(laid, playerName, space);
-    for (const chosen of [...deployable, undefined]) {
-      const enforcer = { playerId: playerName, laidSpace: space };
-      const deployed =
-        (chosen && deployEnforcer(laid, { ...enforcer, segment: chosen })) ??
-        laid;
-      yield {
-        playerName,
-        space,
-        rotation,
-        deployable,
-        chosen,
-        ...finishTurn(deployed, playerName, space),
-      };
-    }
-  }
-}
 
 // Players with many enforcers on the board, and with garrisons, claim bounties soon.
-function rankTurn({ after: { deployedEnforcers } }: Turn): number {
-  const garrisons = deployedEnforcers.filter(({ isGarrison }) => isGarrison);
-  return deployedEnforcers.length + 2 * garrisons.length;
-}
-
-// Meets CS-113-1. The game ends with the turn that's wanted.
-function findGame(firstSeed: number, isWanted: (turn: Turn) => boolean): Game {
-  for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
-    const generator = createRandomNumberGenerator(seed);
-    let state = startState(NAMES);
-    const turns: Turn[] = [];
-    while (turns.length < MOST_TURNS) {
-      const tile = drawTile(state.board, generator);
-      const playerName = NAMES[turns.length % NAMES.length] ?? "";
-      const options = [...possibleTurns(state, tile, playerName)];
-      const wanted = options.find(isWanted);
-      if (wanted !== undefined) {
-        return { seed, turns: [...turns, wanted], lastTurn: wanted };
-      }
-      const best = options.reduce((one, other) =>
-        rankTurn(other) > rankTurn(one) ? other : one,
-      );
-      turns.push(best);
-      state = best.after;
-    }
-  }
-  throw new Error("No seed gives the game this test needs.");
-}
-
-function segmentName({ space, type, index }: EnforcerSegment): string {
-  const place = type === "outpost" ? type : `${type}-${String(index)}`;
-  return `${spaceKey(space)} ${place}`;
-}
-
-function openAndPlay({ seed, turns }: Game): void {
-  render(createElement(DemoPage, { seed }));
-  for (const { space, rotation, deployable, chosen, garrisons } of turns) {
-    for (let turned = 0; turned < rotation; turned += 90) {
-      fireEvent.click(findButton("Rotate"));
-    }
-    fireEvent.click(findOne(`[data-highlighted-space="${spaceKey(space)}"]`));
-    if (chosen !== undefined) {
-      fireEvent.click(
-        findOne(`[data-deployable-segment="${segmentName(chosen)}"]`),
-      );
-    } else if (deployable.length > 0) {
-      fireEvent.click(findButton("Skip"));
-    }
-    for (const garrison of garrisons) {
-      fireEvent.click(
-        findOne(`[data-garrison-choice="${segmentName(garrison)}"]`),
-      );
-    }
-  }
-}
+const STRATEGY: Strategy = {
+  segmentsToTry: (deployable) => [...deployable, undefined],
+  chooseGarrison: ({ judgeSegments }) => judgeSegments[0],
+  rankTurn: ({ after: { deployedEnforcers } }) =>
+    deployedEnforcers.length +
+    2 * deployedEnforcers.filter(({ isGarrison }) => isGarrison).length,
+};
 
 function numbersIn(text: string): number[] {
   return (text.match(/\d+/g) ?? []).map(Number);
@@ -206,29 +64,28 @@ function claimedNames({ claims }: Turn): string[] {
   return claims.map(({ bountyName }) => bountyName).toSorted();
 }
 
-function shownPointsTotals(): string[] {
-  return NAMES.map((name) =>
+function shownPointsTotals(names: readonly string[]): string[] {
+  return names.map((name) =>
     findOne(`[data-player="${name}"] [data-points-total]`).textContent.trim(),
   );
 }
 
 afterEach(cleanup);
 
-it("the bounties' list shows all eight bounties, with no claims yet", () => {
-  render(createElement(DemoPage, { seed: 1 }));
+it("the bounties' list shows what each bounty asks for, with no claims yet", () => {
+  const openingGameState = {
+    ...startGame(DEMO_SETUP, createRandomNumberGenerator(1)),
+    bountiesInPlay: BOUNTIES.map(({ name }) => name),
+  };
+  render(createElement(DemoPage, { seed: 1, openingGameState }));
 
-  const shown = shownBounties();
-  // FR-101.
-  expect(shown.map((bounty) => bounty.getAttribute("data-bounty"))).toEqual(
-    BOUNTIES.map(({ name }) => name),
-  );
-  BOUNTIES.forEach(({ name, points }, index) => {
-    const text = shown[index]?.textContent ?? "";
+  for (const { name, points } of BOUNTIES) {
+    const text = findOne(`[data-bounty="${name}"]`).textContent;
     // FR-101: each bounty shows its name, its points and what a player has to do.
     expect(text).toContain(name);
     expect(numbersIn(text)).toContain(points);
     expect(text.replace(name, "").replace(/points?/i, "")).toMatch(/[a-z]{3}/i);
-  });
+  }
   // FR-101.
   expect(shownClaims()).toEqual([]);
   // FR-102.
@@ -243,36 +100,36 @@ describe("a claimed bounty", () => {
   }>([
     {
       title: "claimed by a player who isn't the current one",
-      firstSeed: 32,
-      isWanted: ({ claims, playerName }) =>
+      firstSeed: 43,
+      isWanted: ({ claims, takenActions }) =>
         claims.length === 1 &&
         claims[0]?.awards.length === 1 &&
-        claims[0].awards[0]?.playerId !== playerName,
+        claims[0].awards[0]?.playerId !== takenActions[0]?.action.playerId,
     },
     {
       title: "split between two players",
-      firstSeed: 284,
+      firstSeed: 1,
       isWanted: ({ claims }) =>
         claims.some(({ awards }) => awards.length === 2),
     },
     {
       title: "claimed in the same turn as another one",
-      firstSeed: 2110,
+      firstSeed: 4016,
       isWanted: ({ claims }) => claims.length === 2,
     },
     {
       title: "claimed by the current player when the tile finished no feature",
-      firstSeed: 1,
+      firstSeed: 3,
       isWanted: ({ claims, scoredFeatures }) =>
         claims.length === 1 && scoredFeatures.length === 0,
     },
   ])("shows who got its points when it's $title", ({ firstSeed, isWanted }) => {
-    const game = findGame(firstSeed, isWanted);
+    const game = findGame(firstSeed, STRATEGY, isWanted);
     const { after, claims } = game.lastTurn;
     openAndPlay(game);
 
     // FR-101: a claimed bounty stays in the list.
-    expect(shownBounties()).toHaveLength(BOUNTIES.length);
+    expect(shownBounties()).toHaveLength(3);
     // FR-101, FR-102.
     expect(shownClaims()).toEqual(expectedClaims(after));
     // FR-102.
@@ -293,33 +150,26 @@ describe("a claimed bounty", () => {
       );
     }
     // FR-81, FR-82, FR-100: the points are in the players' points totals.
-    expect(shownPointsTotals()).toEqual(
+    expect(shownPointsTotals(after.players.map(({ id }) => id))).toEqual(
       after.players.map(({ pointsTotal }) => String(pointsTotal)),
     );
   });
 
   it("stays in the last scoring until the next tile is laid", () => {
-    const game = findGame(32, ({ claims }) => claims.length > 0);
+    const game = findGame(149, STRATEGY, ({ claims }) => claims.length > 0);
     const claimed = claimedNames(game.lastTurn);
     openAndPlay(game);
-    fireEvent.click(findButton("Draw another tile"));
-    for (
-      let turned = 0;
-      turned < 360 &&
-      document.querySelector("[data-highlighted-space]") === null;
-      turned += 90
-    ) {
-      fireEvent.click(findButton("Rotate"));
-    }
+    fireEvent.click(findOne('[data-hand-tile="1"]'));
+    fireEvent.click(findButton("Rotate"));
 
     // FR-102.
     expect(valuesOf("data-last-claimed-bounty")).toEqual(claimed);
 
-    const [space] = document.querySelectorAll("[data-highlighted-space]");
-    if (space === undefined) {
-      throw new Error("The drawn tile fits nowhere on the board.");
+    const [laying] = layingsOf(game.lastTurn.after);
+    if (laying === undefined) {
+      throw new Error("No tile in the hand can be laid.");
     }
-    fireEvent.click(space);
+    takeActionOnPage(laying);
     const shown = valuesOf("data-last-claimed-bounty");
     // FR-102: the claim was made in the turn before.
     expect(claimed.filter((name) => shown.includes(name))).toEqual([]);

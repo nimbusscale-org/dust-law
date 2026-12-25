@@ -6,13 +6,13 @@ import type {
   DeployedEnforcer,
   EnforcerSegment,
   GameState,
-  Player,
 } from "./game-state.js";
 import { findGarrisonChoices, leaveGarrison } from "./garrison.js";
 import type { GarrisonChoice } from "./garrison.js";
 import { canLayTile } from "./placement.js";
 import type { Rotation } from "./rotation.js";
 import { shapeCatalog } from "./shape-catalog.js";
+import { blue, green, red } from "./test-players.test-helper.js";
 import type { HostileSegment, Tile } from "./tile.js";
 
 interface LaidShape {
@@ -21,10 +21,6 @@ interface LaidShape {
   readonly rotation?: Rotation;
   readonly hostileSegment?: HostileSegment;
 }
-
-const red: Player = { id: "red", enforcerSupply: 4, pointsTotal: 12 };
-const blue: Player = { id: "blue", enforcerSupply: 3, pointsTotal: 5 };
-const green: Player = { id: "green", enforcerSupply: 0, pointsTotal: 0 };
 
 function tileOfShape(shapeId: string): Tile {
   const shape = shapeCatalog.shapes.find(({ id }) => id === shapeId);
@@ -64,6 +60,10 @@ function gameWith(
     scoredFeatures: [],
     bountiesInPlay: [],
     bountyClaims: [],
+    tileSupply: 0,
+    currentPlayerId: "red",
+    discards: [],
+    step: { name: "lay" },
   };
 }
 

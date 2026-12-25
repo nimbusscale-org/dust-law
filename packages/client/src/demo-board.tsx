@@ -1,4 +1,5 @@
 import type { Board, Space } from "@dust-law/engine/src/board.js";
+import { findDeployableSegments } from "@dust-law/engine/src/deploy.js";
 import type {
   DeployedEnforcer,
   EnforcerSegment,
@@ -26,7 +27,7 @@ function toBoardEnforcer({
 }
 
 export function DemoBoard({
-  game: { gameState, step },
+  game: { gameState, pickedTile },
   onChooseSpace,
   onChooseSegment,
   onChooseGarrison,
@@ -36,24 +37,26 @@ export function DemoBoard({
   readonly onChooseSegment: (segment: EnforcerSegment) => void;
   readonly onChooseGarrison: (segment: EnforcerSegment) => void;
 }): ReactNode {
-  const { board, deployedEnforcers } = gameState;
+  const { board, deployedEnforcers, currentPlayerId, step } = gameState;
   return (
     <div className="demo-board">
       <BoardView
         board={board}
         highlightedSpaces={
-          step.name === "lay"
-            ? findHighlightedSpaces(board, step.pickedTile)
-            : []
+          pickedTile === undefined
+            ? []
+            : findHighlightedSpaces(board, pickedTile)
         }
         onChooseSpace={onChooseSpace}
         enforcers={deployedEnforcers.map(toBoardEnforcer)}
         deployableSegments={
-          step.name === "deploy" ? step.deployableSegments : []
+          step.name === "deploy"
+            ? findDeployableSegments(gameState, currentPlayerId, step.laidSpace)
+            : []
         }
         onChooseSegment={onChooseSegment}
         garrisonChoices={
-          step.name === "garrison" ? step.askedChoice.judgeSegments : []
+          step.name === "garrison" ? (step.choices[0]?.judgeSegments ?? []) : []
         }
         onChooseGarrison={onChooseGarrison}
       />

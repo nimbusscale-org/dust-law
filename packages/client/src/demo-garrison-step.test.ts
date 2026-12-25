@@ -1,214 +1,45 @@
 // @vitest-environment jsdom
-import { layTile, spaceKey, type Space } from "@dust-law/engine/src/board.js";
-import { checkBounties } from "@dust-law/engine/src/bounty.js";
-import {
-  deployEnforcer,
-  findDeployableSegments,
-} from "@dust-law/engine/src/deploy.js";
-import type {
-  EnforcerSegment,
-  GameState,
-} from "@dust-law/engine/src/game-state.js";
-import {
-  findGarrisonChoices,
-  leaveGarrison,
-  type GarrisonChoice,
-} from "@dust-law/engine/src/garrison.js";
-import { findPlacements } from "@dust-law/engine/src/placement.js";
-import { createRandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
-import type { Rotation } from "@dust-law/engine/src/rotation.js";
-import {
-  scoreLaidTile,
-  type LaidTileScoring,
-} from "@dust-law/engine/src/score.js";
-import { drawTile } from "@dust-law/engine/src/tile-generator.js";
-import type { Tile } from "@dust-law/engine/src/tile.js";
-import { cleanup, fireEvent, render } from "@testing-library/react";
-import { createElement } from "react";
+import type { GameState } from "@dust-law/engine/src/game-state.js";
+import type { GarrisonChoice } from "@dust-law/engine/src/garrison.js";
+import { cleanup } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { DemoPage } from "./demo-page.js";
-import { startState } from "./demo-start-state.test-helper.js";
+import {
+  expectedDecisions,
+  expectedPlayers,
+  openBeforeLastTurn,
+  segmentName,
+  shownCurrentPlayers,
+  shownDecisions,
+  shownPlayers,
+  takeActionOnPage,
+} from "./demo-page-play.test-helper.js";
+import {
+  askedChoiceIn,
+  findGame,
+  garrisonActionsIn,
+  type Strategy,
+  type Turn,
+} from "./demo-playthrough.test-helper.js";
 import {
   findButton,
   findButtons,
   findOne,
+  valuesOf,
 } from "./page-queries.test-helper.js";
 
-const NAMES = ["Red", "Blue", "Green"];
-const SEEDS_TO_TRY = 200;
-const MOST_TURNS = 24;
-
-interface Decision {
-  readonly choice: GarrisonChoice;
-  // Left out when the player leaves no garrison.
-  readonly left: EnforcerSegment | undefined;
-}
-
-// Its game state is the one after the bounty step.
-interface Turn extends LaidTileScoring {
-  readonly laidSpace: Space;
-  readonly rotation: Rotation;
-  // Left out when the player has nothing to deploy on.
-  readonly chosen: EnforcerSegment | undefined;
-  readonly deployed: GameState;
-  readonly decisions: readonly Decision[];
-}
-
-type ChooseGarrison = (
-  choice: GarrisonChoice,
-  choiceIndex: number,
-) => EnforcerSegment | undefined;
-
-interface Game {
-  readonly seed: number;
-  readonly turns: readonly Turn[];
-  readonly lastTurn: Turn;
-}
-
-function nameAt(turnIndex: number): string {
-  return NAMES[turnIndex % NAMES.length] ?? "";
-}
-
-function applyDecisions(
-  deployed: GameState,
-  laidSpace: Space,
-  decisions: readonly Decision[],
-): GameState {
-  let decided = deployed;
-  for (const { choice, left } of decisions) {
-    const leaving = left && { ...choice, laidSpace, segment: left };
-    decided = (leaving && leaveGarrison(decided, leaving)) ?? decided;
-  }
-  return decided;
-}
-
-// Each way the turn could go, played with the engine alone.
-function* possibleTurns(
-  state: GameState,
-  tile: Tile,
-  turnIndex: number,
-  chooseGarrison: ChooseGarrison,
-): Generator<Turn, void> {
-  const playerId = nameAt(turnIndex);
-  for (const placement of findPlacements(state.board, tile)) {
-    const { space: laidSpace, rotation } = placement;
-    const board = layTile(state.board, laidSpace, tile, rotation);
-    const laid = { ...state, board };
-    const deployable = findDeployableSegments(laid, playerId, laidSpace);
-    for (const chosen of deployable.length > 0 ? deployable : [undefined]) {
-      const deployment = chosen && { playerId, laidSpace, segment: chosen };
-      const deployed = (deployment && deployEnforcer(laid, deployment)) ?? laid;
-      const decisions = findGarrisonChoices(deployed, playerId, laidSpace).map(
-        (choice, index) => ({ choice, left: chooseGarrison(choice, index) }),
-      );
-      const scoring = scoreLaidTile(
-        applyDecisions(deployed, laidSpace, decisions),
-        laidSpace,
-      );
-      yield {
-        laidSpace,
-        rotation,
-        chosen,
-        deployed,
-        decisions,
-        gameState: checkBounties(scoring.gameState, playerId).gameState,
-        scoredFeatures: scoring.scoredFeatures,
-      };
-    }
-  }
-}
-
 // Judges on the board lead to garrison choices.
-function countJudges({ gameState }: Turn): number {
-  return gameState.deployedEnforcers.filter(
-    ({ segment, isGarrison }) =>
-      segment.type === "bastion" && isGarrison !== true,
-  ).length;
-}
+const JUDGES_FIRST: Omit<Strategy, "chooseGarrison"> = {
+  segmentsToTry: (deployable) => deployable,
+  rankTurn: ({ after }) =>
+    after.deployedEnforcers.filter(
+      ({ segment, isGarrison }) =>
+        segment.type === "bastion" && isGarrison !== true,
+    ).length,
+};
 
-// Meets CS-113-1. The game ends with the turn that's wanted.
-function findGame(
-  firstSeed: number,
-  chooseGarrison: ChooseGarrison,
-  isWanted: (turn: Turn) => boolean,
-): Game {
-  for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
-    const generator = createRandomNumberGenerator(seed);
-    let state = startState(NAMES);
-    const turns: Turn[] = [];
-    while (turns.length < MOST_TURNS) {
-      const tile = drawTile(state.board, generator);
-      const options = [
-        ...possibleTurns(state, tile, turns.length, chooseGarrison),
-      ];
-      const wanted = options.find(isWanted);
-      if (wanted !== undefined) {
-        return { seed, turns: [...turns, wanted], lastTurn: wanted };
-      }
-      const best = options.reduce((one, other) =>
-        countJudges(other) > countJudges(one) ? other : one,
-      );
-      turns.push(best);
-      state = best.gameState;
-    }
-  }
-  throw new Error("No seed gives the game this test needs.");
-}
-
-function segmentName({ space, type, index }: EnforcerSegment): string {
-  const place = type === "outpost" ? type : `${type}-${String(index)}`;
-  return `${spaceKey(space)} ${place}`;
-}
-
-function valuesOf(attribute: string, condition = ""): (string | null)[] {
-  return [...document.querySelectorAll(`[${attribute}]${condition}`)]
-    .map((element) => element.getAttribute(attribute))
-    .toSorted();
-}
-
-function layAndDeployOnPage({ laidSpace, rotation, chosen }: Turn): void {
-  for (let turned = 0; turned < rotation; turned += 90) {
-    fireEvent.click(findButton("Rotate"));
-  }
-  fireEvent.click(findOne(`[data-highlighted-space="${spaceKey(laidSpace)}"]`));
-  if (chosen !== undefined) {
-    fireEvent.click(
-      findOne(`[data-deployable-segment="${segmentName(chosen)}"]`),
-    );
-  }
-}
-
-function decideOnPage({ left }: Decision): void {
-  fireEvent.click(
-    left === undefined
-      ? findButton("No garrison")
-      : findOne(`[data-garrison-choice="${segmentName(left)}"]`),
-  );
-}
-
-// Opens the demo and plays the game up to its last turn.
-function openBeforeLastTurn({ seed, turns }: Game): void {
-  render(createElement(DemoPage, { seed }));
-  for (const turn of turns.slice(0, -1)) {
-    layAndDeployOnPage(turn);
-    turn.decisions.forEach(decideOnPage);
-  }
-}
-
-// Each player's enforcer supply, then their points total.
-function shownPlayers(): string[] {
-  return NAMES.map((name) => {
-    const [supply, points] = ["data-enforcer-supply", "data-points-total"].map(
-      (attribute) => findOne(`[data-player="${name}"] [${attribute}]`),
-    );
-    return `${name}: ${supply?.textContent.trim() ?? ""}, ${points?.textContent.trim() ?? ""}`;
-  });
-}
-
-function expectedPlayers({ players }: GameState): string[] {
-  return players.map(
-    ({ id, enforcerSupply, pointsTotal }) =>
-      `${id}: ${String(enforcerSupply)}, ${String(pointsTotal)}`,
+function askedChoicesIn(turn: Turn): readonly GarrisonChoice[] {
+  return garrisonActionsIn(turn).flatMap(
+    ({ before }) => askedChoiceIn(before) ?? [],
   );
 }
 
@@ -231,102 +62,86 @@ function expectedEnforcers({ deployedEnforcers }: GameState): string[] {
     .toSorted();
 }
 
-function shownDecisions(): string[] {
-  return [...document.querySelectorAll("[data-garrison-decision]")]
-    .map((decision) => {
-      const words = /left (a|no) garrison/i.exec(decision.textContent);
-      const name = decision.getAttribute("data-garrison-decision") ?? "";
-      return `${name} ${words?.[0].toLowerCase() ?? ""}`;
-    })
-    .toSorted();
-}
-
-function expectedDecision({ choice: { playerId }, left }: Decision): string {
-  return `${playerId} left ${left === undefined ? "no" : "a"} garrison`;
-}
-
 afterEach(cleanup);
 
 it.each([
   {
     played: "one of their judges to leave",
-    firstSeed: 224,
+    firstSeed: 88,
     chooseGarrison: ({ judgeSegments }: GarrisonChoice) => judgeSegments.at(-1),
-    isWanted: ({ decisions }: Turn) =>
-      decisions.some(({ choice }) => choice.judgeSegments.length > 1),
+    isWanted: (choices: readonly GarrisonChoice[]) =>
+      choices.some(({ judgeSegments }) => judgeSegments.length > 1),
   },
   {
     played: "no garrison",
-    firstSeed: 2,
+    firstSeed: 1,
     chooseGarrison: () => undefined,
-    isWanted: ({ decisions }: Turn) => decisions.length > 0,
+    isWanted: (choices: readonly GarrisonChoice[]) => choices.length > 0,
   },
   {
     played: "in turn, when several players are asked",
-    firstSeed: 507,
+    firstSeed: 18,
     chooseGarrison: ({ judgeSegments }: GarrisonChoice, choiceIndex: number) =>
       choiceIndex % 2 === 0 ? judgeSegments[0] : undefined,
-    isWanted: (turn: Turn) =>
-      new Set(turn.decisions.map(({ choice }) => choice.playerId)).size > 1,
+    isWanted: (choices: readonly GarrisonChoice[]) =>
+      new Set(choices.map(({ playerId }) => playerId)).size > 1,
   },
 ])("the garrison step lets players choose $played", (wanted) => {
   const game = findGame(
     wanted.firstSeed,
-    wanted.chooseGarrison,
-    wanted.isWanted,
+    { ...JUDGES_FIRST, chooseGarrison: wanted.chooseGarrison },
+    (turn) => wanted.isWanted(askedChoicesIn(turn)),
   );
-  const { lastTurn } = game;
+  const { takenActions, after, scoredFeatures } = game.lastTurn;
+  const garrisonActions = garrisonActionsIn(game.lastTurn);
   openBeforeLastTurn(game);
-  layAndDeployOnPage(lastTurn);
+  takenActions
+    .filter((taken) => !garrisonActions.includes(taken))
+    .forEach(({ action }) => {
+      takeActionOnPage(action);
+    });
 
-  for (const [index, decision] of lastTurn.decisions.entries()) {
-    const { playerId, judgeSegments } = decision.choice;
+  for (const [index, { before, action }] of garrisonActions.entries()) {
+    const { playerId } = action;
     // FR-71.
     expect(valuesOf("data-garrison-asked")).toEqual([playerId]);
     expect(findOne("[data-garrison-asked]").textContent).toContain(playerId);
     // FR-70.
     expect(valuesOf("data-garrison-choice")).toEqual(
-      judgeSegments.map(segmentName).toSorted(),
+      askedChoiceIn(before)?.judgeSegments.map(segmentName).toSorted(),
     );
     expect(findButtons("No garrison")).toHaveLength(1);
     // FR-73: each decision shows as soon as it's made.
     expect(shownDecisions()).toEqual(
-      lastTurn.decisions.slice(0, index).map(expectedDecision).toSorted(),
+      expectedDecisions(garrisonActions.slice(0, index)),
     );
     // FR-70: the bastion isn't scored yet.
     expect(valuesOf("data-scored-feature")).toEqual([]);
-    expect(shownPlayers()).toEqual(expectedPlayers(lastTurn.deployed));
+    expect(shownPlayers()).toEqual(expectedPlayers(before));
     // FR-121: the turn goes on until its last choice is made.
-    expect(valuesOf("data-player", '[aria-current="true"]')).toEqual([
-      nameAt(game.turns.length - 1),
-    ]);
-    // FR-97: no tile is picked, so there's none to lay, rotate or replace.
+    expect(shownCurrentPlayers()).toEqual([takenActions[0]?.action.playerId]);
+    // FR-97: no tile is picked, so there's none to lay or rotate.
     expect(valuesOf("data-highlighted-space")).toEqual([]);
     expect(valuesOf("data-picked-tile")).toEqual([]);
     expect(findButton("Rotate").disabled).toBe(true);
-    expect(findButton("Draw another tile").disabled).toBe(true);
     // FR-99: the deploy step is over.
     expect(findButtons("Skip")).toEqual([]);
     expect(valuesOf("data-deployable-segment")).toEqual([]);
 
-    decideOnPage(decision);
+    takeActionOnPage(action);
   }
 
   // FR-73.
-  expect(shownDecisions()).toEqual(
-    lastTurn.decisions.map(expectedDecision).toSorted(),
-  );
+  expect(shownDecisions()).toEqual(expectedDecisions(garrisonActions));
   // FR-102.
   expect(valuesOf("data-scored-feature")).toEqual(
-    lastTurn.scoredFeatures.map(({ type }) => type).toSorted(),
+    scoredFeatures.map(({ type }) => type).toSorted(),
   );
   // FR-69, FR-75, FR-128: a garrison stays, marked as one, and the other judges go back.
-  expect(shownEnforcers()).toEqual(expectedEnforcers(lastTurn.gameState));
-  expect(shownPlayers()).toEqual(expectedPlayers(lastTurn.gameState));
+  expect(shownEnforcers()).toEqual(expectedEnforcers(after));
+  expect(shownPlayers()).toEqual(expectedPlayers(after));
   // FR-121: the last choice is made, so the next player's turn starts.
-  expect(valuesOf("data-player", '[aria-current="true"]')).toEqual([
-    nameAt(game.turns.length),
-  ]);
+  expect(shownCurrentPlayers()).toEqual([after.currentPlayerId]);
   expect(valuesOf("data-garrison-asked")).toEqual([]);
   expect(valuesOf("data-garrison-choice")).toEqual([]);
   expect(findButtons("No garrison")).toEqual([]);

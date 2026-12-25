@@ -29,6 +29,7 @@ const PLAYERS: readonly Player[] = ["red", "blue", "green"].map((id) => ({
   id,
   enforcerSupply: 3,
   pointsTotal: 0,
+  hand: [],
 }));
 
 function tileOfShape(shapeId: string): Tile {
@@ -69,6 +70,10 @@ function gameWith(
     scoredFeatures: [],
     bountiesInPlay: BOUNTIES.map(({ name }) => name),
     bountyClaims: [],
+    tileSupply: 0,
+    currentPlayerId: "red",
+    discards: [],
+    step: { name: "lay" },
   };
 }
 

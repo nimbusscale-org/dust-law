@@ -20,8 +20,13 @@ interface LaidShape {
   readonly hostileSegment?: HostileSegment;
 }
 
-const red: Player = { id: "red", enforcerSupply: 5, pointsTotal: 12 };
-const blue: Player = { id: "blue", enforcerSupply: 3, pointsTotal: 4 };
+const red: Player = { id: "red", enforcerSupply: 5, pointsTotal: 12, hand: [] };
+const blue: Player = {
+  id: "blue",
+  enforcerSupply: 3,
+  pointsTotal: 4,
+  hand: [],
+};
 
 function tileOfShape(shapeId: string): Tile {
   const shape = shapeCatalog.shapes.find(({ id }) => id === shapeId);
@@ -61,6 +66,10 @@ function gameWith(
     scoredFeatures: [],
     bountiesInPlay: [],
     bountyClaims: [],
+    tileSupply: 0,
+    currentPlayerId: "red",
+    discards: [],
+    step: { name: "lay" },
   };
 }
 

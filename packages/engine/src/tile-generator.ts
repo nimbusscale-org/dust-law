@@ -1,34 +1,10 @@
 import type { Board } from "./board.js";
 import { findPlacements } from "./placement.js";
 import type { RandomNumberGenerator } from "./random-number-generator.js";
+import { pickByWeight, pickEvenly } from "./random-pick.js";
 import { shapeCatalog } from "./shape-catalog.js";
 import type { Shape } from "./shape-catalog.js";
 import type { HostileSegment, HostileSegmentType, Tile } from "./tile.js";
-
-function pickByWeight<Item>(
-  items: readonly Item[],
-  weightOf: (item: Item) => number,
-  randomNumberGenerator: RandomNumberGenerator,
-): Item | undefined {
-  const totalWeight = items.reduce((sum, item) => sum + weightOf(item), 0);
-  let remaining = randomNumberGenerator() * totalWeight;
-  for (const item of items) {
-    remaining -= weightOf(item);
-    if (remaining < 0) {
-      return item;
-    }
-  }
-  // An empty list has no item to pick, so this gives undefined. With a list that has items, rounding
-  // in the subtractions can leave a little over after the last one, so this gives the last one.
-  return items.at(-1);
-}
-
-function pickEvenly<Item>(
-  items: readonly Item[],
-  randomNumberGenerator: RandomNumberGenerator,
-): Item | undefined {
-  return pickByWeight(items, () => 1, randomNumberGenerator);
-}
 
 function hostileSegmentsOfType(
   type: HostileSegmentType,

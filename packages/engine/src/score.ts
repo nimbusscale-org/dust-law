@@ -150,6 +150,23 @@ function awardsFor(
     : topPlayerSides.map(({ playerId }) => ({ playerId, points: share }));
 }
 
+export function returnEnforcers(
+  gameState: GameState,
+  returnedEnforcers: readonly DeployedEnforcer[],
+): GameState {
+  return {
+    ...gameState,
+    players: gameState.players.map((player) => ({
+      ...player,
+      enforcerSupply:
+        player.enforcerSupply + countOwnedBy(returnedEnforcers, player),
+    })),
+    deployedEnforcers: gameState.deployedEnforcers.filter(
+      (enforcer) => !returnedEnforcers.includes(enforcer),
+    ),
+  };
+}
+
 function applyScoring(
   gameState: GameState,
   enforcersOnFeature: readonly DeployedEnforcer[],
@@ -163,17 +180,13 @@ function applyScoring(
   const returnedEnforcers = enforcersOnFeature.filter(
     ({ isGarrison }) => isGarrison !== true,
   );
+  const returnedGameState = returnEnforcers(gameState, returnedEnforcers);
   return {
-    ...gameState,
-    players: gameState.players.map((player) => ({
+    ...returnedGameState,
+    players: returnedGameState.players.map((player) => ({
       ...player,
       pointsTotal: player.pointsTotal + sumPointsOf(player, pointsGiven),
-      enforcerSupply:
-        player.enforcerSupply + countOwnedBy(returnedEnforcers, player),
     })),
-    deployedEnforcers: gameState.deployedEnforcers.filter(
-      (enforcer) => !returnedEnforcers.includes(enforcer),
-    ),
     scoredFeatures: [...gameState.scoredFeatures, scoredFeature],
   };
 }
