@@ -20,9 +20,11 @@ type PageContent =
   | { readonly type: "message"; readonly message: string }
   | { readonly type: "game"; readonly game: ServerGame };
 
+type UpdateGame = (game: ServerGame) => ServerGame;
+
 function makeChoiceHandlers(
   game: ServerGame,
-  setGame: (game: ServerGame) => void,
+  updateGame: (update: UpdateGame) => void,
   act: (message: ActionMessage) => void,
 ): ChoiceHandlers {
   const { playerView, pickedTile } = game;
@@ -32,11 +34,11 @@ function makeChoiceHandlers(
       if (playerView.step.name === "discard") {
         act({ type: "discard", handIndex });
       } else {
-        setGame(pickTileInGame(game, handIndex));
+        updateGame((newest) => pickTileInGame(newest, handIndex));
       }
     },
     onRotate: () => {
-      setGame(rotateTileInServerGame(game));
+      updateGame(rotateTileInServerGame);
     },
     onChooseSpace: ({ x, y }) => {
       if (pickedTile !== undefined) {
@@ -71,12 +73,13 @@ function usePlayerLink(linkCode: string, openPlayerLink: OpenPlayerLink) {
       setContent({ type: "message", message });
     };
     const connection = openPlayerLink(linkCode, {
-      onPlayerView: (playerView) => {
+      onPlayerView: (playerView, hasMissedViews) => {
         setContent((shown) => ({
           type: "game",
           game: receivePlayerView(
             shown.type === "game" ? shown.game : undefined,
             playerView,
+            hasMissedViews,
           ),
         }));
       },
@@ -99,8 +102,14 @@ function usePlayerLink(linkCode: string, openPlayerLink: OpenPlayerLink) {
 
   return {
     content,
-    setGame: (game: ServerGame): void => {
-      setContent({ type: "game", game });
+    // Updates the newest game, not the one last rendered. A tap can come after a player view has
+    // arrived and before React has rendered it, and would otherwise put the old game back.
+    updateGame: (update: UpdateGame): void => {
+      setContent((shown) =>
+        shown.type === "game"
+          ? { type: "game", game: update(shown.game) }
+          : shown,
+      );
     },
     act: (message: ActionMessage): void => {
       connectionRef.current?.act(message);
@@ -116,7 +125,7 @@ export function DemoServerGamePage({
   readonly linkCode: string;
   readonly openPlayerLink: OpenPlayerLink;
 }): ReactNode {
-  const { content, setGame, act } = usePlayerLink(linkCode, openPlayerLink);
+  const { content, updateGame, act } = usePlayerLink(linkCode, openPlayerLink);
   if (content.type === "message") {
     return <DemoMessagePage message={content.message} />;
   }
@@ -125,7 +134,7 @@ export function DemoServerGamePage({
   return (
     <DemoGameScreen
       game={showServerGame(game)}
-      choiceHandlers={makeChoiceHandlers(game, setGame, act)}
+      choiceHandlers={makeChoiceHandlers(game, updateGame, act)}
       panelHeading={
         <div data-viewer={playerId}>
           You play as <DemoPlayerName name={playerId} />

@@ -14,13 +14,14 @@ export interface GarrisonDecision {
   readonly leftSegment: EnforcerSegment | undefined;
 }
 
+// All empty on a page that has just loaded, or has missed an action while its connection was down.
 export interface RecentEvents {
   // What the last action scored, claimed and discarded. Scoring comes after a turn's last choice
   // (FR-45), so these show until the next tile is laid or discarded.
   readonly lastScoredFeatures: readonly ScoredFeature[];
   readonly lastBountyClaims: readonly BountyClaim[];
   readonly lastDiscard: Discard | undefined;
-  // The decisions made since a tile was last laid or discarded.
+  // The decisions the page has seen since a tile was last laid or discarded.
   readonly garrisonDecisions: readonly GarrisonDecision[];
 }
 
@@ -58,7 +59,8 @@ function decisionsAfter(
   return [...earlierDecisions, { choice, leftSegment }];
 }
 
-// The states are the ones before and after an action.
+// Only one action may lie between the two states. After several, an older turn's events would show as
+// the last ones.
 export function eventsAfter(
   { garrisonDecisions }: RecentEvents,
   before: EventState,
@@ -69,7 +71,7 @@ export function eventsAfter(
       before.scoredFeatures.length,
     ),
     lastBountyClaims: after.bountyClaims.slice(before.bountyClaims.length),
-    lastDiscard: after.discards.slice(before.discards.length).at(-1),
+    lastDiscard: after.discards[before.discards.length],
     garrisonDecisions: decisionsAfter(garrisonDecisions, before, after),
   };
 }

@@ -20,11 +20,15 @@ export type PlayerColor = z.infer<typeof playerColorSchema>;
 // though its length is 2.
 function isDisplayName(text: string): boolean {
   const characterCount = Array.from(text).length;
-  return characterCount >= 1 && characterCount <= 20 && text === text.trim();
+  // Otherwise a name of only invisible characters would show as blank.
+  const hasVisibleCharacter = /[^\s\p{Cc}\p{Cf}]/u.test(text);
+  return hasVisibleCharacter && characterCount <= 20 && text === text.trim();
 }
 
 const gameSetupPlayerSchema = z.strictObject({
-  displayName: z.string().refine(isDisplayName),
+  // Unicode can write one name in two ways, such as an accented letter as one character or two.
+  // Normalizing makes them the same name (FR-106).
+  displayName: z.string().normalize("NFC").refine(isDisplayName),
   playerColor: playerColorSchema,
 });
 

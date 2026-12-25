@@ -17,7 +17,11 @@ const START_TIMEOUT_MILLISECONDS = 5000;
 const PAGE_ID = crypto.getRandomValues(new Uint32Array(4)).join("-");
 
 export interface PlayerLinkHandlers {
-  readonly onPlayerView: (playerView: PlayerView) => void;
+  readonly onPlayerView: (
+    playerView: PlayerView,
+    // True on the first one after the connection dropped, since actions can have been missed.
+    hasMissedViews: boolean,
+  ) => void;
   readonly onOpenedSomewhereElse: () => void;
   readonly onGameNotAvailable: () => void;
 }
@@ -65,10 +69,15 @@ export const openPlayerLink: OpenPlayerLink = (linkCode, handlers) => {
     auth: { linkCode, pageId: PAGE_ID },
   });
   let isWaitingForAnswer = false;
+  let hasMissedViews = false;
+  socket.on("disconnect", () => {
+    hasMissedViews = true;
+  });
   socket.on("playerView", (playerView) => {
     // The answer never comes when the connection drops first, so a player view ends the wait too.
     isWaitingForAnswer = false;
-    handlers.onPlayerView(playerView);
+    handlers.onPlayerView(playerView, hasMissedViews);
+    hasMissedViews = false;
   });
   socket.on("openedSomewhereElse", handlers.onOpenedSomewhereElse);
   socket.on("gameNotAvailable", handlers.onGameNotAvailable);

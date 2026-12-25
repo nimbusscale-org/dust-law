@@ -14,7 +14,6 @@ export interface DeployState extends Pick<
   GameState,
   "board" | "deployedEnforcers"
 > {
-  // Without the hands, since the rules on deploying don't look at them.
   readonly players: readonly Pick<Player, "id" | "enforcerSupply">[];
 }
 

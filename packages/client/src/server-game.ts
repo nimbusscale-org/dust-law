@@ -53,13 +53,14 @@ export function receivePlayerView(
   // Undefined before the page's first player view.
   game: ServerGame | undefined,
   playerView: PlayerView,
+  hasMissedViews: boolean,
 ): ServerGame {
   // The player keeps the tile they picked, and how they rotated it.
   if (game !== undefined && isSameStep(game.playerView, playerView)) {
     return { ...game, playerView };
   }
   const recentEvents =
-    game === undefined
+    game === undefined || hasMissedViews
       ? NO_RECENT_EVENTS
       : eventsAfter(game, game.playerView, playerView);
   return {
