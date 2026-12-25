@@ -209,6 +209,50 @@ body {
   text-transform: capitalize;
 }
 
+.demo-start-game {
+  flex-shrink: 0;
+}
+
+.demo-start-game button {
+  width: 100%;
+}
+
+.demo-start-game p {
+  margin: 6px 0 0;
+}
+
+.demo-text-page {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+  color: #33261d;
+  background: #f1e6d4;
+}
+
+.demo-player-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-player-links > li {
+  padding: 12px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.demo-player-links a {
+  display: block;
+  padding: 12px 0;
+
+  /* A long address has no spaces to break at. */
+  overflow-wrap: anywhere;
+}
+
 /* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel
    side by side. */
 @media (max-width: 640px) {
@@ -247,7 +291,8 @@ body {
   .demo-last-discard,
   .demo-garrison-decisions,
   .demo-last-scoring,
-  .demo-bounties {
+  .demo-bounties,
+  .demo-start-game {
     width: 100%;
   }
 

@@ -1,38 +1,33 @@
 import type { ReactNode } from "react";
 import { DemoBountyList } from "./demo-bounty-list.js";
-import type { DemoGame } from "./demo-game.js";
 import { DemoGarrisonDecisions } from "./demo-garrison-decisions.js";
 import { DemoHand } from "./demo-hand.js";
 import { DemoLastDiscard } from "./demo-last-discard.js";
 import { DemoLastScoring } from "./demo-last-scoring.js";
 import { DemoPlayerList } from "./demo-player-list.js";
 import { DemoStepContent } from "./demo-step-content.js";
+import type { ChoiceHandlers, ShownGame } from "./shown-game.js";
 
 function TileControls({
-  game: { gameState, pickedTile },
+  game,
   onChooseHandTile,
   onRotate,
 }: {
-  readonly game: DemoGame;
-  readonly onChooseHandTile: (handIndex: number) => void;
-  readonly onRotate: () => void;
-}): ReactNode {
+  readonly game: ShownGame;
+} & Pick<ChoiceHandlers, "onChooseHandTile" | "onRotate">): ReactNode {
   return (
     <div className="demo-buttons">
-      <DemoHand
-        gameState={gameState}
-        pickedHandIndex={pickedTile?.handIndex}
-        onChooseHandTile={onChooseHandTile}
-      />
+      <DemoHand game={game} onChooseHandTile={onChooseHandTile} />
       <button
         type="button"
-        disabled={pickedTile === undefined}
+        disabled={game.pickedTile === undefined}
         onClick={onRotate}
       >
         Rotate
       </button>
       <div>
-        Tiles left to draw: <span data-tile-supply>{gameState.tileSupply}</span>
+        Tiles left to draw:{" "}
+        <span data-tile-supply>{game.gameView.tileSupply}</span>
       </div>
     </div>
   );
@@ -40,21 +35,25 @@ function TileControls({
 
 export function DemoPanel({
   game,
+  heading,
+  footer,
   onChooseHandTile,
   onRotate,
   onSkip,
   onLeaveNoGarrison,
 }: {
-  readonly game: DemoGame;
-  readonly onChooseHandTile: (handIndex: number) => void;
-  readonly onRotate: () => void;
-  readonly onSkip: () => void;
-  readonly onLeaveNoGarrison: () => void;
-}): ReactNode {
-  const { gameState, lastDiscard } = game;
+  readonly game: ShownGame;
+  readonly heading?: ReactNode;
+  readonly footer?: ReactNode;
+} & Pick<
+  ChoiceHandlers,
+  "onChooseHandTile" | "onRotate" | "onSkip" | "onLeaveNoGarrison"
+>): ReactNode {
+  const { gameView, lastDiscard } = game;
   return (
     <div className="demo-panel">
-      <DemoPlayerList gameState={gameState} />
+      {heading}
+      <DemoPlayerList gameView={gameView} />
       <div className="demo-panel-scroll">
         <div className="demo-tile-slot">
           <DemoStepContent
@@ -75,9 +74,10 @@ export function DemoPanel({
           bountyClaims={game.lastBountyClaims}
         />
         <DemoBountyList
-          bountiesInPlay={gameState.bountiesInPlay}
-          bountyClaims={gameState.bountyClaims}
+          bountiesInPlay={gameView.bountiesInPlay}
+          bountyClaims={gameView.bountyClaims}
         />
+        {footer}
       </div>
     </div>
   );

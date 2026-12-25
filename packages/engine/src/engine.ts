@@ -69,6 +69,12 @@ export interface GameRecord {
   readonly actions: readonly Action[];
 }
 
+export interface ReplayedGame {
+  readonly gameState: GameState;
+  // As it stands after the last action, so it gives the draws of the next one.
+  readonly randomNumberGenerator: RandomNumberGenerator;
+}
+
 type StepNamed<Name extends GameStep["name"]> = Extract<
   GameStep,
   { readonly name: Name }
@@ -231,7 +237,11 @@ function applyGarrisonChoice(
   );
 }
 
-function askedPlayerId({ step, currentPlayerId }: GameState): string {
+// The player the game waits for. Once the game has ended, the player who took the last turn.
+export function askedPlayerId({
+  step,
+  currentPlayerId,
+}: Pick<GameState, "step" | "currentPlayerId">): string {
   return step.name === "garrison"
     ? (step.choices[0]?.playerId ?? currentPlayerId)
     : currentPlayerId;
@@ -276,7 +286,7 @@ export function replayGame({
   gameSetup,
   seed,
   actions,
-}: GameRecord): GameState {
+}: GameRecord): ReplayedGame {
   const randomNumberGenerator = createRandomNumberGenerator(seed);
   let gameState = startGame(gameSetup, randomNumberGenerator);
   for (const [index, action] of actions.entries()) {
@@ -288,5 +298,5 @@ export function replayGame({
     }
     gameState = next;
   }
-  return gameState;
+  return { gameState, randomNumberGenerator };
 }

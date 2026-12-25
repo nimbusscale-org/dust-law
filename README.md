@@ -28,7 +28,13 @@ Green, play a whole game of 10 tiles each, from the start tile to the winners, a
 player's choices. Pick a tile from the hand, rotate it, and tap a highlighted space to lay it. Then
 deploy an enforcer or skip, and choose any garrisons. The demo scores, draws and starts the next turn
 on its own. When no tile in the hand fits, tap one to discard it. Reload the page to start another
-game. The demo has no server, and it isn't part of the game.
+game. The demo isn't part of the game.
+
+To play from separate browsers, press "Start a game on the server", at the end of the demo's panel.
+It starts a game for two players, Red and Blue, with 10 tiles each, and shows a player link for each
+one. You're Red, the host. Open your own link, and send Blue's to someone else, or open it in another
+window. The page shows the links only once. The server keeps each game for 24 hours, and loses every
+game when it stops.
 
 Each merge to `main` puts the newest demo up at <https://dust-law.projects.jjk3.com>.
 
@@ -40,9 +46,24 @@ docker build -t dust-law .
 docker run --rm -e PORT=8080 -p 8080:8080 dust-law
 ```
 
-To build the demo without the image, run `npm run build:demo -w packages/client`, which puts it
-into `packages/client/dist/demo`. Serve that folder with any web server, and open `demo.html`.
-`make check` deletes the folder, so build the demo again after it.
+To run the server without the image, build the demo and the server, start the server from the repo's
+root, and open <http://localhost:8080>:
+
+```bash
+npm run build:demo -w packages/client
+npm run build -w packages/server
+PORT=8080 node packages/server/dist/bundle/main.mjs
+```
+
+`make check` deletes the built demo, so build it again after it.
+
+The server reads these environment variables:
+
+- `PORT`: the port to listen on. It's required.
+- `GAME_LIFETIME_HOURS`: how many hours the server keeps a game. It's any number above 0 and up to
+  596, and 24 when it isn't set.
+- `FIXED_SEED`: a whole number that every game uses as its seed. It's for tests only, since anyone who
+  knows it can predict every draw.
 
 ## Docs
 

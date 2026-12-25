@@ -134,6 +134,9 @@ setup except the host.
 
 **FR-106.** The app shall accept a display name only if no other player in the same game has it.
 
+**FR-116-1.** The app shall accept a display name only if it has from 1 to 20 characters, with no
+space at its start or end.
+
 **FR-107.** The app shall let the host pick each player color from a fixed set with enough colors
 for 5 players.
 

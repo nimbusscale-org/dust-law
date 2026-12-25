@@ -7,10 +7,10 @@ import type {
 import { findPlacements } from "@dust-law/engine/src/placement.js";
 import type { ReactNode } from "react";
 import { BoardView } from "./board-view.js";
-import type { DemoGame } from "./demo-game.js";
-import { playerColorOf } from "./demo-players.js";
 import type { BoardEnforcer } from "./enforcer-drawing.js";
 import type { PickedTile } from "./picked-tile.js";
+import { cssColorOf } from "./player-colors.js";
+import type { ChoiceHandlers, GameView, ShownGame } from "./shown-game.js";
 
 function findHighlightedSpaces(board: Board, pickedTile: PickedTile): Space[] {
   return findPlacements(board, pickedTile.tile)
@@ -18,26 +18,45 @@ function findHighlightedSpaces(board: Board, pickedTile: PickedTile): Space[] {
     .map(({ space }) => space);
 }
 
-function toBoardEnforcer({
-  playerId,
-  segment,
-  isGarrison = false,
-}: DeployedEnforcer): BoardEnforcer {
-  return { segment, color: playerColorOf(playerId), isGarrison };
+function toBoardEnforcer(
+  { playerId, segment, isGarrison = false }: DeployedEnforcer,
+  players: GameView["players"],
+): BoardEnforcer {
+  return { segment, color: cssColorOf(players, playerId), isGarrison };
+}
+
+function findSegmentChoices({ gameView, offersChoices }: ShownGame): {
+  readonly deployableSegments?: readonly EnforcerSegment[];
+  readonly garrisonChoices?: readonly EnforcerSegment[];
+} {
+  const { step, currentPlayerId } = gameView;
+  if (offersChoices && step.name === "deploy") {
+    return {
+      deployableSegments: findDeployableSegments(
+        gameView,
+        currentPlayerId,
+        step.laidSpace,
+      ),
+    };
+  }
+  return offersChoices && step.name === "garrison"
+    ? { garrisonChoices: step.choices[0]?.judgeSegments ?? [] }
+    : {};
 }
 
 export function DemoBoard({
-  game: { gameState, pickedTile },
+  game,
   onChooseSpace,
   onChooseSegment,
   onChooseGarrison,
 }: {
-  readonly game: DemoGame;
-  readonly onChooseSpace: (space: Space) => void;
-  readonly onChooseSegment: (segment: EnforcerSegment) => void;
-  readonly onChooseGarrison: (segment: EnforcerSegment) => void;
-}): ReactNode {
-  const { board, deployedEnforcers, currentPlayerId, step } = gameState;
+  readonly game: ShownGame;
+} & Pick<
+  ChoiceHandlers,
+  "onChooseSpace" | "onChooseSegment" | "onChooseGarrison"
+>): ReactNode {
+  const { gameView, pickedTile } = game;
+  const { board, deployedEnforcers, players } = gameView;
   return (
     <div className="demo-board">
       <BoardView
@@ -48,16 +67,11 @@ export function DemoBoard({
             : findHighlightedSpaces(board, pickedTile)
         }
         onChooseSpace={onChooseSpace}
-        enforcers={deployedEnforcers.map(toBoardEnforcer)}
-        deployableSegments={
-          step.name === "deploy"
-            ? findDeployableSegments(gameState, currentPlayerId, step.laidSpace)
-            : []
-        }
+        enforcers={deployedEnforcers.map((enforcer) =>
+          toBoardEnforcer(enforcer, players),
+        )}
+        {...findSegmentChoices(game)}
         onChooseSegment={onChooseSegment}
-        garrisonChoices={
-          step.name === "garrison" ? (step.choices[0]?.judgeSegments ?? []) : []
-        }
         onChooseGarrison={onChooseGarrison}
       />
     </div>

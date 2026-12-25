@@ -210,14 +210,14 @@ describe.each([
 
     it("gives the same game state when it's replayed", () => {
       // TR-3.
-      expect(replayGame(gameRecord)).toEqual(ended);
+      expect(replayGame(gameRecord).gameState).toEqual(ended);
       const halfway = Math.floor(gameRecord.actions.length / 2);
       // TR-3: a game that hasn't ended replays too.
       expect(
         replayGame({
           ...gameRecord,
           actions: gameRecord.actions.slice(0, halfway),
-        }),
+        }).gameState,
       ).toEqual(gameStates[halfway]);
     });
   },
@@ -228,7 +228,7 @@ describe("replayGame", () => {
 
   it("gives the first game state when there are no actions", () => {
     // TR-3.
-    expect(replayGame({ gameSetup, seed: 9, actions: [] })).toEqual(
+    expect(replayGame({ gameSetup, seed: 9, actions: [] }).gameState).toEqual(
       startGame(gameSetup, createRandomNumberGenerator(9)),
     );
   });

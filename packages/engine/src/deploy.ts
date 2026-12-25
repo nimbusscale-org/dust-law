@@ -2,7 +2,7 @@ import { spaceKey, tileAt } from "./board.js";
 import type { Space } from "./board.js";
 import { featureOf, isSameSegment, segmentsOnTile } from "./feature.js";
 import type { LaidSegment } from "./feature.js";
-import type { EnforcerSegment, GameState } from "./game-state.js";
+import type { EnforcerSegment, GameState, Player } from "./game-state.js";
 
 export interface Deployment {
   readonly playerId: string;
@@ -10,14 +10,25 @@ export interface Deployment {
   readonly segment: EnforcerSegment;
 }
 
-function hasEnforcerOnTile(gameState: GameState, space: Space): boolean {
-  return gameState.deployedEnforcers.some(
+export interface DeployState extends Pick<
+  GameState,
+  "board" | "deployedEnforcers"
+> {
+  // Without the hands, so a caller that may not see every hand can still pass the players.
+  readonly players: readonly Pick<Player, "id" | "enforcerSupply">[];
+}
+
+function hasEnforcerOnTile(
+  { deployedEnforcers }: DeployState,
+  space: Space,
+): boolean {
+  return deployedEnforcers.some(
     ({ segment }) => spaceKey(segment.space) === spaceKey(space),
   );
 }
 
 function hasEnforcerOnFeature(
-  { board, deployedEnforcers }: GameState,
+  { board, deployedEnforcers }: DeployState,
   laidSegment: LaidSegment,
 ): boolean {
   const featureSegments = featureOf(board, laidSegment)?.segments ?? [];
@@ -27,7 +38,7 @@ function hasEnforcerOnFeature(
 }
 
 export function findDeployableSegments(
-  gameState: GameState,
+  gameState: DeployState,
   playerId: string,
   laidSpace: Space,
 ): readonly EnforcerSegment[] {

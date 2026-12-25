@@ -1,0 +1,91 @@
+import type {
+  ActionMessage,
+  ClientEvents,
+  PlayerView,
+  ServerEvents,
+  StartGameAnswer,
+  StartGameMessage,
+} from "@dust-law/server/src/messages.js";
+import { io, type Socket } from "socket.io-client";
+
+// Meets AD-8.
+const TRANSPORTS = ["websocket"];
+const START_TIMEOUT_MILLISECONDS = 5000;
+
+// Made once, so the page keeps it when it connects again (FR-113). Browsers offer
+// crypto.randomUUID only over HTTPS, and the game can be served over HTTP.
+const PAGE_ID = crypto.getRandomValues(new Uint32Array(4)).join("-");
+
+export interface PlayerLinkHandlers {
+  readonly onPlayerView: (playerView: PlayerView) => void;
+  readonly onOpenedSomewhereElse: () => void;
+  readonly onGameNotAvailable: () => void;
+}
+
+export interface PlayerLinkConnection {
+  readonly act: (message: ActionMessage) => void;
+  readonly close: () => void;
+}
+
+export type OpenPlayerLink = (
+  linkCode: string,
+  handlers: PlayerLinkHandlers,
+) => PlayerLinkConnection;
+
+// Rejects when the server doesn't answer in time.
+export async function startGameOnServer(
+  message: StartGameMessage,
+): Promise<StartGameAnswer> {
+  const socket: Socket<ServerEvents, ClientEvents> = io({
+    transports: TRANSPORTS,
+    forceNew: true,
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      socket
+        .timeout(START_TIMEOUT_MILLISECONDS)
+        .emit("startGame", message, (error, startGameAnswer) => {
+          // The type leaves out that the error is null when the answer came in time.
+          if (error instanceof Error) {
+            reject(error);
+          } else {
+            resolve(startGameAnswer);
+          }
+        });
+    });
+  } finally {
+    socket.disconnect();
+  }
+}
+
+export const openPlayerLink: OpenPlayerLink = (linkCode, handlers) => {
+  const socket: Socket<ServerEvents, ClientEvents> = io({
+    transports: TRANSPORTS,
+    forceNew: true,
+    auth: { linkCode, pageId: PAGE_ID },
+  });
+  let isWaitingForAnswer = false;
+  socket.on("playerView", (playerView) => {
+    // The answer never comes when the connection drops first, but a player view does once it's back.
+    isWaitingForAnswer = false;
+    handlers.onPlayerView(playerView);
+  });
+  socket.on("openedSomewhereElse", handlers.onOpenedSomewhereElse);
+  socket.on("gameNotAvailable", handlers.onGameNotAvailable);
+  return {
+    act: (message) => {
+      // Socket.IO would keep a message until it connects again, and a second tap could answer the
+      // game's next question. So both are dropped.
+      if (!socket.connected || isWaitingForAnswer) {
+        return;
+      }
+      isWaitingForAnswer = true;
+      socket.emit("act", message, () => {
+        isWaitingForAnswer = false;
+      });
+    },
+    close: () => {
+      socket.disconnect();
+    },
+  };
+};

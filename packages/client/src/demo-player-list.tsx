@@ -1,15 +1,15 @@
-import type { GameState } from "@dust-law/engine/src/game-state.js";
 import type { ReactNode } from "react";
 import { DemoPlayerName } from "./demo-player-name.js";
+import type { GameView } from "./shown-game.js";
 
 export function DemoPlayerList({
-  gameState: { players, currentPlayerId, step },
+  gameView: { players, currentPlayerId, step },
 }: {
-  readonly gameState: GameState;
+  readonly gameView: GameView;
 }): ReactNode {
   return (
     <ul className="demo-players">
-      {players.map(({ id, enforcerSupply, hand, pointsTotal }) => (
+      {players.map(({ id, enforcerSupply, handCount, pointsTotal }) => (
         <li
           key={id}
           data-player={id}
@@ -22,7 +22,7 @@ export function DemoPlayerList({
             Enforcers: <span data-enforcer-supply>{enforcerSupply}</span>
           </span>
           <span>
-            Tiles: <span data-hand-count>{hand.length}</span>
+            Tiles: <span data-hand-count>{handCount}</span>
           </span>
           <span>
             Points: <span data-points-total>{pointsTotal}</span>
