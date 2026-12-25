@@ -40,9 +40,18 @@ engine and its types.
 
 *Why:* it's the usual build tool for React and TypeScript, and needs little setup.
 
-**AD-4.** Vitest runs the tests.
+**AD-4.** Vitest runs the tests, except the end-to-end tests (AD-111-1).
 
-*Why:* it works with Vite and TypeScript with little setup.
+*Why:* it works with Vite and TypeScript with little setup. The end-to-end tests are left out
+because they need a real browser, and Vitest runs the UI tests in jsdom, which works out no layout.
+
+**AD-111-1.** Playwright runs the end-to-end tests, in Chromium and WebKit. An end-to-end test uses
+the app in a real browser, as a user would.
+
+*Why:* only a real browser can tell how big a button is, or whether something is cut off. The app is
+for desktop browsers and the iPad's (FR-63-1), and WebKit is the engine of both Safari and Chrome on
+an iPad. The software factory's image already holds Playwright and both browsers, so its runs can run
+these tests with no download.
 
 **AD-5.** Node runs the server.
 
@@ -232,3 +241,15 @@ the final say. It meets FR-97 and FR-99.
 **TD-10.** Tiles are rendered as SVG in code, with no image files. It meets FR-92.
 
 *Why:* SVG stays sharp at any size, so tiles look right as players zoom the board (FR-93).
+
+## T-SEC-8. Running the checks
+
+**TR-111-1.** When a PR is opened or changed, or joins the merge queue, the checks workflow shall
+run every end-to-end test in every browser AD-111-1 names.
+
+**TR-111-2.** When `make check` runs, or `make test` runs with no file, the project's checks shall
+leave out the end-to-end tests (AD-111-1).
+
+*Why:* a software factory run runs `make check` many times, so they would slow each run down.
+`make test` with no file leaves them out too, since the factory needs `make check` to run every test
+that `make test` runs.

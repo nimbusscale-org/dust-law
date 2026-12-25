@@ -4,11 +4,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DemoPage } from "./demo-page.js";
 
-const PLAYERS = [
-  { name: "Red", cssColor: "rgb(214, 39, 40)" },
-  { name: "Blue", cssColor: "rgb(31, 119, 180)" },
-  { name: "Green", cssColor: "rgb(44, 160, 44)" },
-];
+const PLAYERS = [{ name: "Red" }, { name: "Blue" }, { name: "Green" }];
 
 function findPlayer(name: string): Element {
   const [player, ...others] = document.querySelectorAll(
@@ -26,7 +22,7 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe.each(PLAYERS)("$name, when the demo opens", ({ name, cssColor }) => {
+describe.each(PLAYERS)("$name, when the demo opens", ({ name }) => {
   it("has 7 enforcers in their supply and no points", () => {
     const player = findPlayer(name);
 
@@ -38,16 +34,6 @@ describe.each(PLAYERS)("$name, when the demo opens", ({ name, cssColor }) => {
     expect(
       player.querySelector("[data-points-total]")?.textContent.trim(),
     ).toBe("0");
-  });
-
-  it("is named in their player color", () => {
-    const player = findPlayer(name);
-    const nameColors = [player, ...player.querySelectorAll("*")]
-      .filter((element) => element.textContent.trim() === name)
-      .map((element) => getComputedStyle(element).color);
-
-    // FR-127.
-    expect(nameColors).toContain(cssColor);
   });
 });
 

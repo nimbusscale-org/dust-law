@@ -96,6 +96,19 @@ browser, with no mobile app.
 *Accepted gap:* phone browsers aren't blocked, but the game isn't designed or tested for them. It only
 has to work for the small group that plays and tests it.
 
+**FR-111-1.** The app shall make each button at least 44 pixels high and wide.
+
+**FR-111-2.** While its window is at least 507 pixels wide and 600 pixels high, the app shall show
+each screen, on an iPad and on a desktop, with no text or button covering another, and none cut off
+once it's scrolled into view.
+
+*Why:* 507 pixels is the width the app gets on an iPad with another app beside it. An iPad on its
+side can be 768 pixels high or a little less, and the browser's own bars take part of that, so 600
+pixels leaves room for them.
+
+**FR-111-3.** The app shall give text the contrast with its background that level AA of WCAG 2.2
+asks for: at least 4.5 to 1, or 3 to 1 for large text.
+
 **FR-4.** When any player acts, the app shall show the result to every player in that game without
 them reloading the page.
 
@@ -477,7 +490,11 @@ tile.
 **FR-128.** The app shall show every player each tile on the board with any hostile on it, and each
 deployed enforcer, with garrisons marked as garrisons.
 
-**FR-127.** The app shall show each player's display name and enforcers in their player color.
+**FR-111-4.** The app shall show each player's enforcers in their player color, and a mark in that
+color next to their display name.
+
+*Why:* the name itself isn't in the player color, since a light one wouldn't have the contrast
+FR-111-3 asks for.
 
 **FR-95.** The app shall show each player the tiles in their own hand, and never the tiles in
 another player's hand.

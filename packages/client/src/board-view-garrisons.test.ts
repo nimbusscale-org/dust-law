@@ -176,7 +176,7 @@ it("marks only the garrisons, each where its enforcer stood", () => {
   expect(after.slice(1)).toEqual(before.slice(1));
   // FR-128: a garrison stands where it stood as a judge, at the same size.
   expect(after[0]?.transform).toBe(before[0]?.transform);
-  // FR-127.
+  // FR-111-4.
   expect(
     enforcerOf(LEFT_NAME).querySelector(`[fill="${GARRISON_COLOR}"]`),
   ).not.toBeNull();

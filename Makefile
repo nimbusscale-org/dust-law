@@ -18,7 +18,12 @@ check:
 	node_modules/.bin/vitest run
 	node_modules/.bin/vite build packages/client
 
-# With a FILE, Vitest runs only that file's tests, and fails when the path matches no test file.
-# With no FILE, make test runs the same tests as make check.
+# With a FILE, make test runs only that file's tests, and fails when the path matches no test file.
+# Playwright runs a file under e2e/, and Vitest runs any other. With no FILE, make test runs the
+# same tests as make check (TR-111-2).
 test:
+ifneq ($(filter e2e/% ./e2e/% $(CURDIR)/e2e/%,$(FILE)),)
+	node_modules/.bin/playwright test $(FILE)
+else
 	node_modules/.bin/vitest run $(FILE)
+endif

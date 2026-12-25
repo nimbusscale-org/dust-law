@@ -18,6 +18,9 @@ polish.
 Run `make setup` to install the packages, then `npx lefthook install` once to add the pre-commit
 hook, which runs `make check`.
 
+The end-to-end tests in `e2e/` use the demo in real browsers, and `make check` leaves them out. Run
+`npx playwright install` once to download the browsers, then `npx playwright test` to run them all.
+
 ## Demo
 
 The demo is a page for looking at the game while it's being built. Three test players, Red, Blue and

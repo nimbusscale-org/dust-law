@@ -185,7 +185,7 @@ describe("the enforcers on the board", () => {
       const fills = [enforcer, ...enforcer.querySelectorAll("[fill]")].map(
         (part) => part.getAttribute("fill"),
       );
-      // FR-127.
+      // FR-111-4.
       expect(fills).toContain(COLORS[index]);
       // FR-128: no tile covers an enforcer.
       expect(isAboveTiles(enforcer)).toBe(true);
