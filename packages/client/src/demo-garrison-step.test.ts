@@ -127,8 +127,8 @@ function countJudges({ gameState }: Turn): number {
 }
 
 // A game is searched for, not written out, so a change to the shape catalog doesn't leave a test
-// with draws that can't show what it checks. The game ends with the turn that's wanted. Each test
-// gives a first seed that's known to give a short game (CS-113-1).
+// with draws that can't show what it checks. The game ends with the turn that's wanted.
+// `firstSeed` is a seed known to give a short game (CS-113-1).
 function findGame(
   firstSeed: number,
   chooseGarrison: ChooseGarrison,
