@@ -210,7 +210,7 @@ describe.each([
     });
 
     it("splits each points total into the categories", () => {
-      // FR-103: the categories hold every point the player got, each once.
+      // FR-103.
       expect(
         ended.players.map(({ id }) =>
           POINTS_CATEGORIES.map((category) =>

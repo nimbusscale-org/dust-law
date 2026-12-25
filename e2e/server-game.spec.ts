@@ -33,7 +33,7 @@ test("both players see each tile that's laid, and only the asked one has choices
   const redPage = await newTab;
   const bluePage = await openInNewContext(browser, blueAddress);
 
-  // FR-109: the link opens the address it shows.
+  // FR-109.
   expect(redPage.url()).toBe(redAddress);
   // FR-112.
   await expectGameOf(redPage, "Red");
@@ -79,7 +79,7 @@ test("the host is shown each player link once, and no controls over the game", a
   await expect(findLink(page, "Blue").locator("..")).not.toContainText(
     /\bYou\b/,
   );
-  // FR-110: the links page has no game on it.
+  // FR-110.
   await expect(page.locator("[data-space]")).toHaveCount(0);
   await expect(page.locator(CHOICES)).toHaveCount(0);
 

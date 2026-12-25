@@ -107,7 +107,7 @@ describe("the last scoring", () => {
       );
       // FR-102.
       expect(shown.getAttribute("data-scored-feature")).toBe(feature?.type);
-      // FR-102: the awards name only the players who got points.
+      // FR-102.
       expect(namesIn(awards.join()).toSorted()).toEqual(
         feature?.awards.map(({ playerId }) => playerId).toSorted(),
       );

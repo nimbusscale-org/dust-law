@@ -5,7 +5,7 @@ import {
   type Page,
 } from "@playwright/test";
 
-// Zoomed out this far, the board shows a square of 13 tiles on each side.
+// Enough to keep every space a test taps in view.
 const ZOOM_OUT_TAPS = 2;
 // Everything a page can offer a player to choose.
 export const CHOICES = [

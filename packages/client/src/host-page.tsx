@@ -7,7 +7,7 @@ import type { StartGameOnServer } from "./server-connection.js";
 import { SetupScreen } from "./setup-screen.js";
 
 interface StartedGame {
-  // As they were sent, since the host can still change the setup while the server starts the game.
+  // The ones the game started with, without any later change to the setup.
   readonly players: readonly ColoredPlayer[];
   readonly playerLinks: readonly PlayerLink[];
 }
@@ -23,7 +23,7 @@ async function askForPlayerLinks(
     });
     return startGameAnswer.isStarted ? startGameAnswer.playerLinks : undefined;
   } catch {
-    // The server didn't answer in time.
+    // With no answer, the page treats the game as not started, so the host can try again.
     return undefined;
   }
 }
