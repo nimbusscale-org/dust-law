@@ -29,6 +29,7 @@ const PLAYERS: readonly Player[] = ["red", "blue", "green"].map((id) => ({
   id,
   enforcerSupply: 3,
   pointsTotal: 0,
+  hand: [],
 }));
 
 function tileOfShape(shapeId: string): Tile {
@@ -69,6 +70,10 @@ function gameWith(
     scoredFeatures: [],
     bountiesInPlay: BOUNTIES.map(({ name }) => name),
     bountyClaims: [],
+    tileSupply: 0,
+    currentPlayerId: "red",
+    discards: [],
+    step: { name: "lay" },
   };
 }
 
@@ -255,7 +260,12 @@ describe("a claimed bounty's points", () => {
             enforcer(name, "road", [x, 0], x === 0 ? 1 : 0),
           ),
         ),
-        players: names.map((id) => ({ id, enforcerSupply: 3, pointsTotal: 0 })),
+        players: names.map((id) => ({
+          id,
+          enforcerSupply: 3,
+          pointsTotal: 0,
+          hand: [],
+        })),
       },
       { space: { x: 1, y: 0 }, type: "road", index: 0 },
     );

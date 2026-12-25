@@ -90,6 +90,48 @@ body {
   opacity: 0.4;
 }
 
+/* The 3 columns hold a starting hand (FR-20), and each tile keeps its size when another leaves the hand. */
+.demo-hand {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 72px));
+  gap: 6px;
+}
+
+/* Keeps the height of one row when the hand is empty, so the buttons below it don't move. */
+.demo-hand::before {
+  width: 100%;
+  aspect-ratio: 1;
+  content: "";
+}
+
+.demo-hand::before,
+.demo-hand button:first-of-type {
+  grid-area: 1 / 1;
+}
+
+.demo-panel .demo-hand button {
+  padding: 0;
+  overflow: hidden;
+}
+
+.demo-panel .demo-hand button[aria-pressed="true"] {
+  border-color: #33261d;
+  box-shadow: 0 0 0 2px #33261d;
+}
+
+.demo-last-discard {
+  display: grid;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  grid-template-columns: 56px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
 .demo-player-name {
   font-weight: 700;
 }
@@ -178,9 +220,9 @@ body {
     min-height: 0;
   }
 
-  /* The height is fixed because a panel that grew with the garrison decisions, the last scoring or the
-     bounties' list would resize the board under a finger. The least height leaves room for the players'
-     list in a short window. */
+  /* The height is fixed because a panel that grew with the last discard, the garrison decisions, the last
+     scoring or the claims in the bounties' list would resize the board under a finger. The least height
+     leaves room for the players' list in a short window. */
   .demo-panel {
     box-sizing: border-box;
     flex-shrink: 0;
@@ -202,6 +244,7 @@ body {
     flex: 1;
   }
 
+  .demo-last-discard,
   .demo-garrison-decisions,
   .demo-last-scoring,
   .demo-bounties {

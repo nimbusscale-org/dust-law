@@ -30,13 +30,21 @@ function describeGoal(bountyName: BountyName): string {
 
 // Meets FR-101.
 export function DemoBountyList({
+  bountiesInPlay,
   bountyClaims,
 }: {
+  readonly bountiesInPlay: readonly BountyName[];
   readonly bountyClaims: readonly BountyClaim[];
 }): ReactNode {
+  // A claimed bounty isn't in play any more (FR-83), but it's still one of the game's.
+  const gameBounties = BOUNTIES.filter(
+    ({ name }) =>
+      bountiesInPlay.includes(name) ||
+      bountyClaims.some(({ bountyName }) => bountyName === name),
+  );
   return (
     <ul className="demo-bounties">
-      {BOUNTIES.map(({ name, points }) => (
+      {gameBounties.map(({ name, points }) => (
         <li key={name} data-bounty={name}>
           <div>
             <span className="demo-bounty-name">{name}</span>:{" "}

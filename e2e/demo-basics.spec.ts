@@ -3,7 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { openDemo } from "./open-demo.js";
 
 const SEED = 1;
-const MOST_DRAWS = 50;
 const SMALLEST_BUTTON_PIXELS = 44;
 
 const WINDOW_SIZES = [
@@ -18,20 +17,11 @@ async function goToLayStep(page: Page): Promise<void> {
   await expect(page.locator("[data-picked-tile]")).toBeVisible();
 }
 
-// A tile with no segment has no deploy step, and one that fits nowhere as it's turned can't be laid,
-// so this draws until the picked tile has a segment and a space.
+// Only the start tile is on the board, so any tile in the hand can be laid as it is, and has a segment
+// to deploy on.
 async function goFromLayStepToDeployStep(page: Page): Promise<void> {
-  const segments = page.locator("[data-picked-tile] [data-segment]");
-  const spaces = page.locator("[data-highlighted-space]");
-  for (
-    let draws = 0;
-    draws < MOST_DRAWS &&
-    ((await segments.count()) === 0 || (await spaces.count()) === 0);
-    draws += 1
-  ) {
-    await page.getByRole("button", { name: "Draw another tile" }).click();
-  }
-  await spaces.first().click();
+  await page.locator('[data-hand-tile="1"]').click();
+  await page.locator("[data-highlighted-space]").first().click();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
 }
 

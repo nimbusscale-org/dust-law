@@ -24,8 +24,11 @@ The end-to-end tests in `e2e/` use the demo in real browsers, and `make check` l
 ## Demo
 
 The demo is a page for looking at the game while it's being built. Three test players, Red, Blue and
-Green, take turns laying random tiles, deploying enforcers, leaving garrisons, scoring and claiming
-bounties, and you make every player's choices. It has no server, and it isn't part of the game.
+Green, play a whole game of 10 tiles each, from the start tile to the winners, and you make every
+player's choices. Pick a tile from the hand, rotate it, and tap a highlighted space to lay it. Then
+deploy an enforcer or skip, and choose any garrisons. The demo scores, draws and starts the next turn
+on its own. When no tile in the hand fits, tap one to discard it. Reload the page to start another
+game. The demo has no server, and it isn't part of the game.
 
 Each merge to `main` puts the newest demo up at <https://dust-law.projects.jjk3.com>.
 
