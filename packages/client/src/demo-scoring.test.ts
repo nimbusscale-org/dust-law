@@ -115,19 +115,22 @@ function* playTurns(
 function findGame(
   firstSeed: number,
   chooseSegment: ChooseSegment,
-  isWanted: (turn: Turn, previousTurn: Turn | undefined) => boolean,
+  isWanted: (turn: Turn, previousTurns: readonly Turn[]) => boolean,
 ): Game {
   for (let seed = firstSeed; seed < firstSeed + SEEDS_TO_TRY; seed += 1) {
     const turns: Turn[] = [];
     for (const turn of playTurns(seed, chooseSegment)) {
-      const previousTurn = turns.at(-1);
-      turns.push(turn);
-      if (isWanted(turn, previousTurn)) {
-        return { seed, turns, lastTurn: turn };
+      if (isWanted(turn, turns)) {
+        return { seed, turns: [...turns, turn], lastTurn: turn };
       }
+      turns.push(turn);
     }
   }
   throw new Error("No seed gives the game this test needs.");
+}
+
+function isDeploySkipped({ deployable, chosen }: Turn): boolean {
+  return deployable.length > 0 && chosen === undefined;
 }
 
 function segmentName({ space, type, index }: EnforcerSegment): string {
@@ -294,8 +297,8 @@ describe("the last scoring", () => {
     const game = findGame(
       16,
       deployOnFirst,
-      ({ deployable, scoredFeatures }, previousTurn) =>
-        previousTurn?.scoredFeatures.length === 1 &&
+      ({ deployable, scoredFeatures }, previousTurns) =>
+        previousTurns.at(-1)?.scoredFeatures.length === 1 &&
         deployable.length > 0 &&
         scoredFeatures.length === 0,
     );
@@ -321,12 +324,13 @@ describe.each([
   { mode: "in StrictMode", wrapper: StrictMode },
 ])("a game in the demo $mode", ({ wrapper }) => {
   it("keeps each player's points total and enforcers up to date", () => {
-    // The shortest games end before the first skipped deploy, so this seed's game is a turn longer.
     const { seed, turns } = findGame(
       479,
       skipEveryFourth,
-      ({ after }) =>
-        after.players.filter(({ pointsTotal }) => pointsTotal > 0).length > 1,
+      (turn, previousTurns) =>
+        [...previousTurns, turn].some(isDeploySkipped) &&
+        turn.after.players.filter(({ pointsTotal }) => pointsTotal > 0).length >
+          1,
     );
     render(createElement(wrapper, null, createElement(DemoPage, { seed })));
 
