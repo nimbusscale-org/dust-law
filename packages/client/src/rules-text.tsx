@@ -55,8 +55,8 @@ function Goal(): ReactNode {
   );
 }
 
-// Repeats FR-40, FR-45, FR-47, FR-49, FR-50, FR-52, FR-59, FR-70, FR-75, FR-81, FR-120, FR-121 and
-// FR-121-1.
+// Repeats FR-40, FR-45, FR-47, FR-49, FR-50, FR-52, FR-59, FR-70, FR-75, FR-79, FR-81, FR-82,
+// FR-120, FR-121 and FR-121-1.
 function Turn(): ReactNode {
   return (
     <RulesPart name="turn" heading="Your turn">
