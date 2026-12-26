@@ -4,10 +4,12 @@ import {
   findContrastProblems,
   findHiddenItemsInPage,
   findSmallButtons,
+  openRules,
   WINDOW_SIZES,
 } from "./page-checks.js";
 
 const SEED = 1;
+const RULES = "[data-rules]";
 
 async function goToLayStep(page: Page): Promise<void> {
   await openDemo(page, SEED);
@@ -55,6 +57,17 @@ for (const { name, width, height } of WINDOW_SIZES) {
       await goFromLayStepToDeployStep(page);
       // FR-111-3: a text whose contrast axe can't work out is a problem too.
       expect(await findContrastProblems(page)).toEqual([]);
+    });
+
+    test("the rules are readable, and easy to tap", async ({ page }) => {
+      await openRules(page);
+
+      // FR-111-1.
+      expect(await findSmallButtons(page)).toEqual([]);
+      // FR-111-2.
+      expect(await findHiddenItemsInPage(page, RULES)).toEqual([]);
+      // FR-111-3: a text whose contrast axe can't work out is a problem too.
+      expect(await findContrastProblems(page, RULES)).toEqual([]);
     });
   });
 }

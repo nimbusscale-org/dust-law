@@ -13,6 +13,7 @@ import {
   type GameSetupDraft,
 } from "./game-setup-draft.js";
 import "./game-page.css";
+import { RulesButton } from "./rules-button.js";
 import { SetupPlayerRow } from "./setup-player-row.js";
 import { SetupProblems } from "./setup-problems.js";
 
@@ -102,7 +103,10 @@ export function SetupScreen({
   };
   return (
     <main className="text-page setup-screen">
-      <h1>Dust Law</h1>
+      <div className="setup-heading">
+        <h1>Dust Law</h1>
+        <RulesButton />
+      </div>
       <SetupPlayers draft={draft} onChange={setDraft} />
       <TilesPerPlayer draft={draft} onChange={setDraft} />
       <div className="setup-start">

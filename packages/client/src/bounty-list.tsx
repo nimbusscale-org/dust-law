@@ -4,29 +4,9 @@ import {
   type BountyName,
 } from "@dust-law/engine/src/bounty.js";
 import type { ReactNode } from "react";
+import { BountyDescription } from "./bounty-description.js";
 import { PlayerName } from "./player-name.js";
 import { formatPoints } from "./format-points.js";
-
-function describeGoal(bountyName: BountyName): string {
-  switch (bountyName) {
-    case "Big Walls":
-      return "Get points from a bastion of 6 or more tiles";
-    case "Long Haul":
-      return "Get points from a road of 6 or more tiles";
-    case "Clean Sweep":
-      return "Get points from a bastion with a gang stronghold";
-    case "Clear the Road":
-      return "Get points from a road with a raider camp";
-    case "Frontier":
-      return "Get points from 2 outposts";
-    case "Full Patrol":
-      return "Get points from a bastion, a road and an outpost";
-    case "Lockdown":
-      return "Have 2 garrisons on the board";
-    case "All Hands":
-      return "Have all your enforcers on the board on your turn";
-  }
-}
 
 // Meets FR-101.
 export function BountyList({
@@ -46,10 +26,7 @@ export function BountyList({
     <ul className="bounties">
       {gameBounties.map(({ name, points }) => (
         <li key={name} data-bounty={name}>
-          <div>
-            <span className="bounty-name">{name}</span>: {formatPoints(points)}
-          </div>
-          <div>{describeGoal(name)}</div>
+          <BountyDescription name={name} points={points} />
           <ul className="awards">
             {bountyClaims
               .filter(({ bountyName }) => bountyName === name)

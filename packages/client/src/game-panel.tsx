@@ -3,6 +3,7 @@ import { BountyList } from "./bounty-list.js";
 import { GarrisonDecisions } from "./garrison-decisions.js";
 import { Hand } from "./hand.js";
 import { LastDiscard } from "./last-discard.js";
+import { RulesButton } from "./rules-button.js";
 import { ScoringList } from "./scoring-list.js";
 import { PlayerList } from "./player-list.js";
 import { ScoringLog } from "./scoring-log.js";
@@ -30,9 +31,12 @@ function TileControls({
           </button>
         </>
       )}
-      <div>
-        Tiles left to draw:{" "}
-        <span data-tile-supply>{game.gameView.tileSupply}</span>
+      <div className="tile-supply-row">
+        <span>
+          Tiles left to draw:{" "}
+          <span data-tile-supply>{game.gameView.tileSupply}</span>
+        </span>
+        <RulesButton />
       </div>
     </div>
   );
