@@ -197,7 +197,7 @@ wasteland on all four edges, one wasteland segment covering the whole tile, and 
 **FR-19.** When a game starts, the app shall pick 3 of the bounties in FR-80 at random and show them
 to every player.
 
-**FR-20.** When a game starts, the app shall draw 3 tiles for each player as their starting hand.
+**FR-124-1.** When a game starts, the app shall draw 2 tiles for each player as their starting hand.
 
 **FR-21.** When a game starts, the app shall pick a turn order at random and keep it for the rest of
 the game.

@@ -80,7 +80,7 @@ it.each([
   },
   {
     played: "in turn, when several players are asked",
-    firstSeed: 18,
+    firstSeed: 6,
     chooseGarrison: ({ judgeSegments }: GarrisonChoice, choiceIndex: number) =>
       choiceIndex % 2 === 0 ? judgeSegments[0] : undefined,
     isWanted: (choices: readonly GarrisonChoice[]) =>

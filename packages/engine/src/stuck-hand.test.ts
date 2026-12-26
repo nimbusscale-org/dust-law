@@ -88,17 +88,13 @@ function handsOf({ players }: GameState): readonly (readonly Tile[])[] {
 
 describe("a discard", () => {
   it("draws a replacement and ends the turn, with nothing else changed", () => {
-    const start = stuckState({ red: [OPEN, ROAD, OUTPOST], blue: [WALL] });
+    const start = stuckState({ red: [OPEN, ROAD], blue: [WALL] });
 
     const ended = apply(start, discard(1));
 
     // FR-47, FR-49.
     expect(handsOf(ended)).toEqual([
-      [
-        OPEN,
-        OUTPOST,
-        drawTile(BASTION_BOARD, createRandomNumberGenerator(SEED)),
-      ],
+      [OPEN, drawTile(BASTION_BOARD, createRandomNumberGenerator(SEED))],
       [WALL],
     ]);
     // FR-38.

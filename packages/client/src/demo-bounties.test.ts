@@ -100,7 +100,7 @@ describe("a claimed bounty", () => {
   }>([
     {
       title: "claimed by a player who isn't the current one",
-      firstSeed: 43,
+      firstSeed: 218,
       isWanted: ({ claims, takenActions }) =>
         claims.length === 1 &&
         claims[0]?.awards.length === 1 &&
@@ -108,7 +108,7 @@ describe("a claimed bounty", () => {
     },
     {
       title: "split between two players",
-      firstSeed: 1,
+      firstSeed: 6003,
       isWanted: ({ claims }) =>
         claims.some(({ awards }) => awards.length === 2),
     },

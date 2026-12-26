@@ -17,7 +17,7 @@ const LAID_TILES = 3;
 
 async function expectGameOf(page: Page, playerName: string): Promise<void> {
   await expect(page.locator(`[data-viewer="${playerName}"]`)).toBeVisible();
-  await expect(page.locator("[data-hand-tile]")).toHaveCount(3);
+  await expect(page.locator("[data-hand-tile]")).toHaveCount(2);
 }
 
 test("both players see each tile that's laid, and only the asked one has choices", async ({
