@@ -41,7 +41,7 @@ function findSegmentChoices({ gameView, offersChoices }: ShownGame): {
     };
   }
   return offersChoices && step.name === "garrison"
-    ? { garrisonChoices: step.choices[0]?.judgeSegments ?? [] }
+    ? { garrisonChoices: step.choices[0]?.enforcerSegments ?? [] }
     : {};
 }
 

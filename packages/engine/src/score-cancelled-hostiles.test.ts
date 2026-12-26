@@ -113,12 +113,12 @@ function summaryOf({
   type,
   awards,
   garrisonBonuses,
-  cancelledHostileCount,
+  playerCounts,
 }: ScoredFeature): {
   readonly type: string;
   readonly awards: readonly string[];
   readonly garrisonBonuses: readonly string[];
-  readonly cancelledHostileCount: number;
+  readonly cancelled: readonly string[];
 } {
   return {
     type,
@@ -131,7 +131,12 @@ function summaryOf({
           `${playerId} ${segmentText(garrisonSegment)}: ${String(points)}`,
       )
       .sort(),
-    cancelledHostileCount,
+    cancelled: playerCounts
+      .map(
+        ({ playerId, cancelledHostileCount }) =>
+          `${playerId} ${String(cancelledHostileCount)}`,
+      )
+      .sort(),
   };
 }
 
@@ -191,12 +196,12 @@ describe("a road that loops back to a bastion with a garrison", () => {
         rider.segment,
       );
 
-      // FR-76, FR-78.
+      // FR-121-4, FR-121-6.
       expect(summaryOf(scoredFeature)).toEqual({
         type: "road",
         awards: [`red ${String(share)}`],
         garrisonBonuses: ["red 0,-1 bastion #0: 2"],
-        cancelledHostileCount: 1,
+        cancelled: ["red 1"],
       });
       expect(pointsTotals(gameState)).toEqual({
         red: 12 + share + 2,
@@ -231,7 +236,7 @@ describe("hostiles on a road between two bastions with garrisons", () => {
     riderOwners: readonly string[];
     hostiles: number;
     awards: readonly string[];
-    cancelled: number;
+    cancelled: readonly string[];
   }>([
     {
       title: "cancel one each for one owner",
@@ -239,15 +244,7 @@ describe("hostiles on a road between two bastions with garrisons", () => {
       riderOwners: ["red"],
       hostiles: 3,
       awards: ["red 2"],
-      cancelled: 2,
-    },
-    {
-      title: "cancel one each for two owners",
-      secondOwner: "blue",
-      riderOwners: ["red", "blue"],
-      hostiles: 3,
-      awards: ["blue 1", "red 1"],
-      cancelled: 2,
+      cancelled: ["red 2"],
     },
     {
       title: "cancel only for the owner with a rider",
@@ -255,23 +252,7 @@ describe("hostiles on a road between two bastions with garrisons", () => {
       riderOwners: ["red"],
       hostiles: 2,
       awards: ["red 2"],
-      cancelled: 1,
-    },
-    {
-      title: "cancel no more than the road has",
-      secondOwner: "red",
-      riderOwners: ["red"],
-      hostiles: 1,
-      awards: ["red 4"],
-      cancelled: 1,
-    },
-    {
-      title: "cancel nothing when neither owner has a rider",
-      secondOwner: "red",
-      riderOwners: ["blue"],
-      hostiles: 1,
-      awards: ["blue 2"],
-      cancelled: 0,
+      cancelled: ["red 1"],
     },
   ])("$title", (scenario) => {
     const { gameState, scoredFeature } = scoreFeature(
@@ -285,16 +266,16 @@ describe("hostiles on a road between two bastions with garrisons", () => {
       { space: { x: 0, y: 1 }, type: "road", index: 0 },
     );
 
-    // FR-78.
+    // FR-121-6.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "road",
       awards: scenario.awards,
-      // FR-76.
+      // FR-121-4.
       garrisonBonuses: [
         "red 0,0 bastion #0: 2",
         `${scenario.secondOwner} 0,5 bastion #0: 2`,
       ].sort(),
-      cancelledHostileCount: scenario.cancelled,
+      cancelled: scenario.cancelled,
     });
     // FR-75.
     expect(enforcerTexts(gameState)).toEqual(

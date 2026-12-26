@@ -162,7 +162,7 @@ describe("a feature one player controls", () => {
     ({ owners, hostiles, winner }) => {
       const { gameState, points, awards } = scoreRoad({ owners, hostiles });
 
-      // FR-65, FR-66.
+      // FR-121-7, FR-121-9.
       expect(points).toBe(7);
       expect(awards).toEqual([`${winner} 7`]);
       expect(pointsTotals(gameState)).toEqual({
@@ -184,7 +184,7 @@ describe("a feature the hostile side controls", () => {
     ({ owners, hostiles }) => {
       const { gameState, points, awards } = scoreRoad({ owners, hostiles });
 
-      // FR-65, FR-67.
+      // FR-121-7, FR-121-8.
       expect(points).toBe(7);
       expect(awards).toEqual([]);
       expect(pointsTotals(gameState)).toEqual({ red: 12, blue: 5, green: 0 });
@@ -251,7 +251,7 @@ describe("a tie for a feature", () => {
         green: greenShare = 0,
       } = shares;
 
-      // FR-65, FR-68.
+      // FR-121-7, FR-121-9.
       expect(points).toBe(7);
       expect(awards).toEqual(
         Object.entries(shares)

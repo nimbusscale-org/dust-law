@@ -153,7 +153,7 @@ it("a whole game from fixed actions ends with the right points totals", () => {
     });
   }
 
-  // FR-66, FR-68, FR-76, FR-81, FR-88, FR-90.
+  // FR-121-9, FR-121-4, FR-81, FR-88, FR-90.
   expect(pointsAfterTurns).toEqual(
     TURNS.map(({ title, red, blue }) => ({ title, red, blue })),
   );

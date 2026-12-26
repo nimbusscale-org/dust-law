@@ -170,7 +170,7 @@ describe("a turn", () => {
       step: {
         name: "garrison",
         laidSpace: FINISHING_SPACE,
-        choices: [{ playerId: "red", judgeSegments: [judgeSegment] }],
+        choices: [{ playerId: "red", enforcerSegments: [judgeSegment] }],
       },
     });
 

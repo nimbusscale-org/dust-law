@@ -11,15 +11,17 @@ export function GarrisonDecisions({
 }): ReactNode {
   return (
     <ul className="garrison-decisions">
-      {decisions.map(({ choice: { playerId, judgeSegments }, leftSegment }) => (
-        <li
-          key={judgeSegments.map(segmentName).join()}
-          data-garrison-decision={playerId}
-        >
-          <PlayerName name={playerId} /> left{" "}
-          {leftSegment === undefined ? "no" : "a"} garrison
-        </li>
-      ))}
+      {decisions.map(
+        ({ choice: { playerId, enforcerSegments }, leftSegment }) => (
+          <li
+            key={enforcerSegments.map(segmentName).join()}
+            data-garrison-decision={playerId}
+          >
+            <PlayerName name={playerId} /> left{" "}
+            {leftSegment === undefined ? "no" : "a"} garrison
+          </li>
+        ),
+      )}
     </ul>
   );
 }

@@ -18,10 +18,11 @@ import {
 } from "./demo-playthrough.test-helper.js";
 import { findButton, findOne } from "./page-queries.test-helper.js";
 
-// Garrisons and enforcers on roads lead to bonuses and cancelled hostiles.
+// Ranks garrisons first, then riders, because a garrison bonus needs a garrison and a scored road
+// (FR-121-4).
 const STRATEGY: Strategy = {
   segmentsToTry: (deployable) => [...deployable, undefined],
-  chooseGarrison: ({ judgeSegments }) => judgeSegments[0],
+  chooseGarrison: ({ enforcerSegments }) => enforcerSegments[0],
   rankTurn: ({ after: { deployedEnforcers } }) =>
     2 * deployedEnforcers.filter(({ isGarrison }) => isGarrison).length +
     deployedEnforcers.filter(({ segment }) => segment.type === "road").length,
@@ -47,13 +48,7 @@ it.each([
       garrisonBonuses.length > 0 && awards.length === 0,
   },
   {
-    shown: "how many hostiles the garrisons cancelled",
-    firstSeed: 5088,
-    isWantedRoad: ({ cancelledHostileCount }: ScoredFeature) =>
-      cancelledHostileCount > 0,
-  },
-  {
-    shown: "neither for a road that ends at no garrison",
+    shown: "no bonus for a road that ends at no garrison",
     firstSeed: 5,
     isWantedRoad: ({ garrisonBonuses }: ScoredFeature) =>
       garrisonBonuses.length === 0,
@@ -83,15 +78,7 @@ it.each([
   );
   // FR-102: a bonus isn't one of the road's own points.
   expect(/no one/i.test(shownRoad.textContent)).toBe(road?.awards.length === 0);
-  // FR-102: what was scored says how many hostiles the garrisons cancelled.
-  expect(
-    [...shownRoad.querySelectorAll("[data-cancelled-hostiles]")].map(
-      (cancelled) => cancelled.textContent.trim(),
-    ),
-  ).toEqual(
-    [road?.cancelledHostileCount].filter((count) => count !== 0).map(String),
-  );
-  // FR-76, FR-100: each bonus is in its owner's points total.
+  // FR-121-4, FR-100: each bonus is in its owner's points total.
   expect(shownPlayers()).toEqual(expectedPlayers(game.lastTurn.after));
 });
 

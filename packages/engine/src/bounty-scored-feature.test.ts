@@ -309,7 +309,9 @@ it("Clear the Road counts a raider camp that a garrison cancelled", () => {
   );
 
   // FR-86: the road's hostiles include the cancelled one.
-  expect(scoredFeature.cancelledHostileCount).toBe(1);
+  expect(scoredFeature.playerCounts).toEqual([
+    { playerId: "red", count: 1, cancelledHostileCount: 1 },
+  ]);
   expect(scoredFeature.hostileCount).toBe(1);
   // FR-86.
   expect(claimTexts(checkBounties(gameState, "green").claims)).toEqual([

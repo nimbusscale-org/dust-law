@@ -9,7 +9,11 @@ import type {
   GameState,
   Player,
 } from "./game-state.js";
-import { garrisonsTouchedBy } from "./garrison.js";
+import {
+  countRoadsScoredEarlier,
+  garrisonsTouchedBy,
+  outpostSegmentAt,
+} from "./garrison.js";
 import { lastTurnNumber } from "./turn-number.js";
 
 const POINTS_PER_GARRISON_BONUS = 2;
@@ -28,6 +32,8 @@ export interface GarrisonBonus {
 export interface PlayerCount {
   readonly playerId: string;
   readonly count: number;
+  // How many hostiles on the feature the player's own garrisons cancelled for them (FR-121-6).
+  readonly cancelledHostileCount: number;
 }
 
 export interface ScoredFeature {
@@ -41,8 +47,7 @@ export interface ScoredFeature {
   readonly garrisonBonuses: readonly GarrisonBonus[];
   // Includes the ones garrisons cancelled.
   readonly hostileCount: number;
-  readonly cancelledHostileCount: number;
-  // One for each player with an enforcer on the feature, in turn order (FR-64, FR-65).
+  // One for each player with an enforcer on the feature, in turn order (FR-64, FR-121-7).
   readonly playerCounts: readonly PlayerCount[];
   // The turn it was scored on, from 1. Final scoring has the last turn's.
   readonly turnNumber: number;
@@ -73,7 +78,7 @@ function scorableFeatureOf(
   if (type === "outpost") {
     return tileAt(board, space)?.hasOutpost === true
       ? {
-          segments: [{ space, type, index: 0 }],
+          segments: [outpostSegmentAt(space)],
           hostileCount: 0,
           points: countOutpostPoints(board, space),
           touchedGarrisons: [],
@@ -98,29 +103,36 @@ function countOwnedBy(
   return enforcers.filter(({ playerId }) => playerId === id).length;
 }
 
-// Meets FR-78.
-function countCancelledHostiles(
-  { hostileCount, touchedGarrisons }: ScorableFeature,
-  enforcersOnFeature: readonly DeployedEnforcer[],
-): number {
-  const cancellingGarrisons = touchedGarrisons.filter((garrison) =>
-    enforcersOnFeature.some(({ playerId }) => playerId === garrison.playerId),
-  );
-  return Math.min(hostileCount, cancellingGarrisons.length);
+function toGarrisonBonus({
+  playerId,
+  segment,
+}: DeployedEnforcer): GarrisonBonus {
+  return {
+    playerId,
+    garrisonSegment: segment,
+    points: POINTS_PER_GARRISON_BONUS,
+  };
 }
 
-// Meets FR-76.
 function garrisonBonusesFor(
+  gameState: GameState,
   type: EnforcerSegment["type"],
-  { touchedGarrisons }: ScorableFeature,
+  { segments, touchedGarrisons }: ScorableFeature,
+  enforcersOnFeature: readonly DeployedEnforcer[],
 ): readonly GarrisonBonus[] {
-  return type === "road"
-    ? touchedGarrisons.map(({ playerId, segment }) => ({
-        playerId,
-        garrisonSegment: segment,
-        points: POINTS_PER_GARRISON_BONUS,
-      }))
-    : [];
+  if (type === "road") {
+    // FR-121-4.
+    return touchedGarrisons.map(toGarrisonBonus);
+  }
+  // FR-121-5. FR-70 and FR-121-1 have a garrison left before its bastion or outpost is scored, so each
+  // one on the feature is new.
+  const newGarrisons = enforcersOnFeature.filter(
+    ({ isGarrison }) => isGarrison === true,
+  );
+  const roadCount = countRoadsScoredEarlier(gameState, segments);
+  return newGarrisons.flatMap((garrison) =>
+    Array.from({ length: roadCount }, () => toGarrisonBonus(garrison)),
+  );
 }
 
 export function sumPointsOf(
@@ -132,37 +144,57 @@ export function sumPointsOf(
     .reduce((sum, { points }) => sum + points, 0);
 }
 
-// FR-64, FR-65.
+// FR-64, FR-121-6, FR-121-7.
 function countPlayerSides(
   players: readonly Player[],
+  { hostileCount, touchedGarrisons }: ScorableFeature,
   enforcersOnFeature: readonly DeployedEnforcer[],
 ): readonly PlayerCount[] {
   return players
     .map((player) => ({
       playerId: player.id,
       count: countOwnedBy(enforcersOnFeature, player),
+      cancelledHostileCount: Math.min(
+        hostileCount,
+        countOwnedBy(touchedGarrisons, player),
+      ),
     }))
     .filter(({ count }) => count > 0);
 }
 
+// The hostile side's count against the player (FR-121-7).
+export function countHostilesFaced(
+  { hostileCount }: Pick<ScoredFeature, "hostileCount">,
+  { cancelledHostileCount }: PlayerCount,
+): number {
+  return hostileCount - cancelledHostileCount;
+}
+
 function awardsFor(
-  { points, hostileCount }: Pick<ScorableFeature, "points" | "hostileCount">,
+  feature: Pick<ScorableFeature, "points" | "hostileCount">,
   playerCounts: readonly PlayerCount[],
 ): readonly Award[] {
-  const highestCount = Math.max(
-    hostileCount,
-    ...playerCounts.map(({ count }) => count),
+  // FR-121-8.
+  const playersLeftIn = playerCounts.filter(
+    (playerCount) =>
+      countHostilesFaced(feature, playerCount) <= playerCount.count,
   );
-  // FR-66, FR-67, FR-68.
-  const topPlayerSides = playerCounts.filter(
+  const highestCount = Math.max(...playersLeftIn.map(({ count }) => count));
+  const topPlayers = playersLeftIn.filter(
     ({ count }) => count === highestCount,
   );
-  const topSideCount =
-    topPlayerSides.length + (hostileCount === highestCount ? 1 : 0);
-  const share = Math.floor(points / topSideCount);
-  return share === 0
-    ? []
-    : topPlayerSides.map(({ playerId }) => ({ playerId, points: share }));
+  // FR-121-9.
+  return topPlayers
+    .map((playerCount) => {
+      const isHostileSideTied =
+        countHostilesFaced(feature, playerCount) === playerCount.count;
+      const divisor = topPlayers.length + (isHostileSideTied ? 1 : 0);
+      return {
+        playerId: playerCount.playerId,
+        points: Math.floor(feature.points / divisor),
+      };
+    })
+    .filter(({ points }) => points > 0);
 }
 
 export function returnEnforcers(
@@ -220,26 +252,19 @@ export function scoreFeature(
   const isOnFeature = (enforcer: DeployedEnforcer): boolean =>
     feature.segments.some((scored) => isSameSegment(scored, enforcer.segment));
   const enforcersOnFeature = deployedEnforcers.filter(isOnFeature);
-  const cancelledHostileCount = countCancelledHostiles(
-    feature,
-    enforcersOnFeature,
-  );
-  const playerCounts = countPlayerSides(players, enforcersOnFeature);
-  const awards = awardsFor(
-    {
-      points: feature.points,
-      hostileCount: feature.hostileCount - cancelledHostileCount,
-    },
-    playerCounts,
-  );
+  const playerCounts = countPlayerSides(players, feature, enforcersOnFeature);
   const scoredFeature: ScoredFeature = {
     type: segment.type,
     segments: feature.segments,
     points: feature.points,
-    awards,
-    garrisonBonuses: garrisonBonusesFor(segment.type, feature),
+    awards: awardsFor(feature, playerCounts),
+    garrisonBonuses: garrisonBonusesFor(
+      gameState,
+      segment.type,
+      feature,
+      enforcersOnFeature,
+    ),
     hostileCount: feature.hostileCount,
-    cancelledHostileCount,
     playerCounts,
     turnNumber: lastTurnNumber(gameState),
   };
@@ -257,7 +282,7 @@ export function scoreLaidTile(
   const { features, outposts } = findFinished(gameState.board, laidSpace);
   const oneSegmentPerFeature: readonly EnforcerSegment[] = [
     ...features.flatMap(({ segments }) => segments.slice(0, 1)),
-    ...outposts.map((space) => ({ space, type: "outpost" as const, index: 0 })),
+    ...outposts.map(outpostSegmentAt),
   ];
   let scoredGameState = gameState;
   const scoredFeatures: ScoredFeature[] = [];

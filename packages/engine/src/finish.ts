@@ -1,24 +1,18 @@
 import { adjacentSpaces, surroundingSpaces, tileAt } from "./board.js";
 import type { Board, Space } from "./board.js";
-import { featureOf, isSameSegment, segmentsOnTile } from "./feature.js";
+import {
+  featureOf,
+  isSameSegment,
+  segmentEdges,
+  segmentsOnTile,
+} from "./feature.js";
 import type { Feature, LaidSegment } from "./feature.js";
 import { OPPOSITE_EDGE } from "./placement.js";
-import type { Edge, Tile } from "./tile.js";
+import type { Tile } from "./tile.js";
 
 export interface Finished {
   readonly features: readonly Feature[];
   readonly outposts: readonly Space[];
-}
-
-function segmentEdges(tile: Tile, segment: LaidSegment): readonly Edge[] {
-  switch (segment.type) {
-    case "bastion":
-      return tile.bastionSegments[segment.index]?.edges ?? [];
-    case "road":
-      return tile.roadSegments[segment.index]?.edges ?? [];
-    case "wasteland":
-      return [];
-  }
 }
 
 // Meets FR-56 and FR-57. A wasteland is never finished (F-SEC-9).

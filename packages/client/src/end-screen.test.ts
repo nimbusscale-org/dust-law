@@ -44,8 +44,11 @@ function feature(
       points: 2,
     })),
     hostileCount: 0,
-    cancelledHostileCount: 0,
-    playerCounts: awards.map(({ playerId }) => ({ playerId, count: 1 })),
+    playerCounts: awards.map(({ playerId }) => ({
+      playerId,
+      count: 1,
+      cancelledHostileCount: 0,
+    })),
     turnNumber,
   };
 }

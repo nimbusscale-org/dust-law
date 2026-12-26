@@ -24,7 +24,7 @@ const CSS_COLORS = new Map([
 ]);
 const STRATEGY: Strategy = {
   segmentsToTry: (deployable) => deployable,
-  chooseGarrison: ({ judgeSegments }) => judgeSegments[0],
+  chooseGarrison: ({ enforcerSegments }) => enforcerSegments[0],
   rankTurn: ({ after }) => after.deployedEnforcers.length,
 };
 

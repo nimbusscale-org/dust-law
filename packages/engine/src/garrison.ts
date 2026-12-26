@@ -1,7 +1,7 @@
-import { tileAt } from "./board.js";
+import { adjacentSpaces, tileAt } from "./board.js";
 import type { Board, Space } from "./board.js";
 import { borderedBastionSegments } from "./feature-points.js";
-import { featureOf, isSameSegment } from "./feature.js";
+import { featureOf, isSameSegment, segmentEdges } from "./feature.js";
 import type { Feature, LaidSegment } from "./feature.js";
 import { findFinished } from "./finish.js";
 import type {
@@ -9,11 +9,12 @@ import type {
   EnforcerSegment,
   GameState,
 } from "./game-state.js";
+import { lastTurnNumber } from "./turn-number.js";
 
-// One player's choice in one bastion.
+// One player's choice about one bastion or outpost.
 export interface GarrisonChoice {
   readonly playerId: string;
-  readonly judgeSegments: readonly EnforcerSegment[];
+  readonly enforcerSegments: readonly EnforcerSegment[];
 }
 
 export interface GarrisonLeaving {
@@ -23,38 +24,47 @@ export interface GarrisonLeaving {
 }
 
 function isOnOneOf(
-  segments: readonly LaidSegment[],
+  segments: readonly EnforcerSegment[],
   { segment }: DeployedEnforcer,
 ): boolean {
   return segments.some((candidate) => isSameSegment(candidate, segment));
 }
 
-// Meets FR-70.
+export function outpostSegmentAt(space: Space): EnforcerSegment {
+  return { space, type: "outpost", index: 0 };
+}
+
+// Meets FR-70 and FR-121-1.
 function garrisonChoicesOf(
   { board, deployedEnforcers }: GameState,
   playerId: string,
   laidSpace: Space,
 ): readonly GarrisonChoice[] {
-  return findFinished(board, laidSpace)
-    .features.filter(({ type }) => type === "bastion")
-    .map(({ segments }) =>
+  const { features, outposts } = findFinished(board, laidSpace);
+  return [
+    ...features
+      .filter(({ type }) => type === "bastion")
+      .map(({ segments }) => segments),
+    ...outposts.map((space) => [outpostSegmentAt(space)]),
+  ]
+    .map((segments) =>
       deployedEnforcers.filter(
         (enforcer) =>
           enforcer.playerId === playerId && isOnOneOf(segments, enforcer),
       ),
     )
     .filter(
-      (judges) =>
-        judges.length > 0 &&
-        !judges.some(({ isGarrison }) => isGarrison === true),
+      (enforcers) =>
+        enforcers.length > 0 &&
+        !enforcers.some(({ isGarrison }) => isGarrison === true),
     )
-    .map((judges) => ({
+    .map((enforcers) => ({
       playerId,
-      judgeSegments: judges.map(({ segment }) => segment),
+      enforcerSegments: enforcers.map(({ segment }) => segment),
     }));
 }
 
-// The choices are in the sequence the players are asked (FR-71, FR-72).
+// The choices are in the sequence the players are asked (FR-71, FR-121-2).
 export function findGarrisonChoices(
   gameState: GameState,
   currentPlayerId: string,
@@ -76,9 +86,9 @@ export function leaveGarrison(
   { playerId, laidSpace, segment }: GarrisonLeaving,
 ): GameState | undefined {
   const canLeave = garrisonChoicesOf(gameState, playerId, laidSpace).some(
-    ({ judgeSegments }) =>
-      judgeSegments.some((judgeSegment) =>
-        isSameSegment(judgeSegment, segment),
+    ({ enforcerSegments }) =>
+      enforcerSegments.some((enforcerSegment) =>
+        isSameSegment(enforcerSegment, segment),
       ),
   );
   if (!canLeave) {
@@ -111,31 +121,80 @@ function gateBastionSegments(
     : [{ space, type: "bastion", index: bastionIndex }];
 }
 
-function touchedBastionSegments(
+function facedOutpostSegments(
   board: Board,
-  segment: LaidSegment,
-): readonly LaidSegment[] {
-  switch (segment.type) {
+  laidSegment: LaidSegment,
+): readonly EnforcerSegment[] {
+  const tile = tileAt(board, laidSegment.space);
+  const edges = tile === undefined ? [] : segmentEdges(tile, laidSegment);
+  return adjacentSpaces(laidSegment.space)
+    .filter(
+      ({ space, edge }) =>
+        edges.includes(edge) && tileAt(board, space)?.hasOutpost === true,
+    )
+    .map(({ space }) => outpostSegmentAt(space));
+}
+
+// A road touches each bastion and outpost it ends at, and a wasteland each one it borders. A bastion
+// or an outpost touches none, not even itself.
+function touchedSegments(
+  board: Board,
+  { space, type, index }: EnforcerSegment,
+): readonly EnforcerSegment[] {
+  switch (type) {
     case "bastion":
+    case "outpost":
       return [];
     case "road":
-      return gateBastionSegments(board, segment);
+      return [
+        ...gateBastionSegments(board, { space, type, index }),
+        ...facedOutpostSegments(board, { space, type, index }),
+      ];
     case "wasteland":
-      return borderedBastionSegments(board, segment);
+      return [
+        ...borderedBastionSegments(board, { space, type, index }),
+        ...facedOutpostSegments(board, { space, type, index }),
+      ];
   }
 }
 
-// A road touches each bastion it ends at, and a wasteland each one it borders. A bastion touches
-// none, not even itself.
+function wholeFeatureSegments(
+  board: Board,
+  { space, type, index }: EnforcerSegment,
+): readonly EnforcerSegment[] {
+  return type === "outpost"
+    ? [{ space, type, index }]
+    : (featureOf(board, { space, type, index })?.segments ?? []);
+}
+
 export function garrisonsTouchedBy(
   { board, deployedEnforcers }: GameState,
   feature: Feature,
 ): readonly DeployedEnforcer[] {
-  const bastionSegments = feature.segments
-    .flatMap((segment) => touchedBastionSegments(board, segment))
-    .flatMap((segment) => featureOf(board, segment)?.segments ?? []);
+  const garrisonableSegments = feature.segments
+    .flatMap((segment) => touchedSegments(board, segment))
+    .flatMap((segment) => wholeFeatureSegments(board, segment));
   return deployedEnforcers.filter(
     (enforcer) =>
-      enforcer.isGarrison === true && isOnOneOf(bastionSegments, enforcer),
+      enforcer.isGarrison === true && isOnOneOf(garrisonableSegments, enforcer),
   );
+}
+
+// The roads that end at the bastion or outpost with the given segments. A road scored in the last
+// turn is left out, because its own scoring pays the garrison (FR-121-4).
+export function countRoadsScoredEarlier(
+  gameState: GameState,
+  segments: readonly EnforcerSegment[],
+): number {
+  const { board, scoredFeatures } = gameState;
+  return scoredFeatures.filter(
+    (scored) =>
+      scored.type === "road" &&
+      scored.turnNumber < lastTurnNumber(gameState) &&
+      scored.segments
+        .flatMap((roadSegment) => touchedSegments(board, roadSegment))
+        .some((touched) =>
+          segments.some((segment) => isSameSegment(segment, touched)),
+        ),
+  ).length;
 }

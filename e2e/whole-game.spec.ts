@@ -5,7 +5,7 @@ import { layPickedTile, pickTileThatFits, zoomOut } from "./play-game.js";
 const SEED = 1;
 const TURNS = 30;
 
-// Deploys on the laid tile, and leaves a garrison in each bastion.
+// Deploys on the laid tile, and leaves a garrison in each bastion and on each outpost.
 async function makeOtherChoices(page: Page): Promise<void> {
   const choices = page.locator(
     "[data-deployable-segment], [data-garrison-choice]",

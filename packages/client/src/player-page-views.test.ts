@@ -38,8 +38,8 @@ vi.mock("socket.io-client", () => ({ io: () => fakeSocket }));
 
 const STRATEGY: Strategy = {
   segmentsToTry: (deployable) => deployable,
-  chooseGarrison: ({ judgeSegments }, choiceIndex) =>
-    choiceIndex === 0 ? judgeSegments[0] : undefined,
+  chooseGarrison: ({ enforcerSegments }, choiceIndex) =>
+    choiceIndex === 0 ? enforcerSegments[0] : undefined,
   rankTurn: ({ after }) => after.deployedEnforcers.length,
 };
 

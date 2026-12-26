@@ -109,16 +109,10 @@ function pointsTotals({ players }: GameState): Record<string, number> {
 }
 
 // The lists become sorted text, since their order isn't part of the result.
-function summaryOf({
-  type,
-  awards,
-  garrisonBonuses,
-  cancelledHostileCount,
-}: ScoredFeature): {
+function summaryOf({ type, awards, garrisonBonuses }: ScoredFeature): {
   readonly type: string;
   readonly awards: readonly string[];
   readonly garrisonBonuses: readonly string[];
-  readonly cancelledHostileCount: number;
 } {
   return {
     type,
@@ -131,7 +125,6 @@ function summaryOf({
           `${playerId} ${segmentText(garrisonSegment)}: ${String(points)}`,
       )
       .sort(),
-    cancelledHostileCount,
   };
 }
 
@@ -189,12 +182,11 @@ describe("a garrison bonus and who controls the road", () => {
       { space: { x: 0, y: 3 }, type: "road", index: 0 },
     );
 
-    // FR-76.
+    // FR-121-4.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "road",
       awards,
       garrisonBonuses: ["red 0,0 bastion #0: 2"],
-      cancelledHostileCount: 0,
     });
     expect(pointsTotals(gameState)).toEqual(totals);
     // FR-75.
@@ -215,7 +207,7 @@ describe("a garrison bonus and who controls the road", () => {
       { space: { x: 0, y: 3 }, type: "road", index: 0 },
     );
 
-    // FR-76.
+    // FR-121-4.
     expect(summaryOf(scoredFeature).garrisonBonuses).toEqual([
       "blue 0,1 bastion #0: 2",
       "red 0,0 bastion #0: 2",

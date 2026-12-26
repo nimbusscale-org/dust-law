@@ -223,9 +223,9 @@ function applyGarrisonChoice(
     return undefined;
   }
   const { playerId, segment } = action;
-  // The player can have a judge in a later choice's bastion too, but they aren't being asked about it.
-  const isAskedAbout = askedChoice?.judgeSegments.some((judgeSegment) =>
-    isSameSegment(judgeSegment, segment),
+  // The player can have an enforcer in a later choice too, but they aren't being asked about it.
+  const isAskedAbout = askedChoice?.enforcerSegments.some((enforcerSegment) =>
+    isSameSegment(enforcerSegment, segment),
   );
   const left =
     isAskedAbout === true
