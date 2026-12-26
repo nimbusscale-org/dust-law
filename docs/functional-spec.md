@@ -595,14 +595,19 @@ FR-117 says, and not that the choice isn't allowed (FR-129).
 
 ## F-SEC-16. Rules
 
-**FR-122-1.** The app shall show a button that opens the rules on the setup screen and on every
-player's game screen, whoever's turn it is and whether or not the game has ended.
+**FR-122-1.** The app shall show a button that opens the rules (FR-122-2) on the setup screen and on
+every player's game screen, whoever's turn it is and whether or not the game has ended.
 
 **FR-122-2.** When someone opens the rules, the app shall show them, in a pop-up over the screen, how
 to play: the goal, the steps of a turn, where a tile can be laid, deploying enforcers and their
 roles, when each feature is finished and what it's worth, control and hostiles, garrisons, bounties,
 and how the game ends.
 
-**FR-122-3.** When someone closes the rules, the app shall show the screen they opened them from with
-what they had done there kept, such as a game setup they had filled in, or a tile they had picked and
-rotated.
+**FR-122-5.** The app shall list in the rules (FR-122-2) every bounty in FR-80, with its points and its
+condition, whichever screen they were opened from and whether or not the bounty is one of the game's.
+
+**FR-122-4.** While the rules (FR-122-2) are open, when any player acts, the app shall keep them open.
+
+**FR-122-3.** When someone closes the rules (FR-122-2), the app shall show the screen they opened them
+from with what they had done there kept, such as a game setup they had filled in, or a tile they had
+picked and rotated.

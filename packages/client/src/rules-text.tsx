@@ -55,7 +55,8 @@ function Goal(): ReactNode {
   );
 }
 
-// Repeats FR-45, FR-47, FR-49, FR-50, FR-120 and FR-121.
+// Repeats FR-40, FR-45, FR-47, FR-49, FR-50, FR-52, FR-59, FR-70, FR-75, FR-81, FR-120, FR-121 and
+// FR-121-1.
 function Turn(): ReactNode {
   return (
     <RulesPart name="turn" heading="Your turn">
@@ -122,7 +123,7 @@ function Laying(): ReactNode {
   );
 }
 
-// Repeats FR-52, FR-53, FR-54, FR-55, FR-69 and FR-110-1.
+// Repeats FR-52, FR-53, FR-54, FR-55, FR-69, FR-75 and FR-110-1.
 function Enforcers(): ReactNode {
   return (
     <RulesPart name="enforcers" heading="Deploying enforcers">
@@ -151,7 +152,7 @@ function Enforcers(): ReactNode {
   );
 }
 
-// Repeats FR-56, FR-57, FR-58, FR-59, FR-60, FR-61, FR-62, FR-63 and FR-90.
+// Repeats FR-56, FR-57, FR-58, FR-60, FR-61, FR-62, FR-63 and FR-90.
 function Features(): ReactNode {
   return (
     <RulesPart name="features" heading="Finishing features">
@@ -256,7 +257,7 @@ function Garrisons(): ReactNode {
   );
 }
 
-// Repeats FR-19, FR-79, FR-81, FR-82, FR-83, FR-84, FR-85 and FR-86.
+// Meets FR-122-5. Repeats FR-19, FR-79, FR-80, FR-81, FR-82, FR-83, FR-84, FR-85 and FR-86.
 function Bounties(): ReactNode {
   return (
     <RulesPart name="bounties" heading="Bounties">

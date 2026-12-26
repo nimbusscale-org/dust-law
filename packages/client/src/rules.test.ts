@@ -196,7 +196,7 @@ describe("the rules", () => {
       const bounty = findOne(
         `[data-rules-part="bounties"] [data-rules-bounty="${name}"]`,
       );
-      // FR-122-2.
+      // FR-122-5.
       for (const text of texts) {
         expect(bounty.textContent).toContain(text);
       }
@@ -262,7 +262,7 @@ describe("closing the rules", () => {
     openRules();
     sendView({ ...NEW_GAME, currentPlayerId: OTHER_PLAYER });
 
-    // FR-122-3: the rules stay open until the player closes them.
+    // FR-122-4.
     expect(valuesOf("data-rules")).toHaveLength(1);
     closeRules();
     // FR-4.

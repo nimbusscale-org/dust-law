@@ -2,6 +2,7 @@ import type { BountyName } from "@dust-law/engine/src/bounty.js";
 import type { ReactNode } from "react";
 import { formatPoints } from "./format-points.js";
 
+// Repeats FR-80's conditions, and FR-79's rule for All Hands, in simpler words.
 function describeGoal(bountyName: BountyName): string {
   switch (bountyName) {
     case "Big Walls":
