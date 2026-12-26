@@ -14,6 +14,7 @@ import {
   type Movement,
 } from "./board-view-box.js";
 import "./board-view.css";
+import { DeadZoneDrawing } from "./dead-zone-drawing.js";
 import {
   DeployableSegments,
   Enforcers,
@@ -33,6 +34,10 @@ function scatterSeed({ x, y }: Space): number {
   return Math.imul(x, 73856093) ^ Math.imul(y, 19349663);
 }
 
+function moveToSpace({ x, y }: Space): string {
+  return `translate(${String(x * TILE_SIZE)} ${String(y * TILE_SIZE)})`;
+}
+
 // Memoized because panning and zooming render the board again at each step, and a board can hold
 // many tiles.
 const LaidTileDrawing = memo(function LaidTileDrawing({
@@ -40,11 +45,21 @@ const LaidTileDrawing = memo(function LaidTileDrawing({
   tile,
 }: LaidTile): ReactNode {
   return (
-    <g
-      data-space={spaceKey(space)}
-      transform={`translate(${String(space.x * TILE_SIZE)} ${String(space.y * TILE_SIZE)})`}
-    >
+    <g data-space={spaceKey(space)} transform={moveToSpace(space)}>
       <TileDrawing tile={tile} seed={scatterSeed(space)} />
+    </g>
+  );
+});
+
+// Memoized because panning and zooming render the board again at each step.
+const DeadZone = memo(function DeadZone({
+  space,
+}: {
+  readonly space: Space;
+}): ReactNode {
+  return (
+    <g data-dead-zone={spaceKey(space)} transform={moveToSpace(space)}>
+      <DeadZoneDrawing />
     </g>
   );
 });
@@ -129,6 +144,7 @@ function useMovableViewBox() {
 
 interface BoardViewProps {
   readonly board: Board;
+  readonly deadZones?: readonly Space[];
   readonly highlightedSpaces: readonly Space[];
   readonly onChooseSpace: (space: Space) => void;
   readonly enforcers?: readonly BoardEnforcer[];
@@ -143,6 +159,7 @@ const NONE = [] as const;
 
 export function BoardView({
   board,
+  deadZones = NONE,
   highlightedSpaces,
   onChooseSpace,
   enforcers = NONE,
@@ -164,6 +181,9 @@ export function BoardView({
       >
         {[...board.laidTiles].map(([key, { space, tile }]) => (
           <LaidTileDrawing key={key} space={space} tile={tile} />
+        ))}
+        {deadZones.map((space) => (
+          <DeadZone key={spaceKey(space)} space={space} />
         ))}
         {highlightedSpaces.map((space) => (
           <HighlightedSpace

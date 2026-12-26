@@ -249,7 +249,8 @@ the final say. It meets FR-97 and FR-99.
 
 *Why:* the highlights then always match what the server allows, since both use the same rules.
 
-**TD-10.** Tiles are rendered as SVG in code, with no image files. It meets FR-92.
+**TD-123-1.** Everything on the board is rendered as SVG in code, with no image files. It meets
+FR-123-3.
 
 *Why:* SVG stays sharp at any size, so tiles look right as players zoom the board (FR-93).
 

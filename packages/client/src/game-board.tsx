@@ -1,11 +1,12 @@
 import type { Board, Space } from "@dust-law/engine/src/board.js";
+import { findDeadZones } from "@dust-law/engine/src/dead-zones.js";
 import { findDeployableSegments } from "@dust-law/engine/src/deploy.js";
 import type {
   DeployedEnforcer,
   EnforcerSegment,
 } from "@dust-law/engine/src/game-state.js";
 import { findPlacements } from "@dust-law/engine/src/placement.js";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { BoardView } from "./board-view.js";
 import type { BoardEnforcer } from "./enforcer-drawing.js";
 import type { PickedTile } from "./picked-tile.js";
@@ -57,10 +58,13 @@ export function GameBoard({
 >): ReactNode {
   const { gameView, pickedTile } = game;
   const { board, deployedEnforcers, players } = gameView;
+  // Memoized because picking or rotating a tile renders this again with the same board.
+  const deadZones = useMemo(() => findDeadZones(board), [board]);
   return (
     <div className="game-board">
       <BoardView
         board={board}
+        deadZones={deadZones}
         highlightedSpaces={
           pickedTile === undefined
             ? []

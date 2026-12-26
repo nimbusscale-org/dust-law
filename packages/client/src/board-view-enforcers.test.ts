@@ -218,11 +218,11 @@ describe("the enforcers on the board", () => {
       unmount();
 
       expect(elements).toHaveLength(SEGMENTS.length);
-      // FR-92, TD-10.
+      // FR-123-3, TD-123-1.
       expect(markup).not.toMatch(
         /<(image|feImage|img|picture|video|canvas|foreignObject|iframe|object|embed)\b/i,
       );
-      // FR-92.
+      // FR-123-3.
       expect(markup).not.toMatch(
         /<(animate|animateMotion|animateTransform|set)\b|\b(animation|transition)(-[a-z]+)?\s*[:=]/i,
       );
