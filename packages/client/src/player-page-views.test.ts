@@ -101,7 +101,7 @@ it("a player view of the same step leaves the picked tile and its rotation", () 
   }
   const sendView = openLinkPage();
   sendView(viewFor(before.currentPlayerId, before));
-  fireEvent.click(findOne('[data-hand-tile="2"]'));
+  fireEvent.click(findOne('[data-hand-tile="1"]'));
   fireEvent.click(findButton("Rotate"));
   const picked = findOne("[data-picked-tile]").innerHTML;
   const spaces = valuesOf("data-highlighted-space");
@@ -109,7 +109,7 @@ it("a player view of the same step leaves the picked tile and its rotation", () 
   sendView(viewFor(before.currentPlayerId, structuredClone(before)));
   // FR-40: the tile the player picked and rotated is still the one they lay.
   expect(findOne('[aria-pressed="true"]').getAttribute("data-hand-tile")).toBe(
-    "2",
+    "1",
   );
   expect(findOne("[data-picked-tile]").innerHTML).toBe(picked);
   expect(valuesOf("data-highlighted-space")).toEqual(spaces);

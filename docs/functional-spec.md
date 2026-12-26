@@ -19,6 +19,8 @@ The functional spec: what the app should do, in the user's terms. Requirements a
 - **Claim.** To be the first to meet a bounty and take its points.
 - **Control.** Which side takes a feature's points when it's scored (F-SEC-10).
 - **Current player.** The player whose turn it is.
+- **Dead zone.** An empty space where the tiles around it leave no shape that could be laid
+  (FR-123-1).
 - **Deploy.** To put an enforcer from an enforcer supply on a segment of a tile.
 - **Display name.** The name a player is shown by in a game.
 - **Draw.** The app creating a new tile and adding it to a player's hand.
@@ -199,7 +201,7 @@ wasteland on all four edges, one wasteland segment covering the whole tile, and 
 **FR-19.** When a game starts, the app shall pick 3 of the bounties in FR-80 at random and show them
 to every player.
 
-**FR-20.** When a game starts, the app shall draw 3 tiles for each player as their starting hand.
+**FR-124-1.** When a game starts, the app shall draw 2 tiles for each player as their starting hand.
 
 **FR-21.** When a game starts, the app shall pick a turn order at random and keep it for the rest of
 the game.
@@ -513,7 +515,15 @@ highest points total.
 
 ## F-SEC-14. Game screen
 
-**FR-92.** The app shall show tiles rendered in code only, with no other art and no animation.
+**FR-123-3.** The app shall render everything on the board in code only, with no other art and no
+animation.
+
+**FR-123-1.** While the rules in F-SEC-6 would let no shape in the shape catalog be laid, in any
+rotation, in an empty space that has an adjacent space holding a tile, the app shall show that space
+to every player as a dead zone.
+
+**FR-123-2.** The app shall draw a dead zone as irradiated ground that looks different from every
+tile and from a highlighted space (FR-97).
 
 **FR-93.** The app shall let each player pan and zoom their view of the board.
 

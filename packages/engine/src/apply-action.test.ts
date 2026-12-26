@@ -139,11 +139,9 @@ function playerOf({ players }: GameState, playerId: string) {
 describe("a turn", () => {
   it("runs its steps in sequence, then starts the next player's turn", () => {
     const stronghold = shapeTile("wall", { type: "bastion", index: 0 });
-    const start = gameWith(
-      OPEN_WALL,
-      [shapeTile("open"), stronghold, shapeTile("outpost")],
-      { bountiesInPlay: ["Clean Sweep", "Frontier"] },
-    );
+    const start = gameWith(OPEN_WALL, [shapeTile("open"), stronghold], {
+      bountiesInPlay: ["Clean Sweep", "Frontier"],
+    });
     const judgeSegment = bastionAt(0, -2);
 
     const laid = apply(start, lay(1, FINISHING_SPACE, 180));
@@ -152,9 +150,7 @@ describe("a turn", () => {
       ...start,
       board: layTile(start.board, FINISHING_SPACE, stronghold, 180),
       players: start.players.map((player) =>
-        player.id === "red"
-          ? { ...player, hand: [shapeTile("open"), shapeTile("outpost")] }
-          : player,
+        player.id === "red" ? { ...player, hand: [shapeTile("open")] } : player,
       ),
       step: { name: "deploy", laidSpace: FINISHING_SPACE },
     });
@@ -194,7 +190,6 @@ describe("a turn", () => {
     // FR-45, FR-38: Red draws a tile that suits the board as it is after the lay.
     expect(playerOf(ended, "red").hand).toEqual([
       shapeTile("open"),
-      shapeTile("outpost"),
       drawTile(laid.board, createRandomNumberGenerator(SEED)),
     ]);
     expect(ended.tileSupply).toBe(11);

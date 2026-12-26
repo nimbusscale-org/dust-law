@@ -81,7 +81,7 @@ it.each([
   },
   {
     played: "in turn, when several players are asked",
-    firstSeed: 18,
+    firstSeed: 6,
     chooseGarrison: (
       { enforcerSegments }: GarrisonChoice,
       choiceIndex: number,

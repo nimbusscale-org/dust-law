@@ -23,7 +23,7 @@ import {
 const START_SHAPE_ID = "open";
 const ENFORCERS_PER_PLAYER = 7;
 const BOUNTIES_PER_GAME = 3;
-const STARTING_HAND_SIZE = 3;
+const STARTING_HAND_SIZE = 2;
 
 export interface GameSetup {
   readonly playerIds: readonly string[];

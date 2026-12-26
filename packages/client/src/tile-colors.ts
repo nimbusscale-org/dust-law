@@ -51,6 +51,15 @@ export const BOARD_COLORS = {
   highlightLine: "#33261d",
 } as const;
 
+// Muted, because the hostiles and the enforcers have to be the strongest colors on the board.
+export const DEAD_ZONE_COLORS = {
+  scorchedGround: "#6f6350",
+  char: "#54493b",
+  crack: "#2e2820",
+  glow: "#8fa352",
+  symbol: "#a9b873",
+} as const;
+
 export const ENFORCER_COLORS = {
   outline: "#ffffff",
   edge: "#221a15",

@@ -118,7 +118,7 @@ afterEach(cleanup);
 
 it("each name on the page is in the page's text color, beside a mark in the player color", () => {
   const { seed, turns } = findGame(
-    9,
+    108,
     STRATEGY,
     ({ claims }, previousTurns) =>
       claims.length > 0 &&

@@ -78,7 +78,7 @@ describe("the last scoring", () => {
     },
     {
       outcome: "two players",
-      firstSeed: 121,
+      firstSeed: 6,
       strategy: DEPLOY_ANYWHERE,
       awardCount: 2,
     },
