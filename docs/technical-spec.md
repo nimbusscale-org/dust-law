@@ -252,6 +252,9 @@ the final say. It meets FR-97 and FR-99.
 **TD-123-2.** The client finds the dead zones with the engine, from the board alone, and neither the
 game state nor the player view holds them. It meets FR-123-1.
 
+*Why:* the board already settles which spaces are dead zones, so a stored or sent copy would be a
+second record of the same fact that could disagree with the board.
+
 **TD-123-1.** Everything on the board is rendered as SVG in code, with no image files. It meets
 FR-123-3.
 
