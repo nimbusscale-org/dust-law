@@ -184,7 +184,7 @@ function findAction(gameState: GameState): Action {
   }
   if (step.name === "garrison") {
     const [choice] = step.choices;
-    const [segment] = choice?.judgeSegments ?? [];
+    const [segment] = choice?.enforcerSegments ?? [];
     if (choice === undefined || segment === undefined) {
       throw new Error("The garrison step asks nobody.");
     }

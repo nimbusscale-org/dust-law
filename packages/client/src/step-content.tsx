@@ -1,5 +1,6 @@
 import { askedPlayerId } from "@dust-law/engine/src/engine.js";
 import type { GameStep } from "@dust-law/engine/src/game-state.js";
+import type { GarrisonChoice as AskedGarrisonChoice } from "@dust-law/engine/src/garrison.js";
 import { rotateTile } from "@dust-law/engine/src/rotation.js";
 import type { ReactNode } from "react";
 import { EndScreen } from "./end-screen.js";
@@ -51,16 +52,18 @@ function DeployChoice({
 }
 
 function GarrisonChoice({
-  playerName,
+  choice: { playerId, enforcerSegments },
   onLeaveNoGarrison,
 }: {
-  readonly playerName: string;
+  readonly choice: AskedGarrisonChoice;
   readonly onLeaveNoGarrison: () => void;
 }): ReactNode {
+  const isOnOutpost = enforcerSegments.some(({ type }) => type === "outpost");
   return (
     <div className="step-choice">
-      <p data-garrison-asked={playerName}>
-        <PlayerName name={playerName} />, tap a judge to leave
+      <p data-garrison-asked={playerId}>
+        <PlayerName name={playerId} />, tap a {isOnOutpost ? "warden" : "judge"}{" "}
+        to leave
       </p>
       <button type="button" onClick={onLeaveNoGarrison}>
         No garrison
@@ -104,10 +107,10 @@ function Choice({
     case "garrison":
       return step.choices
         .slice(0, 1)
-        .map(({ playerId }) => (
+        .map((choice) => (
           <GarrisonChoice
-            key={playerId}
-            playerName={playerId}
+            key={choice.playerId}
+            choice={choice}
             onLeaveNoGarrison={onLeaveNoGarrison}
           />
         ));

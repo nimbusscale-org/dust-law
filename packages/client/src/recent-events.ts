@@ -50,10 +50,10 @@ function decisionsAfter(
     return earlierDecisions;
   }
   // A garrison stays on the board (FR-75), so it's still there after the scoring.
-  const leftSegment = choice.judgeSegments.find((judgeSegment) =>
+  const leftSegment = choice.enforcerSegments.find((enforcerSegment) =>
     deployedEnforcers.some(
       ({ segment, isGarrison }) =>
-        isGarrison === true && isSameSegment(segment, judgeSegment),
+        isGarrison === true && isSameSegment(segment, enforcerSegment),
     ),
   );
   return [...earlierDecisions, { choice, leftSegment }];

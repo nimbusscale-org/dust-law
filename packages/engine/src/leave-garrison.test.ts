@@ -102,11 +102,11 @@ function enforcerSupplies({ players }: GameState): Record<string, number> {
   );
 }
 
-// A choice is written with its judges sorted, since their order isn't part of the result.
+// A choice is written with its enforcers sorted, since their order isn't part of the result.
 function choiceTexts(choices: readonly GarrisonChoice[]): readonly string[] {
   return choices.map(
-    ({ playerId, judgeSegments }) =>
-      `${playerId}: ${judgeSegments.map(segmentText).sort().join(", ")}`,
+    ({ playerId, enforcerSegments }) =>
+      `${playerId}: ${enforcerSegments.map(segmentText).sort().join(", ")}`,
   );
 }
 
@@ -332,7 +332,7 @@ describe("the sequence of garrison choices", () => {
       findGarrisonChoices(after, "blue", laidSpace),
     );
 
-    // FR-72: one player's own choices can be in any sequence.
+    // FR-121-2: one player's own choices can be in any sequence.
     expect(choices).toHaveLength(4);
     expect(choices.slice(0, 2).sort()).toEqual([
       "blue: 0,-1 bastion #0",

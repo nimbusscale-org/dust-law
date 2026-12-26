@@ -62,7 +62,7 @@ function allowedActions(gameState: GameState): readonly Action[] {
     case "garrison":
       return step.choices.slice(0, 1).flatMap((choice) => [
         { type: "skipGarrison", playerId: choice.playerId } as const,
-        ...choice.judgeSegments.map(
+        ...choice.enforcerSegments.map(
           (segment) =>
             ({
               type: "leaveGarrison",
@@ -193,7 +193,7 @@ describe.each([
       const pointsTotals = pointsTotalsOf(ended);
       const highest = Math.max(...pointsTotals);
 
-      // FR-66, FR-76, FR-81, FR-89.
+      // FR-121-9, FR-121-4, FR-121-5, FR-81, FR-89.
       expect(pointsTotals).toEqual(sumAwards(ended));
       const winnerIds = ended.step.name === "ended" ? ended.step.winnerIds : [];
       // FR-91.

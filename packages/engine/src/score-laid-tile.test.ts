@@ -319,7 +319,7 @@ describe("an enforcer deployed on what its own tile finished", () => {
 
     const { gameState, scoredFeatures } = scoreLaidTile(deployed, laidSpace);
 
-    // FR-66.
+    // FR-121-9.
     expect(summariesOf(scoredFeatures)).toEqual([
       {
         type: "road",

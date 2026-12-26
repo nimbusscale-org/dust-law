@@ -1,9 +1,10 @@
 import type { BountyClaim } from "@dust-law/engine/src/bounty.js";
-import type {
-  Award,
-  GarrisonBonus,
-  PlayerCount,
-  ScoredFeature,
+import {
+  countHostilesFaced,
+  type Award,
+  type GarrisonBonus,
+  type PlayerCount,
+  type ScoredFeature,
 } from "@dust-law/engine/src/score.js";
 import type { ReactNode } from "react";
 import { PlayerName } from "./player-name.js";
@@ -25,31 +26,73 @@ function Awards({ awards }: { readonly awards: readonly Award[] }): ReactNode {
   );
 }
 
-// Meets FR-51-1.
-function SideCounts({
-  playerCounts,
-  hostileSideCount,
+function HostilesFaced({
+  scoredFeature,
+  playerCount,
 }: {
-  readonly playerCounts: readonly PlayerCount[];
-  // Undefined when the feature held no hostile.
-  readonly hostileSideCount: number | undefined;
+  readonly scoredFeature: ScoredFeature;
+  readonly playerCount: PlayerCount;
 }): ReactNode {
+  const { playerId, cancelledHostileCount } = playerCount;
+  const facedCount = countHostilesFaced(scoredFeature, playerCount);
+  return (
+    <>
+      {" "}
+      against <span data-hostiles-faced={playerId}>{facedCount}</span>{" "}
+      {facedCount === 1 ? "hostile" : "hostiles"}
+      {cancelledHostileCount > 0 && (
+        <>
+          {" "}
+          (
+          <span data-cancelled-hostiles={playerId}>
+            {cancelledHostileCount}
+          </span>{" "}
+          cancelled)
+        </>
+      )}
+    </>
+  );
+}
+
+// Meets FR-121-10.
+function SideCounts({
+  scoredFeature,
+}: {
+  readonly scoredFeature: ScoredFeature;
+}): ReactNode {
+  const { hostileCount, playerCounts } = scoredFeature;
   return (
     <ul className="side-counts">
-      {playerCounts.map(({ playerId, count }) => (
-        <li key={playerId} data-player-count={playerId}>
-          <PlayerName name={playerId} />: {count}{" "}
-          {count === 1 ? "enforcer" : "enforcers"}
-        </li>
-      ))}
-      {hostileSideCount !== undefined && (
+      {hostileCount > 0 && (
         <li data-hostile-count>
-          Hostile side: {hostileSideCount}{" "}
-          {hostileSideCount === 1 ? "hostile" : "hostiles"}
+          {hostileCount} {hostileCount === 1 ? "hostile" : "hostiles"} on it
         </li>
       )}
+      {playerCounts.map((playerCount) => (
+        <li key={playerCount.playerId} data-player-count={playerCount.playerId}>
+          <PlayerName name={playerCount.playerId} />: {playerCount.count}{" "}
+          {playerCount.count === 1 ? "enforcer" : "enforcers"}
+          {hostileCount > 0 && (
+            <HostilesFaced
+              scoredFeature={scoredFeature}
+              playerCount={playerCount}
+            />
+          )}
+        </li>
+      ))}
     </ul>
   );
+}
+
+// One garrison can have several bonuses on one scored feature, so its segment alone isn't a unique
+// key. A scored feature never changes, so each bonus keeps its place in the list.
+function withKeys(
+  garrisonBonuses: readonly GarrisonBonus[],
+): readonly (GarrisonBonus & { readonly key: string })[] {
+  return garrisonBonuses.map((bonus, index) => ({
+    ...bonus,
+    key: `${segmentName(bonus.garrisonSegment)} ${String(index)}`,
+  }));
 }
 
 function GarrisonBonuses({
@@ -59,8 +102,8 @@ function GarrisonBonuses({
 }): ReactNode {
   return (
     <ul className="awards">
-      {garrisonBonuses.map(({ playerId, garrisonSegment, points }) => (
-        <li key={segmentName(garrisonSegment)} data-garrison-bonus={playerId}>
+      {withKeys(garrisonBonuses).map(({ key, playerId, points }) => (
+        <li key={key} data-garrison-bonus={playerId}>
           <PlayerName name={playerId} /> gets {formatPoints(points)} as a
           garrison bonus
         </li>
@@ -70,35 +113,17 @@ function GarrisonBonuses({
 }
 
 function ScoredFeatureItem({
-  scoredFeature: {
-    type,
-    points,
-    awards,
-    garrisonBonuses,
-    hostileCount,
-    cancelledHostileCount,
-    playerCounts,
-  },
+  scoredFeature,
 }: {
   readonly scoredFeature: ScoredFeature;
 }): ReactNode {
+  const { type, points, awards, garrisonBonuses } = scoredFeature;
   return (
     <li data-scored-feature={type}>
       <div>
         <span className="feature-type">{type}</span>: {formatPoints(points)}
       </div>
-      {cancelledHostileCount > 0 && (
-        <div>
-          Hostiles cancelled:{" "}
-          <span data-cancelled-hostiles>{cancelledHostileCount}</span>
-        </div>
-      )}
-      <SideCounts
-        playerCounts={playerCounts}
-        hostileSideCount={
-          hostileCount > 0 ? hostileCount - cancelledHostileCount : undefined
-        }
-      />
+      <SideCounts scoredFeature={scoredFeature} />
       <Awards awards={awards} />
       <GarrisonBonuses garrisonBonuses={garrisonBonuses} />
     </li>

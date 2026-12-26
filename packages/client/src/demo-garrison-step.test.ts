@@ -68,9 +68,10 @@ it.each([
   {
     played: "one of their judges to leave",
     firstSeed: 88,
-    chooseGarrison: ({ judgeSegments }: GarrisonChoice) => judgeSegments.at(-1),
+    chooseGarrison: ({ enforcerSegments }: GarrisonChoice) =>
+      enforcerSegments.at(-1),
     isWanted: (choices: readonly GarrisonChoice[]) =>
-      choices.some(({ judgeSegments }) => judgeSegments.length > 1),
+      choices.some(({ enforcerSegments }) => enforcerSegments.length > 1),
   },
   {
     played: "no garrison",
@@ -81,8 +82,10 @@ it.each([
   {
     played: "in turn, when several players are asked",
     firstSeed: 18,
-    chooseGarrison: ({ judgeSegments }: GarrisonChoice, choiceIndex: number) =>
-      choiceIndex % 2 === 0 ? judgeSegments[0] : undefined,
+    chooseGarrison: (
+      { enforcerSegments }: GarrisonChoice,
+      choiceIndex: number,
+    ) => (choiceIndex % 2 === 0 ? enforcerSegments[0] : undefined),
     isWanted: (choices: readonly GarrisonChoice[]) =>
       new Set(choices.map(({ playerId }) => playerId)).size > 1,
   },
@@ -108,7 +111,7 @@ it.each([
     expect(findOne("[data-garrison-asked]").textContent).toContain(playerId);
     // FR-70.
     expect(valuesOf("data-garrison-choice")).toEqual(
-      askedChoiceIn(before)?.judgeSegments.map(segmentName).toSorted(),
+      askedChoiceIn(before)?.enforcerSegments.map(segmentName).toSorted(),
     );
     expect(findButtons("No garrison")).toHaveLength(1);
     // FR-73: each decision shows as soon as it's made.

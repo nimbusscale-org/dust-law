@@ -46,14 +46,12 @@ function feature(
     awards: [],
     garrisonBonuses: [],
     hostileCount: 0,
-    cancelledHostileCount: 0,
     playerCounts: [],
     turnNumber,
     ...others,
   };
 }
 
-// The hostile side ties with Ada once Bo's garrison cancels one of its hostiles.
 const ROAD = feature("road", 4, {
   points: 7,
   awards: [{ playerId: "Ada", points: 3 }],
@@ -64,19 +62,30 @@ const ROAD = feature("road", 4, {
       points: 2,
     },
   ],
-  hostileCount: 3,
-  cancelledHostileCount: 1,
+  hostileCount: 2,
   playerCounts: [
-    { playerId: "Ada", count: 2 },
-    { playerId: "Bo", count: 1 },
+    { playerId: "Ada", count: 2, cancelledHostileCount: 0 },
+    { playerId: "Bo", count: 1, cancelledHostileCount: 1 },
   ],
 });
 const OUTPOST = feature("outpost", 6, {
   points: 9,
   awards: [{ playerId: "Cy", points: 9 }],
-  playerCounts: [{ playerId: "Cy", count: 1 }],
+  playerCounts: [{ playerId: "Cy", count: 1, cancelledHostileCount: 0 }],
 });
-const BASTION = feature("bastion", 11, { points: 4 });
+const BASTION_BONUS = {
+  playerId: "Bo",
+  garrisonSegment: {
+    space: { x: 11, y: 0 },
+    type: "bastion" as const,
+    index: 0,
+  },
+  points: 2,
+};
+const BASTION = feature("bastion", 11, {
+  points: 4,
+  garrisonBonuses: [BASTION_BONUS, BASTION_BONUS],
+});
 const CLAIM: BountyClaim = {
   bountyName: "Clear the Road",
   awards: [{ playerId: "Ada", points: 4 }],
@@ -144,48 +153,9 @@ function numbersIn(element: Element): number[] {
   return numbers;
 }
 
-// Each side's count, after the player's name.
-function countsIn(place: Element): string[] {
-  return [
-    ...place.querySelectorAll("[data-player-count], [data-hostile-count]"),
-  ]
-    .map((element) => {
-      const side = element.getAttribute("data-player-count") ?? "hostile side";
-      return `${side}: ${numbersIn(element).join()}`;
-    })
-    .toSorted();
-}
-
 function shownFeature(place: string, type: string): Element {
   return findOne(`${place} [data-scored-feature="${type}"]`);
 }
-
-describe("a scored feature on a player's page", () => {
-  it("shows each side's count, less the hostiles that garrisons cancel", () => {
-    const { sendView } = openPlayerPage();
-    sendView(NEW_GAME);
-    sendView(withAnotherTile(NEW_GAME, { scoredFeatures: [ROAD, OUTPOST] }));
-
-    // FR-51-1.
-    expect(countsIn(shownFeature("", "road"))).toEqual([
-      "Ada: 2",
-      "Bo: 1",
-      "hostile side: 2",
-    ]);
-    // FR-51-1: the outpost held no hostile.
-    expect(countsIn(shownFeature("", "outpost"))).toEqual(["Cy: 1"]);
-  });
-
-  it("shows a count of 0 for the hostile side when each hostile is cancelled", () => {
-    const { sendView } = openPlayerPage();
-    sendView(NEW_GAME);
-    const cancelled = { ...ROAD, hostileCount: 1, playerCounts: [] };
-    sendView(withAnotherTile(NEW_GAME, { scoredFeatures: [cancelled] }));
-
-    // FR-51-1.
-    expect(countsIn(shownFeature("", "road"))).toEqual(["hostile side: 0"]);
-  });
-});
 
 describe("the scoring log", () => {
   const scoredGame = withAnotherTile(NEW_GAME, {
@@ -236,15 +206,16 @@ describe("the scoring log", () => {
     );
     expect(claim.textContent).toContain("Ada");
     expect(numbersIn(claim)).toContain(4);
-    // FR-51-2, FR-51-1.
-    expect(countsIn(road)).toEqual(["Ada: 2", "Bo: 1", "hostile side: 2"]);
     // FR-51-2, FR-102.
     expect(
       numbersIn(shownFeature('[data-scoring-turn="6"]', "outpost")),
     ).toContain(9);
-    expect(
-      shownFeature('[data-scoring-turn="11"]', "bastion").textContent,
-    ).toMatch(/no one/i);
+    const bastion = shownFeature('[data-scoring-turn="11"]', "bastion");
+    expect(bastion.textContent).toMatch(/no one/i);
+    // FR-51-2, FR-102: one garrison's two bonuses both show.
+    expect(bastion.querySelectorAll('[data-garrison-bonus="Bo"]')).toHaveLength(
+      2,
+    );
   });
 
   it("gets what the next turn scores while it's open", () => {

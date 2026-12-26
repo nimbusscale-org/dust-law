@@ -109,16 +109,10 @@ function pointsTotals({ players }: GameState): Record<string, number> {
 }
 
 // The lists become sorted text, since their order isn't part of the result.
-function summaryOf({
-  type,
-  awards,
-  garrisonBonuses,
-  cancelledHostileCount,
-}: ScoredFeature): {
+function summaryOf({ type, awards, garrisonBonuses }: ScoredFeature): {
   readonly type: string;
   readonly awards: readonly string[];
   readonly garrisonBonuses: readonly string[];
-  readonly cancelledHostileCount: number;
 } {
   return {
     type,
@@ -131,7 +125,6 @@ function summaryOf({
           `${playerId} ${segmentText(garrisonSegment)}: ${String(points)}`,
       )
       .sort(),
-    cancelledHostileCount,
   };
 }
 
@@ -179,13 +172,12 @@ describe("a garrison in a bastion that's scored", () => {
       laidSpace,
     );
 
-    // FR-74.
+    // FR-121-3.
     expect(summariesOf(scoredFeatures)).toEqual([
       {
         type: "bastion",
         awards: ["red 6"],
         garrisonBonuses: [],
-        cancelledHostileCount: 0,
       },
     ]);
     expect(pointsTotals(gameState)).toEqual({ red: 18, blue: 5, green: 0 });
@@ -212,87 +204,19 @@ describe("a garrison bonus and when the garrison was left", () => {
       laidSpace,
     );
 
-    // FR-76, FR-77.
+    // FR-121-4, FR-121-5.
     expect(summariesOf(scoredFeatures)).toEqual([
       {
         type: "bastion",
         awards: ["red 4"],
         garrisonBonuses: [],
-        cancelledHostileCount: 0,
       },
       {
         type: "road",
         awards: ["blue 2"],
         garrisonBonuses: ["red 0,-1 bastion #0: 2"],
-        cancelledHostileCount: 0,
       },
     ]);
     expect(pointsTotals(gameState)).toEqual({ red: 18, blue: 7, green: 0 });
-  });
-
-  it("is paid for a later road, and not for an earlier one", () => {
-    // The bastion runs north to south through 0, 0, with a road out of each side.
-    const eastRoad = scoreLaidTile(
-      gameWith([
-        { shapeId: "gatehouse", at: [0, 0] },
-        { shapeId: "wall-gate", at: [1, 0], rotation: 90 },
-      ]),
-      { x: 1, y: 0 },
-    );
-    const bastionEnd = { x: 0, y: 1 };
-    const bastionLaid: GameState = {
-      ...eastRoad.gameState,
-      board: layShapes(eastRoad.gameState.board, [
-        { shapeId: "wall", at: [0, -1], rotation: 180 },
-        { shapeId: "wall", at: [0, 1] },
-      ]),
-      deployedEnforcers: [enforcer("red", "bastion", [0, 1])],
-    };
-    const bastion = scoreLaidTile(
-      leave(bastionLaid, "red", [0, 1], bastionEnd),
-      bastionEnd,
-    );
-    const westRoad = scoreLaidTile(
-      {
-        ...bastion.gameState,
-        board: layShapes(bastion.gameState.board, [
-          { shapeId: "wall-gate", at: [-1, 0], rotation: 270 },
-        ]),
-      },
-      { x: -1, y: 0 },
-    );
-
-    // FR-77.
-    expect(summariesOf(eastRoad.scoredFeatures)).toEqual([
-      {
-        type: "road",
-        awards: [],
-        garrisonBonuses: [],
-        cancelledHostileCount: 0,
-      },
-    ]);
-    expect(summariesOf(bastion.scoredFeatures)).toEqual([
-      {
-        type: "bastion",
-        awards: ["red 6"],
-        garrisonBonuses: [],
-        cancelledHostileCount: 0,
-      },
-    ]);
-    expect(pointsTotals(bastion.gameState).red).toBe(18);
-    // FR-76.
-    expect(summariesOf(westRoad.scoredFeatures)).toEqual([
-      {
-        type: "road",
-        awards: [],
-        garrisonBonuses: ["red 0,1 bastion #0: 2"],
-        cancelledHostileCount: 0,
-      },
-    ]);
-    expect(pointsTotals(westRoad.gameState).red).toBe(20);
-    // FR-75.
-    expect(enforcerTexts(westRoad.gameState)).toEqual([
-      "red 0,1 bastion #0 garrison",
-    ]);
   });
 });

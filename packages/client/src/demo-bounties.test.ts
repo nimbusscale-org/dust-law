@@ -22,7 +22,7 @@ const NAMES = ["Red", "Blue", "Green"];
 // Players with many enforcers on the board, and with garrisons, claim bounties soon.
 const STRATEGY: Strategy = {
   segmentsToTry: (deployable) => [...deployable, undefined],
-  chooseGarrison: ({ judgeSegments }) => judgeSegments[0],
+  chooseGarrison: ({ enforcerSegments }) => enforcerSegments[0],
   rankTurn: ({ after: { deployedEnforcers } }) =>
     deployedEnforcers.length +
     2 * deployedEnforcers.filter(({ isGarrison }) => isGarrison).length,

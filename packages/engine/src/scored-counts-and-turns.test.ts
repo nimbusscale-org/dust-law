@@ -83,7 +83,7 @@ function possibleActions(gameState: GameState): readonly Action[] {
     }
     case "garrison":
       return step.choices.slice(0, 1).flatMap((choice) =>
-        choice.judgeSegments.map((segment) => ({
+        choice.enforcerSegments.map((segment) => ({
           type: "leaveGarrison" as const,
           playerId: choice.playerId,
           segment,
@@ -148,13 +148,15 @@ it("gives each player's count on each scored feature, in turn order", () => {
   const takenActions = [1, 2, 3, 4, 5, 6].flatMap(playGame);
   const expected = takenActions.flatMap(expectedPlayerCounts);
 
-  // FR-51-1, FR-65.
+  // FR-121-7.
   expect(
     takenActions.flatMap((takenAction) =>
-      scoredBy(takenAction).map(({ playerCounts }) => playerCounts),
+      scoredBy(takenAction).map(({ playerCounts }) =>
+        playerCounts.map(({ playerId, count }) => ({ playerId, count })),
+      ),
     ),
   ).toEqual(expected);
-  // FR-65: the games above have a feature with no player on it, one with two players, and one with
+  // FR-121-7: the games above have a feature with no player on it, one with two players, and one with
   // several of one player's enforcers.
   expect(expected.some((counts) => counts.length === 0)).toBe(true);
   expect(expected.some((counts) => counts.length > 1)).toBe(true);

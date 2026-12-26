@@ -25,7 +25,7 @@ export interface BoardEnforcer {
 
 const CHOICE_RING_WIDTH = 3;
 const CHOICE_RING_EDGE_WIDTH = 1.2;
-// The ring starts where the judge ends, so it covers none of it.
+// The ring starts where the enforcer ends, so it covers none of it.
 const CHOICE_RING_RADIUS =
   ENFORCER_REACH + CHOICE_RING_EDGE_WIDTH + CHOICE_RING_WIDTH / 2;
 

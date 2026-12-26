@@ -110,7 +110,7 @@ function choicesIn({ step }: GameState): readonly GarrisonChoice[] {
 }
 
 function onlyJudgeOf(choice: GarrisonChoice | undefined): EnforcerSegment {
-  const [segment, ...others] = choice?.judgeSegments ?? [];
+  const [segment, ...others] = choice?.enforcerSegments ?? [];
   if (segment === undefined || others.length > 0) {
     throw new Error("The choice doesn't have exactly one judge.");
   }
@@ -133,7 +133,7 @@ function findNotRejected(
 
 it("each player with a judge decides on each finished bastion, one choice at a time", () => {
   const greenAsked = goToGarrisonStep();
-  // FR-71, FR-72.
+  // FR-71, FR-121-2.
   expect(choicesIn(greenAsked).map(({ playerId }) => playerId)).toEqual([
     "green",
     "red",
@@ -161,7 +161,7 @@ it("each player with a judge decides on each finished bastion, one choice at a t
     playerId: "red",
     segment: garrisonSegment,
   });
-  // FR-72.
+  // FR-121-2.
   expect(choicesIn(redAskedAgain)).toEqual([second]);
   expect(redAskedAgain.scoredFeatures).toEqual([]);
 

@@ -11,7 +11,8 @@ The functional spec: what the app should do, in the user's terms. Requirements a
 - **Bastion.** A walled settlement. A bastion can span many tiles.
 - **Board.** The grid of spaces that a game's tiles are laid on.
 - **Borders.** A wasteland borders a bastion when one of the wasteland's segments touches one of
-  the bastion's segments on the same tile.
+  the bastion's segments on the same tile. A wasteland borders an outpost when one of the
+  wasteland's segments touches the outpost's tile across a shared edge.
 - **Bounty.** A goal that any player can race to meet for points (F-SEC-12).
 - **Bounty in play.** A bounty that FR-19 picked for a game and that FR-83 hasn't taken out of
   play.
@@ -40,8 +41,9 @@ The functional spec: what the app should do, in the user's terms. Requirements a
   game.
 - **Game.** One play of Dust Law, from its creation to its end, with its own players, board and
   points totals.
-- **Garrison.** A judge that its owner left behind in a finished bastion (F-SEC-11).
-- **Garrison bonus.** Points that a garrison's owner gets from a road (FR-76).
+- **Garrison.** An enforcer that its owner left behind in a finished bastion or on a finished
+  outpost (F-SEC-11).
+- **Garrison bonus.** Points that a garrison's owner gets from a road (FR-121-4, FR-121-5).
 - **Gate.** A point inside a tile where a road segment ends at a bastion segment.
 - **Hand.** The tiles a player holds, ready to lay.
 - **Host.** The person who sets up a game.
@@ -381,21 +383,24 @@ tile count.
 **FR-64.** When the app works out control of a feature, the app shall let a player take part as a
 side only if they have at least one enforcer on the feature.
 
-**FR-65.** When the app works out control of a feature, the app shall give each side a count: for a
-player, the number of their enforcers on the feature, and for the hostile side, the number of
-hostiles on it that no garrison cancels (FR-78).
+**FR-121-7.** When the app works out control of a feature, the app shall give each player a count, the
+number of their enforcers on the feature, and give the hostile side a separate count against each
+player, the number of hostiles on the feature that aren't cancelled for that player (FR-121-6).
 
-**FR-66.** Where one player's count is higher than every other side's, the app shall award that
-player all of the feature's points.
+**FR-121-8.** Where the hostile side's count against a player is higher than that player's count, the
+app shall leave that player out of the feature's scoring, with no points for it.
 
-**FR-67.** Where the hostile side's count is higher than every other side's, the app shall award the
-feature's points to no one.
-
-**FR-68.** Where two or more sides tie for the highest count, the app shall split the feature's
-points evenly among them, rounded down, and award the hostile side's share to no one.
+**FR-121-9.** When the app scores a feature, the app shall award each player who has the highest
+count, among those FR-121-8 doesn't leave out, the feature's points divided by the number of players
+who share that count, plus one where the hostile side's count against that player equals it, rounded
+down.
 
 *Scenario:* Given a bastion worth 10 points with one judge of yours, one judge of a rival's and one
 gang stronghold, when it's scored, then you and the rival each get 3 points.
+
+*Scenario:* Given a wasteland worth 6 points that holds one mutant warren, one ranger of Ada's and one
+of Bo's, and that borders a bastion holding a garrison of Ada's, when it's scored, then Ada gets 3
+points and Bo gets 2.
 
 **FR-69.** When the app has scored a feature, the app shall return every enforcer on it to its
 owner's enforcer supply, except a garrison.
@@ -409,35 +414,40 @@ road is scored, then the rider goes back to their enforcer supply in that same t
 one of their judges there as a garrison, before the bastion is scored and whichever side ends up
 controlling it.
 
+**FR-121-1.** When a tile finishes an outpost, the app shall let the player with a warden on it leave
+that warden there as a garrison, before the outpost is scored.
+
 **FR-71.** When the app asks players about garrisons, the app shall ask one player at a time, in
 turn order, starting with the current player.
 
-**FR-72.** Where one tile finishes several bastions, the app shall have each player decide on every
-bastion they have a judge in before it asks the next player.
+**FR-121-2.** Where one tile finishes several bastions or outposts, the app shall have each player
+decide on every one they have an enforcer on before it asks the next player.
 
 **FR-73.** When a player decides on a garrison, the app shall show their choice to every player.
 
-**FR-74.** When the app scores a bastion, the app shall count each garrison in it as a judge of the
-garrison's owner.
+**FR-121-3.** When the app scores a bastion or an outpost, the app shall count each garrison on it as
+an enforcer of the garrison's owner.
 
 **FR-75.** The app shall keep each garrison on the board for the rest of the game, never returning
 it to its owner's enforcer supply.
 
-**FR-76.** When a road is scored, the app shall award a garrison bonus of 2 points to the owner of
-each garrison in each bastion the road ends at, once per garrison, whoever controls the road and
-even when no player has an enforcer on it.
+**FR-121-4.** When a road is scored, the app shall award a garrison bonus of 2 points to the owner of
+each garrison in each bastion and on each outpost the road ends at, once per garrison, whoever
+controls the road and even when no player has an enforcer on it.
 
 *Scenario:* Given a road that leaves a bastion holding one garrison and loops back to the same
 bastion, when the road is scored, then the garrison's owner gets one garrison bonus of 2 points.
 
-**FR-77.** The app shall award a garrison bonus only for a road scored after the garrison was left.
+**FR-121-5.** When a player leaves a garrison, the app shall award them, in that turn's scoring step,
+a garrison bonus of 2 points for each road that ends at the garrison's bastion or outpost and was
+scored in an earlier turn, once per road.
 
 *Scenario:* Given a tile that finishes both a bastion and a road that ends at it, when a player
 leaves a garrison in the bastion, then that player gets a garrison bonus for the road.
 
-**FR-78.** When the app works out control of a road or a wasteland, the app shall cancel one hostile
-for each garrison whose bastion the road ends at or the wasteland borders, and whose owner has at
-least one enforcer on that road or in that wasteland.
+**FR-121-6.** When the app works out control of a road or a wasteland, the app shall cancel, for each
+player with an enforcer on it and for no other player, one hostile for each of that player's own
+garrisons whose bastion or outpost the road ends at or the wasteland borders.
 
 *Scenario:* Given a road that leaves a bastion holding one garrison and loops back to it, with the
 garrison owner's rider and two raider camps on it, when the road is scored, then one raider camp
@@ -541,11 +551,11 @@ of enforcers in their enforcer supply, the number of tiles in their hand, and wh
 **FR-102.** When the app awards points for a feature, a garrison bonus or a bounty, the app shall
 show every player what was scored and the points each player got.
 
-**FR-51-1.** When the app scores a feature, the app shall show every player each side's count on
-it (FR-65).
+**FR-121-10.** When the app scores a feature, the app shall show every player each player's count on it
+and the hostile side's count against each of them (FR-121-7).
 
 **FR-51-2.** While a game hasn't ended, the app shall let each player look back through everything
-FR-102 and FR-51-1 have shown since the game started.
+FR-102 and FR-121-10 have shown since the game started.
 
 **FR-103.** When the game ends, the app shall show every player an end screen with the winners and
 each player's points in each of these categories: bastions, roads, outposts, garrison bonuses,

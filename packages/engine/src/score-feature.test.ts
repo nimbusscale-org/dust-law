@@ -126,7 +126,7 @@ describe("each type of feature", () => {
       { space: { x: 0, y: -1 }, type: "bastion", index: 0 },
     );
 
-    // FR-66.
+    // FR-121-9.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "bastion",
       segments: ["0,-1 #0", "0,0 #0", "0,0 #1", "1,-1 #0", "1,0 #0"],
@@ -164,7 +164,7 @@ describe("each type of feature", () => {
       { space: { x: 0, y: 0 }, type: "outpost", index: 0 },
     );
 
-    // FR-65, FR-66.
+    // FR-121-7, FR-121-9.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "outpost",
       segments: ["0,0 #0"],
@@ -194,7 +194,7 @@ describe("each type of feature", () => {
       { space: { x: 0, y: 1 }, type: "wasteland", index: 0 },
     );
 
-    // FR-65, FR-68.
+    // FR-121-7, FR-121-9.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "wasteland",
       segments: ["0,0 #0", "0,1 #0"],
@@ -226,7 +226,7 @@ describe("a tie for a feature worth 1 point", () => {
       { space: { x: 0, y: 1 }, type: "road", index: 0 },
     );
 
-    // FR-68.
+    // FR-121-9.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "road",
       segments: ["0,1 #0"],

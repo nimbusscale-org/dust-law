@@ -75,6 +75,17 @@ function edgeSegmentsOf(
   return type === "bastion" ? tile.bastionSegments : tile.roadSegments;
 }
 
+export function segmentEdges(
+  tile: Tile,
+  { type, index }: Pick<LaidSegment, "type" | "index">,
+): readonly Edge[] {
+  return type === "wasteland"
+    ? (tile.wastelandSegments[index]?.borderPositions ?? []).map(
+        borderPositionEdge,
+      )
+    : (edgeSegmentsOf(tile, type)[index]?.edges ?? []);
+}
+
 function segmentCount(tile: Tile, type: FeatureType): number {
   switch (type) {
     case "bastion":
@@ -186,7 +197,7 @@ function joinedSegments(
     board,
     space,
     type,
-    edgeSegmentsOf(tile, type)[index]?.edges ?? [],
+    segmentEdges(tile, { type, index }),
   );
 }
 

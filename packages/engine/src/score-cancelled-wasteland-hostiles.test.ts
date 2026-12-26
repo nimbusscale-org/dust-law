@@ -113,12 +113,12 @@ function summaryOf({
   type,
   awards,
   garrisonBonuses,
-  cancelledHostileCount,
+  playerCounts,
 }: ScoredFeature): {
   readonly type: string;
   readonly awards: readonly string[];
   readonly garrisonBonuses: readonly string[];
-  readonly cancelledHostileCount: number;
+  readonly cancelled: readonly string[];
 } {
   return {
     type,
@@ -131,7 +131,12 @@ function summaryOf({
           `${playerId} ${segmentText(garrisonSegment)}: ${String(points)}`,
       )
       .sort(),
-    cancelledHostileCount,
+    cancelled: playerCounts
+      .map(
+        ({ playerId, cancelledHostileCount }) =>
+          `${playerId} ${String(cancelledHostileCount)}`,
+      )
+      .sort(),
   };
 }
 
@@ -143,21 +148,21 @@ describe("hostiles in a wasteland that borders a bastion with a garrison", () =>
     owner: string;
     hostiles: number;
     awards: readonly string[];
-    cancelled: number;
+    cancelled: readonly string[];
   }>([
     {
       title: "lose one to the garrison, though it borders on two tiles",
       owner: "red",
       hostiles: 2,
       awards: ["red 1"],
-      cancelled: 1,
+      cancelled: ["red 1"],
     },
     {
       title: "all count when the garrison's owner has no enforcer in it",
       owner: "blue",
       hostiles: 1,
       awards: ["blue 1"],
-      cancelled: 0,
+      cancelled: ["blue 0"],
     },
   ])("$title", ({ owner, hostiles, awards, cancelled }) => {
     // The wasteland is worth 3 points, for the one bastion. The tiles at x 1 join its two sides.
@@ -178,12 +183,12 @@ describe("hostiles in a wasteland that borders a bastion with a garrison", () =>
       { space: { x: 1, y: 0 }, type: "wasteland", index: 0 },
     );
 
-    // FR-78.
+    // FR-121-6.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "wasteland",
       awards,
       garrisonBonuses: [],
-      cancelledHostileCount: cancelled,
+      cancelled,
     });
     expect(pointsTotals(gameState)).toEqual({
       red: owner === "red" ? 13 : 12,
@@ -213,12 +218,12 @@ describe("a hostile in a bastion with a garrison", () => {
       { space: { x: 0, y: 0 }, type: "bastion", index: 0 },
     );
 
-    // FR-74, FR-78: only a road or a wasteland has its hostiles cancelled.
+    // FR-121-3, FR-121-6: only a road or a wasteland has its hostiles cancelled.
     expect(summaryOf(scoredFeature)).toEqual({
       type: "bastion",
       awards: ["red 2"],
       garrisonBonuses: [],
-      cancelledHostileCount: 0,
+      cancelled: ["red 0"],
     });
   });
 });
