@@ -272,7 +272,7 @@ it("rejects each action the rules don't allow, and the game goes on", async () =
   const legal = withoutPlayerId(findLayAction(game.gameState));
   const rejected = [
     { type: "skipDeploy" },
-    { ...legal, handIndex: 3 },
+    { ...legal, handIndex: 2 },
     // The start tile is there.
     { ...legal, space: { x: 0, y: 0 } },
     { ...legal, space: { x: 50, y: 50 } },

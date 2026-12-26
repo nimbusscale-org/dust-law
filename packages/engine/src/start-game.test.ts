@@ -49,24 +49,6 @@ describe("startGame", () => {
     ]);
   });
 
-  it.each([
-    { playerIds: ["red", "blue"], tilesPerPlayer: 10, tilesLeft: 14 },
-    { playerIds: ["red", "blue", "green"], tilesPerPlayer: 20, tilesLeft: 51 },
-    { playerIds: ["a", "b", "c", "d", "e"], tilesPerPlayer: 13, tilesLeft: 50 },
-  ])(
-    "deals $playerIds.length players 3 tiles each, and leaves $tilesLeft to draw",
-    ({ playerIds, tilesPerPlayer, tilesLeft }) => {
-      const gameState = start({ playerIds, tilesPerPlayer }, 1);
-
-      // FR-20.
-      expect(gameState.players.map(({ hand }) => hand.length)).toEqual(
-        playerIds.map(() => 3),
-      );
-      // FR-14, FR-16, FR-38.
-      expect(gameState.tileSupply).toBe(tilesLeft);
-    },
-  );
-
   it("gives each player 7 enforcers and no points", () => {
     const { players, deployedEnforcers } = start(THREE_PLAYERS, 1);
 

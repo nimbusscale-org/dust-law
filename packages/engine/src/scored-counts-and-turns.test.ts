@@ -145,7 +145,7 @@ function expectedPlayerCounts(takenAction: TakenAction) {
 }
 
 it("gives each player's count on each scored feature, in turn order", () => {
-  const takenActions = [1, 2, 3, 4, 5, 6].flatMap(playGame);
+  const takenActions = [1, 2, 3, 4, 5, 20].flatMap(playGame);
   const expected = takenActions.flatMap(expectedPlayerCounts);
 
   // FR-51-1, FR-65.

@@ -48,7 +48,7 @@ it.each([
   },
   {
     shown: "how many hostiles the garrisons cancelled",
-    firstSeed: 5052,
+    firstSeed: 5088,
     isWantedRoad: ({ cancelledHostileCount }: ScoredFeature) =>
       cancelledHostileCount > 0,
   },

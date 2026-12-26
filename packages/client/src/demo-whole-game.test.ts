@@ -106,18 +106,18 @@ it("a new game shows the start tile, the hands and 3 bounties", () => {
 
   // FR-15.
   expect(valuesOf("data-space")).toEqual(["0,0"]);
-  // FR-20.
-  expect(countOf("[data-hand-tile]")).toBe(3);
+  // FR-124-1.
+  expect(countOf("[data-hand-tile]")).toBe(2);
   // FR-14, FR-16, FR-38.
-  expect(numberIn(findOne("[data-tile-supply]"))).toBe(TILE_COUNT - 9);
+  expect(numberIn(findOne("[data-tile-supply]"))).toBe(TILE_COUNT - 6);
   expect(valuesOf("data-player")).toEqual(NAMES);
   for (const name of NAMES) {
-    // FR-17, FR-18, FR-20, FR-100.
+    // FR-17, FR-18, FR-124-1, FR-100.
     expect({
       enforcerSupply: numberFor(name, "[data-enforcer-supply]"),
       pointsTotal: numberFor(name, "[data-points-total]"),
       handCount: numberFor(name, "[data-hand-count]"),
-    }).toEqual({ enforcerSupply: 7, pointsTotal: 0, handCount: 3 });
+    }).toEqual({ enforcerSupply: 7, pointsTotal: 0, handCount: 2 });
   }
   // FR-21, FR-100.
   expect(currentPlayer()).toBe(turnOrder()[0]);

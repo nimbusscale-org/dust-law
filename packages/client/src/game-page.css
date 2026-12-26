@@ -105,10 +105,10 @@ body {
   opacity: 0.4;
 }
 
-/* The 3 columns hold a starting hand (FR-20), and each tile keeps its size when another leaves the hand. */
+/* The 2 columns hold a starting hand (FR-124-1), and each tile keeps its size when another leaves the hand. */
 .hand {
   display: grid;
-  grid-template-columns: repeat(3, minmax(44px, 72px));
+  grid-template-columns: repeat(2, minmax(44px, 72px));
   gap: 6px;
 }
 

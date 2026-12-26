@@ -30,11 +30,7 @@ function openingState(changes: Partial<GameState> = {}): GameState {
         id: "Blue",
         // On the start tile, only a side with wasteland can touch. So each of these has other
         // highlighted spaces, and the road has others again once it's turned by 90°.
-        hand: [
-          shapeTile("wall"),
-          shapeTile("road-straight"),
-          shapeTile("outpost"),
-        ],
+        hand: [shapeTile("wall"), shapeTile("road-straight")],
       },
       { ...player, id: "Green", hand: [shapeTile("outpost")] },
       { ...player, id: "Red", hand: [START_TILE, START_TILE] },
@@ -89,11 +85,7 @@ it("a tap picks a tile from the hand, in its reference orientation", () => {
   open(openingState());
 
   // FR-95: the current player's tiles, in sequence.
-  expect(handButtons().map(segmentsIn)).toEqual([
-    ["bastion-0"],
-    ["road-0"],
-    ["outpost"],
-  ]);
+  expect(handButtons().map(segmentsIn)).toEqual([["bastion-0"], ["road-0"]]);
   // FR-40: the first tile is picked when the step starts.
   expect(pressedTiles()).toEqual(["0"]);
   // FR-97.
@@ -126,17 +118,17 @@ it("the picked tile leaves the hand, and the turn's end draws another", () => {
 
   // FR-40: the tile that was picked is on the board.
   expect(segmentsIn(findOne('[data-space="0,1"]'))).toEqual(["road-0"]);
-  // FR-40, FR-95: the hand has the tiles that are left.
-  expect(handButtons().map(segmentsIn)).toEqual([["bastion-0"], ["outpost"]]);
+  // FR-40, FR-95: the hand has the tile that is left.
+  expect(handButtons().map(segmentsIn)).toEqual([["bastion-0"]]);
   // FR-45: there's no tile to pick in the deploy step.
-  expect(handButtons().map(({ disabled }) => disabled)).toEqual([true, true]);
+  expect(handButtons().map(({ disabled }) => disabled)).toEqual([true]);
   // FR-45, FR-100: the draw comes at the end of the turn.
-  expect(handCounts()).toEqual(["2", "1", "2"]);
+  expect(handCounts()).toEqual(["1", "1", "2"]);
   expect(findOne("[data-tile-supply]").textContent.trim()).toBe("5");
 
   fireEvent.click(findButton("Skip"));
   // FR-38, FR-45, FR-100.
-  expect(handCounts()).toEqual(["3", "1", "2"]);
+  expect(handCounts()).toEqual(["2", "1", "2"]);
   expect(findOne("[data-tile-supply]").textContent.trim()).toBe("4");
   // FR-51, FR-95: the hand is the next player's.
   expect(
