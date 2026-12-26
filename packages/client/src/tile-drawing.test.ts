@@ -63,9 +63,9 @@ describe.each(laidTiles)("the drawing of $id at $rotation°", ({ tile }) => {
   it("is one SVG group that has each of the tile's segments once", () => {
     const markup = draw(tile);
 
-    // TD-10.
+    // TD-123-1.
     expect(markup).toMatch(/^<g[\s>].*<\/g>$/s);
-    // FR-92: the code draws every bastion segment, road segment and outpost on the tile.
+    // FR-123-3: the code draws every bastion segment, road segment and outpost on the tile.
     expect(attributeValues(markup, "data-segment").toSorted()).toEqual(
       segmentNames(tile).toSorted(),
     );
@@ -94,7 +94,7 @@ describe.each(laidTiles)("the drawing of $id at $rotation°", ({ tile }) => {
   it("is the same each time for the same tile and seed", () => {
     for (const drawnTile of [tile, ...withEachHostile(tile)]) {
       for (const seed of [0, 1, SEED]) {
-        // FR-92: a drawing that changed each time it was drawn would move on the screen.
+        // FR-123-3: a drawing that changed each time it was drawn would move on the screen.
         expect(draw(drawnTile, seed)).toBe(draw(drawnTile, seed));
       }
     }
@@ -104,15 +104,15 @@ describe.each(laidTiles)("the drawing of $id at $rotation°", ({ tile }) => {
     for (const drawnTile of [tile, ...withEachHostile(tile)]) {
       const markup = draw(drawnTile);
 
-      // FR-92, TD-10.
+      // FR-123-3, TD-123-1.
       expect(markup).not.toMatch(
         /<(image|feImage|img|picture|video|canvas|foreignObject|iframe|object|embed)\b/i,
       );
-      // FR-92, TD-10: the drawing points only at its own parts, such as a clip path.
+      // FR-123-3, TD-123-1: the drawing points only at its own parts, such as a clip path.
       expect(markup).not.toMatch(
         /href="(?!#)|url\((?!['"]?#|&quot;#|&#x27;#)/i,
       );
-      // FR-92.
+      // FR-123-3.
       expect(markup).not.toMatch(
         /<(animate|animateMotion|animateTransform|set)\b|@keyframes|\b(animation|transition)(-[a-z]+)?\s*[:=]/i,
       );

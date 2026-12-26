@@ -1,4 +1,4 @@
-import { boardFromLaidTiles } from "@dust-law/engine/src/board.js";
+import { boardFromLaidTiles, type Board } from "@dust-law/engine/src/board.js";
 import { askedPlayerId } from "@dust-law/engine/src/engine.js";
 import type { PlayerView } from "@dust-law/server/src/messages.js";
 import {
@@ -15,6 +15,8 @@ import type { ShownGame } from "./shown-game.js";
 
 export interface ServerGame extends RecentEvents {
   readonly playerView: PlayerView;
+  // Made once for each player view, so it stays the same object when only the picked tile changes.
+  readonly board: Board;
   // Undefined while the game isn't waiting for this page's player to lay a tile.
   readonly pickedTile: PickedTile | undefined;
   // True from when the server rejects a choice until a later one is applied (FR-129).
@@ -57,9 +59,10 @@ export function receivePlayerView(
   playerView: PlayerView,
   hasMissedViews: boolean,
 ): ServerGame {
+  const board = boardFromLaidTiles(playerView.laidTiles);
   // The player keeps the tile they picked, and how they rotated it.
   if (game !== undefined && isSameStep(game.playerView, playerView)) {
-    return { ...game, playerView };
+    return { ...game, playerView, board };
   }
   const recentEvents =
     game === undefined || hasMissedViews
@@ -68,6 +71,7 @@ export function receivePlayerView(
   return {
     ...recentEvents,
     playerView,
+    board,
     pickedTile: pickTile(playerView, 0),
     isChoiceRejected: false,
   };
@@ -93,14 +97,12 @@ export function rotateTileInServerGame(game: ServerGame): ServerGame {
 
 export function showServerGame({
   playerView,
+  board,
   ...others
 }: ServerGame): ShownGame {
   return {
     ...others,
-    gameView: {
-      ...playerView,
-      board: boardFromLaidTiles(playerView.laidTiles),
-    },
+    gameView: { ...playerView, board },
     offersChoices: isWaitingForViewer(playerView),
   };
 }

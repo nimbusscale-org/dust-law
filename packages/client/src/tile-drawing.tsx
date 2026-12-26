@@ -66,7 +66,7 @@ function TileBorder(): ReactNode {
   );
 }
 
-// Meets TD-10.
+// Meets TD-123-1.
 export function TileDrawing({
   tile,
   seed,

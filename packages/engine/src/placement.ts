@@ -14,7 +14,7 @@ export interface Placement {
   readonly rotation: Rotation;
 }
 
-const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270];
+export const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270];
 
 export const OPPOSITE_EDGE: Readonly<Record<Edge, Edge>> = {
   north: "south",
@@ -69,10 +69,8 @@ export function canLayTile(
   );
 }
 
-// Each space and rotation goes through canLayTile, so the rules are written once. Only an empty
-// space next to a laid tile can pass FR-41, so no other space is tried. This fit check ignores
-// hostiles, since no rule in F-SEC-6 looks at them.
-export function findPlacements(board: Board, tile: Tile): readonly Placement[] {
+// The empty spaces that can pass FR-41.
+export function findSpacesBesideTiles(board: Board): readonly Space[] {
   const emptySpaces = new Map<string, Space>();
   for (const { space: laidSpace } of board.laidTiles.values()) {
     for (const { space } of adjacentSpaces(laidSpace)) {
@@ -81,8 +79,14 @@ export function findPlacements(board: Board, tile: Tile): readonly Placement[] {
       }
     }
   }
+  return [...emptySpaces.values()];
+}
+
+// Each space and rotation goes through canLayTile, so the rules are written once. This fit check
+// ignores hostiles, since no rule in F-SEC-6 looks at them.
+export function findPlacements(board: Board, tile: Tile): readonly Placement[] {
   const placements: Placement[] = [];
-  for (const space of emptySpaces.values()) {
+  for (const space of findSpacesBesideTiles(board)) {
     for (const rotation of ROTATIONS) {
       if (canLayTile(board, space, tile, rotation)) {
         placements.push({ space, rotation });
