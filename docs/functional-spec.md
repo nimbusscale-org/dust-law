@@ -18,7 +18,8 @@ The functional spec: what the app should do, in the user's terms. Requirements a
 - **Claim.** To be the first to meet a bounty and take its points.
 - **Control.** Which side takes a feature's points when it's scored (F-SEC-10).
 - **Current player.** The player whose turn it is.
-- **Dead zone.** An empty space where no tile can be laid for the rest of the game (FR-123-1).
+- **Dead zone.** An empty space where the tiles around it leave no shape that could be laid
+  (FR-123-1).
 - **Deploy.** To put an enforcer from an enforcer supply on a segment of a tile.
 - **Display name.** The name a player is shown by in a game.
 - **Draw.** The app creating a new tile and adding it to a player's hand.
@@ -512,7 +513,7 @@ rotation, in an empty space that has an adjacent space holding a tile, the app s
 to every player as a dead zone.
 
 **FR-123-2.** The app shall draw a dead zone as irradiated ground that looks different from every
-tile and from a highlighted space.
+tile and from a highlighted space (FR-97).
 
 **FR-93.** The app shall let each player pan and zoom their view of the board.
 

@@ -243,16 +243,18 @@ and the clients, and the client imports only the types. It meets TR-9.
 
 ## T-SEC-7. Client
 
-**TD-9.** The client imports the engine and uses it to highlight where a tile can be laid and to
-offer only legal choices, with no rules logic of its own. The server's check under TR-9 always has
-the final say. It meets FR-97 and FR-99.
+**TD-9.** The client imports the engine and uses it to highlight where a tile can be laid, to
+offer only legal choices and to find the dead zones from the board alone, with no rules logic of its
+own. The game state and the player view hold no dead zones. The server's check under TR-9 always has
+the final say. It meets FR-97, FR-99 and FR-123-1.
 
-*Why:* the highlights then always match what the server allows, since both use the same rules.
+*Why:* the highlights and the dead zones then always match what the server allows, since the client
+and the server use the same rules.
 
 **TD-123-1.** Everything on the board is rendered as SVG in code, with no image files. It meets
 FR-123-3.
 
-*Why:* SVG stays sharp at any size, so tiles look right as players zoom the board (FR-93).
+*Why:* SVG stays sharp at any size, so everything on the board looks right as players zoom it (FR-93).
 
 ## T-SEC-8. Running the checks
 

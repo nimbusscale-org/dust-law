@@ -12,7 +12,7 @@ const CRACKS =
   "M50 50L64 60L79 62L87 75L100 80M79 62L89 53L100 55M87 75L82 88L86 100" +
   "M50 50L45 66L51 79L44 90L47 100M45 66L29 71L20 84L6 89L0 100M29 71L14 63L0 66";
 
-// Widest first. Together they fade out from the middle.
+// Together the circles fade out from the middle.
 const GLOW_RADII = [46, 39, 32, 25];
 
 const SYMBOL_BLADE =
