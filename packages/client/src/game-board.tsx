@@ -58,7 +58,7 @@ export function GameBoard({
 >): ReactNode {
   const { gameView, pickedTile } = game;
   const { board, deployedEnforcers, players } = gameView;
-  // Memoized because picking or rotating a tile renders this again with the same board.
+  // Memoized because `game` can hold a different picked tile and still the same board.
   const deadZones = useMemo(() => findDeadZones(board), [board]);
   return (
     <div className="game-board">
