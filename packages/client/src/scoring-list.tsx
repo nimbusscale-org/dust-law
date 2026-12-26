@@ -84,8 +84,8 @@ function SideCounts({
   );
 }
 
-// One garrison can have several bonuses on one scored feature, so its segment alone isn't a unique
-// key. A scored feature never changes, so each bonus keeps its place in the list.
+// One garrison can have a bonus for each of several roads (FR-121-5), so its segment alone isn't a
+// unique key.
 function withKeys(
   garrisonBonuses: readonly GarrisonBonus[],
 ): readonly (GarrisonBonus & { readonly key: string })[] {

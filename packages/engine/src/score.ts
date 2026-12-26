@@ -124,8 +124,8 @@ function garrisonBonusesFor(
     // FR-121-4.
     return touchedGarrisons.map(toGarrisonBonus);
   }
-  // FR-121-5. A garrison is left just before its bastion or outpost is scored (FR-70, FR-121-1), so
-  // each one on the feature is new.
+  // FR-121-5. FR-70 and FR-121-1 have a garrison left before its bastion or outpost is scored, so each
+  // one on the feature is new.
   const newGarrisons = enforcersOnFeature.filter(
     ({ isGarrison }) => isGarrison === true,
   );

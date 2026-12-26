@@ -332,7 +332,7 @@ describe("the sequence of garrison choices", () => {
       findGarrisonChoices(after, "blue", laidSpace),
     );
 
-    // FR-121-2: one player's own choices can be in any sequence.
+    // FR-121-2. Each player's choices are sorted here, because it sets no sequence for them.
     expect(choices).toHaveLength(4);
     expect(choices.slice(0, 2).sort()).toEqual([
       "blue: 0,-1 bastion #0",

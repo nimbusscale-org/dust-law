@@ -18,7 +18,8 @@ import {
 } from "./demo-playthrough.test-helper.js";
 import { findButton, findOne } from "./page-queries.test-helper.js";
 
-// Garrisons and enforcers on roads lead to bonuses.
+// Ranks garrisons first, then riders, because a garrison bonus needs a garrison and a scored road
+// (FR-121-4).
 const STRATEGY: Strategy = {
   segmentsToTry: (deployable) => [...deployable, undefined],
   chooseGarrison: ({ enforcerSegments }) => enforcerSegments[0],
