@@ -1,5 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 const SMALLEST_BUTTON_PIXELS = 44;
 
@@ -113,8 +113,8 @@ function checkText(text: Node, parent: Element): string[] {
   ].map((problem) => `Text "${text.textContent ?? ""}" ${problem}`);
 }
 
-function checkEachText(): string[] {
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+function checkEachText(root: Element): string[] {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const problems: string[] = [];
   while (walker.nextNode() !== null) {
     const text = walker.currentNode;
@@ -125,14 +125,18 @@ function checkEachText(): string[] {
   return problems;
 }
 
-function findHiddenItems(): string[] {
+function findHiddenItems(rootSelector: string): string[] {
+  const root = document.querySelector(rootSelector);
+  if (root === null) {
+    throw new Error(`The page has no ${rootSelector}.`);
+  }
   // elementFromPoint passes over an element that takes no taps, though it can cover text.
   const style = document.createElement("style");
   style.textContent = "* { pointer-events: auto !important; }";
   document.head.append(style);
   const problems = [
-    ...[...document.querySelectorAll("button")].flatMap(checkButton),
-    ...checkEachText(),
+    ...[...root.querySelectorAll("button")].flatMap(checkButton),
+    ...checkEachText(root),
   ];
   style.remove();
   return problems;
@@ -150,13 +154,19 @@ const PAGE_FUNCTIONS = [
   findHiddenItems,
 ];
 
-export function findHiddenItemsInPage(page: Page): Promise<string[]> {
+export function findHiddenItemsInPage(
+  page: Page,
+  rootSelector = "body",
+): Promise<string[]> {
   return page.evaluate<string[]>(
-    `(() => { ${PAGE_FUNCTIONS.map(String).join("\n")} return findHiddenItems(); })()`,
+    `(() => { ${PAGE_FUNCTIONS.map(String).join("\n")} return findHiddenItems(${JSON.stringify(rootSelector)}); })()`,
   );
 }
 
-export async function findContrastProblems(page: Page): Promise<string[]> {
+export async function findContrastProblems(
+  page: Page,
+  rootSelector = "body",
+): Promise<string[]> {
   // axe takes checks, though its type for the options leaves it out.
   const options = {
     runOnly: ["color-contrast"],
@@ -164,9 +174,15 @@ export async function findContrastProblems(page: Page): Promise<string[]> {
     checks: { "color-contrast": { options: { ignoreUnicode: false } } },
   };
   const { violations, incomplete } = await new AxeBuilder({ page })
+    .include(rootSelector)
     .options(options)
     .analyze();
   return [...violations, ...incomplete].flatMap(({ nodes }) =>
     nodes.map(({ html, failureSummary = "" }) => `${html}: ${failureSummary}`),
   );
+}
+
+export async function openRules(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Rules", exact: true }).click();
+  await expect(page.locator("[data-rules]")).toBeVisible();
 }

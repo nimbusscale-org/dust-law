@@ -88,6 +88,13 @@ body {
   gap: 12px;
 }
 
+.tile-supply-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .game-panel button,
 .setup-screen button {
   min-width: 44px;
@@ -342,6 +349,12 @@ body {
   margin: 0;
 }
 
+.setup-heading {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
 .setup-players,
 .setup-problems {
   display: flex;
@@ -417,6 +430,77 @@ body {
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
+}
+
+.rules {
+  box-sizing: border-box;
+  width: min(640px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #b1916c;
+  border-radius: 8px;
+  color: inherit;
+  background: #f1e6d4;
+}
+
+/* Only an open dialog gets a display, since the browser hides a closed one with display: none. */
+.rules[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.rules::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.rules-top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-bottom: 2px solid #b1916c;
+}
+
+.rules-top h2 {
+  margin: 0;
+}
+
+.rules-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rules-parts {
+  /* A margin of the first heading would otherwise stick out of the box, and leave out its background. */
+  display: flow-root;
+  padding: 0 16px 16px;
+  line-height: 1.4;
+
+  /* On the content that scrolls, so axe can work out the contrast of text that's scrolled out of the box. */
+  background: #f1e6d4;
+}
+
+.rules-parts h3 {
+  margin: 20px 0 8px;
+}
+
+.rules-parts p,
+.rules-parts ul,
+.rules-parts ol {
+  margin: 8px 0;
+}
+
+.rules-parts ul,
+.rules-parts ol {
+  padding-left: 24px;
+}
+
+.rules-parts li {
+  margin: 4px 0;
 }
 
 /* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel

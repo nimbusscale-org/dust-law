@@ -103,8 +103,8 @@ has to work for the small group that plays and tests it.
 **FR-111-1.** The app shall make each button at least 44 pixels high and wide.
 
 **FR-111-2.** While its window is at least 507 pixels wide and 600 pixels high, the app shall show
-each screen, on an iPad and on a desktop, with no text or button covering another, and none cut off
-once it's scrolled into view.
+each screen, on an iPad and on a desktop, with no text or button covering another, except that the
+rules' pop-up covers the screen under it (FR-122-2), and none cut off once it's scrolled into view.
 
 *Why:* 507 pixels is the width the app gets on an iPad with another app beside it. An iPad on its
 side can be 768 pixels high or a little less, and the browser's own bars take part of that, so 600
@@ -592,3 +592,22 @@ restarted.
 
 **FR-119-2.** When a player makes a choice in a game the app doesn't hold, the app shall tell them what
 FR-117 says, and not that the choice isn't allowed (FR-129).
+
+## F-SEC-16. Rules
+
+**FR-122-1.** The app shall show a button that opens the rules (FR-122-2) on the setup screen and on
+every player's game screen, whoever's turn it is and whether or not the game has ended.
+
+**FR-122-2.** When someone opens the rules, the app shall show them, in a pop-up over the screen, how
+to play: the goal, the steps of a turn, where a tile can be laid, deploying enforcers and their
+roles, when each feature is finished and what it's worth, control and hostiles, garrisons, bounties,
+and how the game ends.
+
+**FR-122-5.** The app shall list in the rules (FR-122-2) every bounty in FR-80, with its points and its
+condition, whichever screen they were opened from and whether or not the bounty is one of the game's.
+
+**FR-122-4.** While the rules (FR-122-2) are open, when any player acts, the app shall keep them open.
+
+**FR-122-3.** When someone closes the rules (FR-122-2), the app shall show the screen they opened them
+from with what they had done there kept, such as a game setup they had filled in, or a tile they had
+picked and rotated.

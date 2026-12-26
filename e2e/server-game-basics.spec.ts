@@ -3,6 +3,7 @@ import {
   findContrastProblems,
   findHiddenItemsInPage,
   findSmallButtons,
+  openRules,
   WINDOW_SIZES,
 } from "./page-checks.js";
 import {
@@ -18,16 +19,21 @@ const LONG_NAMES = ["A", "B", "C", "D", "E"].map(
   (letter) => `${"W".repeat(19)}${letter}`,
 );
 
-async function expectReadable(page: Page): Promise<void> {
+const RULES = "[data-rules]";
+
+async function expectReadable(
+  page: Page,
+  rootSelector = "body",
+): Promise<void> {
   for (const { name, width, height } of WINDOW_SIZES) {
     await test.step(`on ${name}, ${String(width)} by ${String(height)}`, async () => {
       await page.setViewportSize({ width, height });
       // FR-111-1.
       expect.soft(await findSmallButtons(page)).toEqual([]);
       // FR-111-2.
-      expect.soft(await findHiddenItemsInPage(page)).toEqual([]);
+      expect.soft(await findHiddenItemsInPage(page, rootSelector)).toEqual([]);
       // FR-111-3: a text whose contrast axe can't work out is a problem too.
-      expect.soft(await findContrastProblems(page)).toEqual([]);
+      expect.soft(await findContrastProblems(page, rootSelector)).toEqual([]);
     });
   }
 }
@@ -46,6 +52,16 @@ test("the setup screen is readable, and easy to tap", async ({ page }) => {
   await expect(page.locator("[data-setup-problem]")).toBeVisible();
   // FR-111-1, FR-111-2, FR-111-3.
   await expectReadable(page);
+});
+
+test("the rules on the setup screen are readable, and easy to tap", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openRules(page);
+
+  // FR-111-1, FR-111-2, FR-111-3.
+  await expectReadable(page, RULES);
 });
 
 test("the player links are readable, and easy to tap", async ({ page }) => {
