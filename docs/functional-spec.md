@@ -610,7 +610,10 @@ condition, whichever screen they were opened from and whether or not the bounty 
 the board draws it, with the hostile's name and the kind of feature it's found in.
 
 **FR-133-2.** The app shall show in the rules (FR-122-2) a picture of a dead zone (FR-123-1), drawn as
-the board draws it, and say that no tile can ever be laid there.
+the board draws it.
+
+**FR-133-3.** The app shall say in the rules (FR-122-2), next to the picture of a dead zone
+(FR-133-2), that no tile can ever be laid there.
 
 **FR-122-4.** While the rules (FR-122-2) are open, when any player acts, the app shall keep them open.
 

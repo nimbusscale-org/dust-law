@@ -101,7 +101,7 @@ function Turn(): ReactNode {
   );
 }
 
-// Meets FR-133-2. Repeats FR-41, FR-42, FR-43, FR-44, FR-123-1 and FR-123-2.
+// Meets FR-133-2 and FR-133-3. Repeats FR-41, FR-42, FR-43, FR-44, FR-123-1 and FR-123-2.
 function Laying(): ReactNode {
   return (
     <RulesPart name="laying" heading="Where you can lay a tile">
