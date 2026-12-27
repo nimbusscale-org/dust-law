@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 import type { Placement } from "./segment-spots.js";
 import { TILE_COLORS } from "./tile-colors.js";
 import { formatNumber, formatPoint } from "./tile-geometry.js";
-import { HOSTILE_LINE_WIDTH, HOSTILE_RADIUS } from "./tile-sizes.js";
+import {
+  HOSTILE_LINE_WIDTH,
+  HOSTILE_RADIUS,
+  HOSTILE_SHADOW_OFFSET,
+} from "./tile-sizes.js";
 
 const RADIUS = String(HOSTILE_RADIUS);
 const DIAMOND = `M0 -${RADIUS}L${RADIUS} 0L0 ${RADIUS}L-${RADIUS} 0Z`;
@@ -47,7 +51,7 @@ export function HostileDrawing({
     >
       <path
         d={DIAMOND}
-        transform="translate(2 2.6)"
+        transform={`translate(${formatPoint(HOSTILE_SHADOW_OFFSET)})`}
         fill={TILE_COLORS.shadow}
         opacity={0.45}
       />

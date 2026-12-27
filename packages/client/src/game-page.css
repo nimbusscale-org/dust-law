@@ -503,6 +503,23 @@ body {
   margin: 4px 0;
 }
 
+.rules-parts .rules-hostiles {
+  padding: 0;
+  list-style: none;
+}
+
+.rules-picture-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.rules-picture {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+}
+
 /* A narrow window, such as one beside another app on an iPad, has no room for the board and the panel
    side by side. */
 @media (max-width: 760px) {

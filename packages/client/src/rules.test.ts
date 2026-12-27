@@ -179,6 +179,16 @@ describe("the rules", () => {
     }
   });
 
+  it("say next to a dead zone's picture that no tile can ever be laid there", () => {
+    openSetupScreen();
+    openRules();
+
+    // FR-133-3.
+    expect(findOne("[data-rules] [data-rules-dead-zone]").textContent).toMatch(
+      /no tile can ever be laid there/i,
+    );
+  });
+
   it("give every bounty's name, points and goal, as the game shows them", () => {
     openDemo({
       ...startDemoState(),
