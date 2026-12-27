@@ -5,5 +5,6 @@ export async function openDemo(page: Page, seed: number): Promise<void> {
   await page.addInitScript((fixedSeed) => {
     Math.random = () => fixedSeed / Number.MAX_SAFE_INTEGER;
   }, seed);
-  await page.goto("demo.html");
+  // A short game keeps the tests short.
+  await page.goto("demo.html?tiles=10");
 }

@@ -7,7 +7,11 @@ import type {
 import { fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { DemoPage } from "./demo-page.js";
-import type { Game, Turn } from "./demo-playthrough.test-helper.js";
+import {
+  DEMO_SETUP,
+  type Game,
+  type Turn,
+} from "./demo-playthrough.test-helper.js";
 import { findButton, findOne } from "./page-queries.test-helper.js";
 
 const NAMES = ["Red", "Blue", "Green"];
@@ -63,7 +67,12 @@ export function playOnPage(turns: readonly Turn[]): void {
 }
 
 export function openPage(seed: number): void {
-  render(createElement(DemoPage, { seed }));
+  render(
+    createElement(DemoPage, {
+      seed,
+      tilesPerPlayer: DEMO_SETUP.tilesPerPlayer,
+    }),
+  );
 }
 
 // Opens the demo and plays the game up to its last turn.
