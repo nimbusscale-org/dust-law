@@ -1,6 +1,7 @@
 import { BOUNTIES } from "@dust-law/engine/src/bounty.js";
 import type { ReactNode } from "react";
 import { BountyDescription } from "./bounty-description.js";
+import { DeadZonePicture, HostilePictures } from "./rules-pictures.js";
 
 function RulesPart({
   name,
@@ -100,7 +101,7 @@ function Turn(): ReactNode {
   );
 }
 
-// Repeats FR-41, FR-42, FR-43 and FR-44.
+// Meets FR-133-2. Repeats FR-41, FR-42, FR-43, FR-44, FR-123-1 and FR-123-2.
 function Laying(): ReactNode {
   return (
     <RulesPart name="laying" heading="Where you can lay a tile">
@@ -119,6 +120,7 @@ function Laying(): ReactNode {
       <p>
         Two outposts can never be next to each other, not even corner to corner.
       </p>
+      <DeadZonePicture />
     </RulesPart>
   );
 }
@@ -186,7 +188,7 @@ function Features(): ReactNode {
   );
 }
 
-// Repeats FR-22, FR-31, FR-64, FR-121-7, FR-121-8 and FR-121-9.
+// Meets FR-133-1. Repeats FR-22, FR-31, FR-64, FR-121-7, FR-121-8 and FR-121-9.
 function Control(): ReactNode {
   return (
     <RulesPart name="control" heading="Control and hostiles">
@@ -196,9 +198,9 @@ function Control(): ReactNode {
       </p>
       <p>
         Some tiles carry a hostile, which works against every player on its
-        feature. It&apos;s a gang stronghold in a bastion, a raider camp on a
-        road, or a mutant warren in a wasteland.
+        feature. There are three kinds:
       </p>
+      <HostilePictures />
       <ol>
         <li>
           Count your enforcers and the hostiles on the feature. If there are
