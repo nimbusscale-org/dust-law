@@ -1,3 +1,4 @@
+import { DEFAULT_TILES_PER_PLAYER } from "@dust-law/engine/src/game-setup.js";
 import type { GameState } from "@dust-law/engine/src/game-state.js";
 import {
   createRandomNumberGenerator,
@@ -25,28 +26,32 @@ interface Opening {
 
 function openGame(
   seed: number,
+  tilesPerPlayer: number,
   openingGameState: GameState | undefined,
 ): Opening {
   const randomNumberGenerator = createRandomNumberGenerator(seed);
   const openingGame = openDemoGame(
-    openingGameState ?? startDemoGame(randomNumberGenerator),
+    openingGameState ?? startDemoGame(tilesPerPlayer, randomNumberGenerator),
   );
   return { randomNumberGenerator, openingGame };
 }
 
 export function DemoPage({
   seed,
+  tilesPerPlayer = DEFAULT_TILES_PER_PLAYER,
   openingGameState,
 }: {
   // A whole number.
   readonly seed: number;
+  // A whole number.
+  readonly tilesPerPlayer?: number;
   // Takes the place of a new game. The seed still gives the draws.
   readonly openingGameState?: GameState;
 }): ReactNode {
   // StrictMode runs a state initializer twice, so the generator is made in the same one as the first
   // draw. Each run then draws from a generator of its own.
   const [{ randomNumberGenerator, openingGame }] = useState(() =>
-    openGame(seed, openingGameState),
+    openGame(seed, tilesPerPlayer, openingGameState),
   );
   // Each handler works out the next game before it sets the state, because StrictMode runs a function
   // passed to a state setter twice, and a second run would draw again.

@@ -15,6 +15,7 @@ import {
 } from "./demo-page-play.test-helper.js";
 import { DemoPage } from "./demo-page.js";
 import {
+  DEMO_SETUP,
   findGame,
   layingsOf,
   takeAction,
@@ -182,7 +183,16 @@ describe.each([
         turn.after.players.filter(({ pointsTotal }) => pointsTotal > 0).length >
           1,
     );
-    render(createElement(wrapper, null, createElement(DemoPage, { seed })));
+    render(
+      createElement(
+        wrapper,
+        null,
+        createElement(DemoPage, {
+          seed,
+          tilesPerPlayer: DEMO_SETUP.tilesPerPlayer,
+        }),
+      ),
+    );
 
     for (const turn of turns) {
       playOnPage([turn]);

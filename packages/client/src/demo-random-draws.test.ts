@@ -175,7 +175,16 @@ describe.each([
   it.each([11, 12, 13])("takes every draw from seed %i", (seed) => {
     const generator = createRandomNumberGenerator(seed);
     let current = startGame(DEMO_SETUP, generator);
-    render(createElement(wrapper, null, createElement(DemoPage, { seed })));
+    render(
+      createElement(
+        wrapper,
+        null,
+        createElement(DemoPage, {
+          seed,
+          tilesPerPlayer: DEMO_SETUP.tilesPerPlayer,
+        }),
+      ),
+    );
 
     // The seventh turn is the first player's third, so their hand has two tiles drawn in the game.
     for (let turn = 1; turn <= 7; turn += 1) {

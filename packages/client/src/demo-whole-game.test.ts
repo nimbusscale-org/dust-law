@@ -102,7 +102,9 @@ function countTiles(): number {
 afterEach(cleanup);
 
 it("a new game shows the start tile, the hands and 3 bounties", () => {
-  render(createElement(DemoPage, { seed: 1 }));
+  render(
+    createElement(DemoPage, { seed: 1, tilesPerPlayer: TILES_PER_PLAYER }),
+  );
 
   // FR-15.
   expect(valuesOf("data-space")).toEqual(["0,0"]);
@@ -128,7 +130,9 @@ it("a new game shows the start tile, the hands and 3 bounties", () => {
 });
 
 it("a whole game goes from the start tile to the winners", () => {
-  render(createElement(DemoPage, { seed: 1 }));
+  render(
+    createElement(DemoPage, { seed: 1, tilesPerPlayer: TILES_PER_PLAYER }),
+  );
   const order = turnOrder();
   const turnTakers: (string | null)[] = [];
   const tileCounts: number[] = [];

@@ -9,7 +9,7 @@ import type {
   GameState,
 } from "@dust-law/engine/src/game-state.js";
 import type { RandomNumberGenerator } from "@dust-law/engine/src/random-number-generator.js";
-import { DEMO_PLAYERS, TILES_PER_PLAYER } from "./demo-players.js";
+import { DEMO_PLAYERS } from "./demo-players.js";
 import {
   pickFromHand,
   rotatePickedTile,
@@ -45,12 +45,13 @@ export function openDemoGame(gameState: GameState): DemoGame {
 }
 
 export function startDemoGame(
+  tilesPerPlayer: number,
   randomNumberGenerator: RandomNumberGenerator,
 ): GameState {
   return startGame(
     {
       playerIds: DEMO_PLAYERS.map(({ id }) => id),
-      tilesPerPlayer: TILES_PER_PLAYER,
+      tilesPerPlayer,
     },
     randomNumberGenerator,
   );

@@ -7,7 +7,7 @@ import { DemoPage } from "./demo-page.js";
 afterEach(cleanup);
 
 it("opens with a start tile that is open wasteland with no hostile", () => {
-  render(createElement(DemoPage, { seed: 1 }));
+  render(createElement(DemoPage, { seed: 1, tilesPerPlayer: 10 }));
 
   const startTile = document.querySelector('[data-space="0,0"]');
   // FR-15.

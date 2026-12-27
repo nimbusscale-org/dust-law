@@ -66,9 +66,12 @@ The server reads these environment variables:
 ## Demo
 
 The demo is a page for trying the game out alone, at `/demo.html`, such as
-<http://localhost:8080/demo.html>. Three test players, Red, Blue and Green, play a whole game of 10 tiles
+<http://localhost:8080/demo.html>. Three test players, Red, Blue and Green, play a whole game of 20 tiles
 each in one browser, and you make every player's choices. It needs no player links. Reload the page to
 start another game. The demo isn't part of the game.
+
+To play with another number of tiles each, add `?tiles=` and the number to the address, such as
+<http://localhost:8080/demo.html?tiles=15>. It can be any whole number from 10 to 40.
 
 ## Docs
 

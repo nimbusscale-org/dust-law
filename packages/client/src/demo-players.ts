@@ -6,5 +6,3 @@ export const DEMO_PLAYERS: readonly ColoredPlayer[] = [
   { id: "Blue", playerColor: "blue" },
   { id: "Green", playerColor: "green" },
 ];
-
-export const TILES_PER_PLAYER = 10;
